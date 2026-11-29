@@ -116,6 +116,14 @@ verwenden die macOS-Sprache. Siri-Sätze sind nicht Teil des Sprachwechsels.
 Notch-Pilot selbst nimmt nichts auf. Ausschnitt, Aufnahme und Speicherort
 wählen Sie in macOS. [Apple: Bildschirmfoto verwenden](https://support.apple.com/de-de/guide/mac-help/mh26782/mac)
 
+## Dateiablage
+
+Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis zu
+20 Verweise nur bis zum Beenden von Notch-Pilot. Beim Entfernen eines Verweises
+bleibt die Originaldatei unverändert. Es wird nichts kopiert, verschoben oder
+ins Netz geladen. Mit **Dateiablage anheften** bleibt der Zugriff neben dem
+Zahnrad sichtbar. Drag-and-drop ist in diesem Stand nicht enthalten.
+
 ## Training, Signale und Farben
 
 HIIT und Tabata stehen in eigenen Reitern. Die Vorlagen (HIIT: 30/15 Sekunden

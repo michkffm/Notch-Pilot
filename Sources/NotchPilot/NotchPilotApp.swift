@@ -78,6 +78,8 @@ struct PilotPanel: View {
     @Environment(\.openWindow) private var openWindow
     @State private var editingAppearance = false
     @State private var editingAudio = false
+    @State private var showingFileShelf = false
+    @AppStorage("pilotFileShelfPinned") private var shelfPinned = false
     @State private var screenshotUnavailable = false
     @State private var openingScreenshot = false
     @AppStorage("blinkDialSecond") private var blinkDialSecond = true
@@ -132,7 +134,9 @@ struct PilotPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            if editingAppearance {
+            if showingFileShelf {
+                FileShelfPanel { showingFileShelf = false }
+            } else if editingAppearance {
                 AppearancePanel(data: $paletteData) { editingAppearance = false }
             } else if editingAudio {
                 AudioSettingsPanel(time: time) { editingAudio = false }
@@ -241,29 +245,37 @@ struct PilotPanel: View {
         }
     }
 
+    private func toggleShelf() {
+        editingAppearance = false
+        editingAudio = false
+        showingFileShelf.toggle()
+    }
+
     private var header: some View {
         HStack(spacing: 6) {
             HStack(spacing: 2) {
                 ForEach(Page.allCases) { tab in
+                    let selected = !showingFileShelf && page == tab
                     Button {
                         page = tab
                         editingAppearance = false
                         editingAudio = false
+                        showingFileShelf = false
                     } label: {
                         Text(tab.title)
-                            .font(.system(size: 11, weight: page == tab ? .semibold : .medium))
+                            .font(.system(size: 11, weight: selected ? .semibold : .medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.72)
                             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 26)
                             .contentShape(Rectangle())
-                            .foregroundStyle(page == tab ? Color.primary : Color.secondary)
+                            .foregroundStyle(selected ? Color.primary : Color.secondary)
                             .background {
                                 RoundedRectangle(cornerRadius: 6)
-                                    .fill(page == tab ? timerAccent.opacity(0.23) : .clear)
+                                    .fill(selected ? timerAccent.opacity(0.23) : .clear)
                             }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(page == tab ? .isSelected : [])
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
             .padding(3)
@@ -271,6 +283,18 @@ struct PilotPanel: View {
             .frame(minWidth: 0, maxWidth: .infinity)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Zeitwerkzeug")
+            if shelfPinned {
+                Button { toggleShelf() } label: {
+                    Image(systemName: "tray")
+                        .font(.system(size: 13, weight: .medium))
+                        .frame(width: 27, height: 27)
+                        .background(.primary.opacity(showingFileShelf ? 0.17 : 0.06),
+                                    in: RoundedRectangle(cornerRadius: 7))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dateiablage")
+                .accessibilityAddTraits(showingFileShelf ? .isSelected : [])
+            }
             Menu {
                 Picker("Sprache", selection: $language) {
                     Text(verbatim: "Deutsch").tag("de")
@@ -283,8 +307,12 @@ struct PilotPanel: View {
                     Text("Hell").tag("light")
                     Text("Dunkel").tag("dark")
                 }
-                Button("Farben & Hinweise") { editingAudio = false; editingAppearance = true }
-                Button("Töne & Ansagen") { editingAppearance = false; editingAudio = true }
+                Button("Farben & Hinweise") { showingFileShelf = false; editingAudio = false; editingAppearance = true }
+                Button("Töne & Ansagen") { showingFileShelf = false; editingAppearance = false; editingAudio = true }
+                Button { toggleShelf() } label: {
+                    Label("Dateiablage", systemImage: "tray")
+                }
+                Toggle("Dateiablage anheften", isOn: $shelfPinned)
                 #if canImport(Translation)
                 if #available(macOS 15, *) {
                     Button {
