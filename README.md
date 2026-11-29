@@ -17,6 +17,19 @@ solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
 Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung und eine öffentliche Installationsversion fehlen noch.
 Eine lokale Test-DMG wurde auf macOS 27.2 geprüft.
 
+## Testversion herunterladen
+
+[Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
+enthält die auf Apple Silicon geprüfte Test-DMG und Hinweise auf Deutsch
+und Englisch. Die DMG ist **nicht von Apple notarisiert**. Gatekeeper kann
+die daraus installierte App deshalb beim Start blockieren. Für die reguläre
+Nutzung bitte auf eine signierte und notarisierte Version warten.
+
+Der Quellcode auf `main` kann neuer als der Alpha-Download sein. Neuerungen
+wie Schnellübersetzung und der Aufruf der macOS-Bildschirmfoto-Leiste sind
+noch nicht Teil dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
+wie unten beschrieben mit Xcode bauen.
+
 ## Build und Tests
 
 macOS 14 oder neuer. Für das App-Paket `NotchPilot.xcodeproj` in Xcode öffnen
