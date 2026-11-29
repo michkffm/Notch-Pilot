@@ -1,0 +1,89 @@
+#!/bin/bash
+# Package an already built and signed local test app. No install or network calls.
+set -euo pipefail
+
+usage() {
+  printf 'Usage: %s /path/to/Notch-Pilot.app /path/to/Notch-Pilot-test.dmg\n' "${0##*/}" >&2
+  exit 64
+}
+[[ $# -eq 2 ]] || usage
+[[ "$2" == *.dmg ]] || usage
+
+if [[ "$(uname -s)" != Darwin ]]; then
+  printf 'A macOS runner is required to create and verify a DMG.\n' >&2
+  exit 69
+fi
+
+app_name="Notch-Pilot.app"
+bundle_id="com.michkffm.notchpilot"
+[[ "${1%/}" == */"$app_name" || "${1%/}" == "$app_name" ]] || usage
+app="$(cd -- "${1%/}" && pwd -P)"
+output_directory="$(cd -- "$(dirname -- "$2")" && pwd -P)"
+output="$output_directory/${2##*/}"
+if [[ -e "$output" || -L "$output" ]]; then
+  printf 'Refusing to overwrite %s\n' "$output" >&2
+  exit 73
+fi
+
+verify_app() {
+  local target="$1"
+  local plist="$target/Contents/Info.plist"
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" == "$bundle_id" ]]
+  [[ -x "$target/Contents/MacOS/Notch-Pilot" ]]
+  [[ -d "$target/Contents/Resources/Metadata.appintents" ]]
+  /usr/bin/codesign --verify --strict --deep "$target"
+}
+verify_app "$app"
+
+scratch="$(mktemp -d "$output_directory/.notch-pilot-dmg.XXXXXXXX")"
+stage="$scratch/stage"
+mount="$scratch/mounted"
+image="$scratch/package.dmg"
+attached=false
+cleanup() {
+  local status=$?
+  trap - EXIT
+  if "$attached"; then
+    if ! /usr/bin/hdiutil detach "$mount"; then
+      printf 'Unable to detach test image safely: %s\n' "$mount" >&2
+      exit 74
+    fi
+  fi
+  rm -rf -- "$scratch"
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+mkdir -- "$stage" "$mount"
+/usr/bin/ditto "$app" "$stage/$app_name"
+ln -s /Applications "$stage/Applications"
+# diskutil image was introduced in macOS 26. On older supported systems
+# hdiutil provides the equivalent creation path. Do not silently retry a
+# failed creation with a different tool on the same system.
+version="$(/usr/bin/sw_vers -productVersion)"
+major="${version%%.*}"
+if [[ ! "$major" =~ ^[0-9]+$ ]]; then
+  printf 'Cannot identify macOS version: %s\n' "$version" >&2
+  exit 69
+fi
+if (( major >= 26 )); then
+  /usr/sbin/diskutil image create from --format UDZO --volumeName 'Notch-Pilot Test' "$stage" "$image"
+else
+  /usr/bin/hdiutil create -srcfolder "$stage" -volname 'Notch-Pilot Test' -format UDZO "$image"
+fi
+/usr/bin/hdiutil verify "$image"
+/usr/bin/hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
+attached=true
+verify_app "$mount/$app_name"
+[[ "$(readlink "$mount/Applications")" == /Applications ]]
+cmp "$app/Contents/MacOS/Notch-Pilot" "$mount/$app_name/Contents/MacOS/Notch-Pilot"
+/usr/bin/hdiutil detach "$mount"
+attached=false
+
+# Same filesystem; no overwrite if another build created the output first.
+[[ ! -e "$output" && ! -L "$output" ]] || exit 73
+ln -h -- "$image" "$output"
+[[ "$output" -ef "$image" ]] || { printf 'Unexpected output location: %s\n' "$output" >&2; exit 73; }
+printf 'Verified local test image (not a notarized release): %s\n' "$output"

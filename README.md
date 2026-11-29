@@ -14,8 +14,8 @@ Restzeit separat an; im Leerlauf bleibt sie bei einem einzelnen Symbol.
 
 Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
 solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
-Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung und eine DMG sind noch nicht
-Teil dieses Stands.
+Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung und eine öffentliche Installationsversion fehlen noch.
+Eine lokale Test-DMG wurde auf macOS 27.2 geprüft.
 
 ## Build und Tests
 
@@ -127,3 +127,18 @@ und [OneNotch](https://www.tryonenotch.com/features). Notch-Pilot verwendet
 ein eigenes Layout und kopiert keine Implementierung oder Medien. Schnellstart
 und Restzeit sollen ohne zusätzliche Menüs erreichbar sein. Aktivitäten sollen
 keine kontinuierlichen Updates verursachen, wenn sie nicht gebraucht werden.
+
+### Lokale Test-DMG
+
+`scripts/package-test-dmg.sh` übernimmt ein bereits gebautes und signiertes
+`Notch-Pilot.app` mit der regulären Bundle-ID. Das Skript installiert nichts,
+öffnet die App nicht und führt keine Netzwerkzugriffe aus:
+
+```sh
+bash scripts/package-test-dmg.sh /Pfad/zu/Notch-Pilot.app ./Notch-Pilot-test.dmg
+```
+
+Unter macOS 26 und neuer erzeugt `diskutil image` das Test-Image; ältere
+macOS-Versionen nutzen `hdiutil`. Beim Einhängen prüft das Skript die App-Signatur, das Programmbinary
+und den Verweis auf den Programme-Ordner. Eine Test-DMG ist keine signierte und
+notarisierte öffentliche Distribution. Siehe [Apple: Paketierung für die Verteilung](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).
