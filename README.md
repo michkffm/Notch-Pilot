@@ -1,30 +1,49 @@
 # Notch-Pilot
 
-Eigenständige, native macOS-App für Schnellaktionen rund um die Notch. Der erste
-Entwicklungsstand nutzt die Menüleiste und enthält Timer, Stoppuhr mit Rundenzeit
-und eine System-/Hell-/Dunkel-Auswahl. Der Timer zeigt zunächst nur die Restzeit.
-Noch nicht enthalten: die Notch-Einblendung selbst, Timer-Benachrichtigungen,
-Batterieanzeige, direkter Apple-Music-Start und eine DMG.
+Eigenständige native macOS-Menüleisten-App mit Timer, Stoppuhr und Rundenzeiten,
+Akkuanzeige sowie System-, Hell- und Dunkelmodus. Die Akkuanzeige liest den
+Stand beim Öffnen und auf Wunsch erneut; sie fragt ihn nicht laufend ab.
 
-## Entwicklung
+Der Timer zeigt bisher nur die Restzeit. Eine Notch-Einblendung, das Signal
+beim Ablauf, Apple-Music-Steuerung und eine DMG sind noch nicht Teil dieses Stands.
 
-macOS 14 oder neuer und eine vollständige Xcode-Installation für die XCTest-Suite:
+## Build und Tests
+
+macOS 14 oder neuer. Für das App-Paket `NotchPilot.xcodeproj` in Xcode öffnen
+und das Scheme **Notch-Pilot** bauen. Für die unabhängig laufenden Kern-Tests:
 
 ```sh
 swift test
-swift run NotchPilot
 ```
 
-Falls das System nur auf die Command Line Tools verweist, lässt sich Xcode für den
-einzelnen Testbefehl auswählen, ohne die globale Einstellung zu ändern:
+Wenn die Shell nur die Command Line Tools verwendet, lässt sich die vollständige
+Xcode-Installation für den einzelnen Testbefehl auswählen:
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-Der Build und zwei Zeitkern-Tests wurden unter macOS mit Xcode 27.2 geprüft.
-Ein durchgeklickter Oberflächentest steht noch aus; dieser Stand ist keine DMG.
+Der Xcode-App-Build für Apple Silicon und acht Kern-Tests wurden mit Xcode 27.2
+geprüft. Das App-Paket enthält die Metadaten für alle sechs Zeit-Aktionen.
+Ein Durchlauf in der Kurzbefehle-App, deutsche Siri-Sprachbefehle und die
+Akkuanzeige am Gerät sind noch nicht abgenommen.
 
-Der Zeitkern verwendet monotone Zeitpunkte statt eines laufenden Sekundenzählers.
-Das Projekt enthält keine Fremdabhängigkeiten und übernimmt keinen Projektcode
-aus anderen Notch-Apps. Es verwendet keine Netzwerkdienste oder Zugangsdaten.
+## Kurzbefehle und Siri
+
+Die App stellt über App Intents diese Aktionen bereit: Timer starten oder
+abbrechen, Restzeit abfragen, Stoppuhr starten oder stoppen und eine Runde
+speichern. Menüleiste und Aktionen im App-Prozess verwenden denselben Zustand.
+Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
+
+Auf macOS ist der vorgesehene Ablauf, mit der jeweiligen Notch-Pilot-Aktion
+einen eigenen Kurzbefehl anzulegen. Dann lässt sich der gewählte Name mit Siri
+aufrufen. Ein eigener Name wie **Notch-Pilot Fünf-Minuten-Timer** vermeidet
+Verwechslungen mit Apples Uhr. Die Beispiele sind bis zum Gerätetest keine
+Bestätigung, dass die Sprachbefehle schon zuverlässig ausgelöst werden.
+
+- [Apple: App-Aktionen für macOS](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts)
+- [Apple: Kurzbefehle mit Siri ausführen](https://support.apple.com/en-mide/guide/shortcuts-mac/apd07c25bb38/mac)
+
+Das Projekt verwendet keine Fremdabhängigkeiten und übernimmt keinen Code
+anderer Notch-Apps. Der App-Code nutzt keine eigenen Netzwerkdienste oder
+Zugangsdaten.

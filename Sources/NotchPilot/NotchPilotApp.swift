@@ -1,5 +1,7 @@
 import Foundation
+#if SWIFT_PACKAGE
 import PilotCore
+#endif
 #if os(macOS)
 import AppKit
 import SwiftUI
@@ -7,7 +9,7 @@ import SwiftUI
 @main struct NotchPilotApp: App {
     var body: some Scene {
         MenuBarExtra("Notch-Pilot", systemImage: "timer") {
-            PilotPanel()
+            PilotPanel(time: PilotTimeModel.shared)
         }
         .menuBarExtraStyle(.window)
     }
@@ -15,11 +17,9 @@ import SwiftUI
 
 struct PilotPanel: View {
     @AppStorage("appearance") private var appearance = "system"
-    @State private var stopwatch = Stopwatch()
-    @State private var countdown = Countdown()
-    @State private var epoch = ContinuousClock.now
+    let time: PilotTimeModel
+    @State private var battery: BatterySnapshot?
 
-    private var now: Duration { epoch.duration(to: .now) }
     private var scheme: ColorScheme? {
         appearance == "dark" ? .dark : appearance == "light" ? .light : nil
     }
@@ -37,38 +37,58 @@ struct PilotPanel: View {
                 Text("Hell").tag("light")
                 Text("Dunkel").tag("dark")
             }.pickerStyle(.segmented)
+            HStack {
+                if let battery {
+                    Label("Akku: \(battery.percentage) %", systemImage: "battery.75")
+                    if battery.isCharging {
+                        Text("Lädt").foregroundStyle(.secondary)
+                    } else if battery.isPluggedIn {
+                        Text("Am Strom").foregroundStyle(.secondary)
+                    }
+                } else {
+                    Label("Akku nicht verfügbar", systemImage: "battery.0")
+                }
+                Spacer()
+                Button { battery = BatterySnapshot.read() } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Akkustand aktualisieren")
+            }
+            .font(.subheadline)
             Divider()
             Text("Timer").font(.subheadline.bold())
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Text(format(countdown.remaining(at: now), roundingUp: true))
+                Text(format(time.timerRemaining, roundingUp: true))
                     .monospacedDigit().accessibilityLabel("Verbleibende Zeit")
             }
             HStack {
                 ForEach([1, 5, 15], id: \.self) { minutes in
-                    Button("\(minutes) min") { countdown.start(for: .seconds(minutes * 60), at: now) }
+                    Button("\(minutes) min") { time.startTimer(minutes: minutes) }
                 }
-                Button("Abbrechen") { countdown.cancel() }.disabled(countdown.deadline == nil)
+                Button("Abbrechen") { time.cancelTimer() }.disabled(time.timerDeadline == nil)
             }
             Divider()
             Text("Stoppuhr").font(.subheadline.bold())
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Text(format(stopwatch.elapsed(at: now)))
+                Text(format(time.stopwatchElapsed))
                     .monospacedDigit().accessibilityLabel("Verstrichene Zeit")
             }
             HStack {
-                Button(stopwatch.running ? "Stopp" : "Start") {
-                    if stopwatch.running { stopwatch.stop(at: now) } else { stopwatch.start(at: now) }
+                Button(time.stopwatchRunning ? "Stopp" : "Start") {
+                    if time.stopwatchRunning { time.stopStopwatch() } else { time.startStopwatch() }
                 }
-                Button("Runde") { stopwatch.recordLap(at: now) }.disabled(!stopwatch.running)
-                Button("Zurücksetzen") { stopwatch.reset() }
+                Button("Runde") { time.recordLap() }.disabled(!time.stopwatchRunning)
+                Button("Zurücksetzen") { time.resetStopwatch() }
             }
-            if let lap = stopwatch.laps.last { Text("Letzte Runde: \(format(lap))").font(.caption) }
+            if let lap = time.latestLap { Text("Letzte Runde: \(format(lap))").font(.caption) }
             Divider()
             Button("Beenden") { NSApplication.shared.terminate(nil) }
         }
         .padding(16)
         .frame(width: 330)
         .preferredColorScheme(scheme)
+        .onAppear { battery = BatterySnapshot.read() }
     }
 }
 #else

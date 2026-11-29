@@ -1,0 +1,87 @@
+#if os(macOS)
+import AppIntents
+
+struct StartPilotTimerIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Timer starten"
+
+    @Parameter(title: "Minuten") var minutes: Int
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Notch-Pilot-Timer für \(\.$minutes) Minuten starten")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        guard PilotTimeModel.shared.startTimer(minutes: minutes) else {
+            return .result(dialog: "Bitte wählen Sie eine Dauer zwischen 1 und 1440 Minuten.")
+        }
+        if minutes == 1 { return .result(dialog: "Notch-Pilot-Timer für eine Minute gestartet.") }
+        return .result(dialog: "Notch-Pilot-Timer für \(minutes) Minuten gestartet.")
+    }
+}
+
+struct CancelPilotTimerIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Timer abbrechen"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.cancelTimer() { return .result(dialog: "Notch-Pilot-Timer abgebrochen.") }
+        return .result(dialog: "Es läuft kein Notch-Pilot-Timer.")
+    }
+}
+
+struct StartPilotStopwatchIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Stoppuhr starten"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.startStopwatch() { return .result(dialog: "Notch-Pilot-Stoppuhr läuft.") }
+        return .result(dialog: "Die Notch-Pilot-Stoppuhr läuft bereits.")
+    }
+}
+
+struct StopPilotStopwatchIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Stoppuhr stoppen"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.stopStopwatch() { return .result(dialog: "Notch-Pilot-Stoppuhr gestoppt.") }
+        return .result(dialog: "Die Notch-Pilot-Stoppuhr ist bereits angehalten.")
+    }
+}
+
+struct RecordPilotLapIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Runde speichern"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.recordLap() { return .result(dialog: "Runde gespeichert.") }
+        return .result(dialog: "Starten Sie zuerst die Notch-Pilot-Stoppuhr.")
+    }
+}
+struct PilotTimerRemainingIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Restzeit abfragen"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let total = PilotTimeModel.shared.timerRemainingSeconds
+        guard total > 0 else { return .result(dialog: "Es läuft kein Notch-Pilot-Timer.") }
+        let minutes = total / 60
+        let seconds = total % 60
+        if minutes == 0 {
+            if seconds == 1 { return .result(dialog: "Noch eine Sekunde.") }
+            return .result(dialog: "Noch \(seconds) Sekunden.")
+        }
+        if seconds == 0 {
+            if minutes == 1 { return .result(dialog: "Noch eine Minute.") }
+            return .result(dialog: "Noch \(minutes) Minuten.")
+        }
+        if minutes == 1 {
+            if seconds == 1 { return .result(dialog: "Noch eine Minute und eine Sekunde.") }
+            return .result(dialog: "Noch eine Minute und \(seconds) Sekunden.")
+        }
+        if seconds == 1 { return .result(dialog: "Noch \(minutes) Minuten und eine Sekunde.") }
+        return .result(dialog: "Noch \(minutes) Minuten und \(seconds) Sekunden.")
+    }
+}
+#endif

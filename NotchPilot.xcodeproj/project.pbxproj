@@ -1,0 +1,39 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        AAAAAAAAAAAAAAAAAAAAAA46 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAA47, AAAAAAAAAAAAAAAAAAAAAA48, AAAAAAAAAAAAAAAAAAAAAA49); path = Sources/PilotCore; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA47 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryLevel.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA48 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElapsedTime.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA49 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeControls.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA51 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA47; };
+        AAAAAAAAAAAAAAAAAAAAAA52 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA48; };
+        AAAAAAAAAAAAAAAAAAAAAA53 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA49; };
+        AAAAAAAAAAAAAAAAAAAAAAA1 = {isa = PBXProject; attributes = { LastSwiftUpdateCheck = 2720; LastUpgradeCheck = 2720; }; buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAAA8; compatibilityVersion = "Xcode 14.0"; developmentRegion = de; hasScannedForEncodings = 0; knownRegions = (de, Base); mainGroup = AAAAAAAAAAAAAAAAAAAAAAA2; productRefGroup = AAAAAAAAAAAAAAAAAAAAAAA4; projectDirPath = ""; projectRoot = ""; targets = (AAAAAAAAAAAAAAAAAAAAAAA6); };
+        AAAAAAAAAAAAAAAAAAAAAAA2 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAAA3, AAAAAAAAAAAAAAAAAAAAAA46, AAAAAAAAAAAAAAAAAAAAAAA4); sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAAA3 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAA20, AAAAAAAAAAAAAAAAAAAAAA21, AAAAAAAAAAAAAAAAAAAAAA22, AAAAAAAAAAAAAAAAAAAAAA23); path = Sources/NotchPilot; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAAA4 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAAA5); name = Products; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAAA5 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Notch-Pilot.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+        AAAAAAAAAAAAAAAAAAAAAA20 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatterySnapshot.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA21 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchPilotApp.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA22 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PilotTimeModel.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA23 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeIntents.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA30 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA20; };
+        AAAAAAAAAAAAAAAAAAAAAA31 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA21; };
+        AAAAAAAAAAAAAAAAAAAAAA32 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA22; };
+        AAAAAAAAAAAAAAAAAAAAAA33 = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA23; };
+        AAAAAAAAAAAAAAAAAAAAAAA6 = {isa = PBXNativeTarget; buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAAA7; buildPhases = (AAAAAAAAAAAAAAAAAAAAAAAD, AAAAAAAAAAAAAAAAAAAAAAAE, AAAAAAAAAAAAAAAAAAAAAAAF); buildRules = (); dependencies = (); name = "Notch-Pilot"; productName = "Notch-Pilot"; productReference = AAAAAAAAAAAAAAAAAAAAAAA5; productType = "com.apple.product-type.application"; };
+        AAAAAAAAAAAAAAAAAAAAAAAD = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AAAAAAAAAAAAAAAAAAAAAA30, AAAAAAAAAAAAAAAAAAAAAA31, AAAAAAAAAAAAAAAAAAAAAA32, AAAAAAAAAAAAAAAAAAAAAA33, AAAAAAAAAAAAAAAAAAAAAA51, AAAAAAAAAAAAAAAAAAAAAA52, AAAAAAAAAAAAAAAAAAAAAA53); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAAAE = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAAAF = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAAA9 = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Notch-Pilot"; INFOPLIST_KEY_LSUIElement = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 0.1; PRODUCT_BUNDLE_IDENTIFIER = com.michkffm.notchpilot; PRODUCT_NAME = "Notch-Pilot"; SDKROOT = macosx; SWIFT_VERSION = 6.0; }; name = Debug; };
+        AAAAAAAAAAAAAAAAAAAAAAAA = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Notch-Pilot"; INFOPLIST_KEY_LSUIElement = YES; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 0.1; PRODUCT_BUNDLE_IDENTIFIER = com.michkffm.notchpilot; PRODUCT_NAME = "Notch-Pilot"; SDKROOT = macosx; SWIFT_VERSION = 6.0; }; name = Release; };
+        AAAAAAAAAAAAAAAAAAAAAAAB = {isa = XCBuildConfiguration; buildSettings = { SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+        AAAAAAAAAAAAAAAAAAAAAAAC = {isa = XCBuildConfiguration; buildSettings = { SWIFT_COMPILATION_MODE = wholemodule; }; name = Release; };
+        AAAAAAAAAAAAAAAAAAAAAAA7 = {isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAAA9, AAAAAAAAAAAAAAAAAAAAAAAA); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        AAAAAAAAAAAAAAAAAAAAAAA8 = {isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAAAB, AAAAAAAAAAAAAAAAAAAAAAAC); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    };
+    rootObject = AAAAAAAAAAAAAAAAAAAAAAA1;
+}
