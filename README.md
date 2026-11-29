@@ -4,8 +4,10 @@ Eigenständige native macOS-Menüleisten-App mit Timer, Stoppuhr und Rundenzeite
 Akkuanzeige sowie System-, Hell- und Dunkelmodus. Die Akkuanzeige liest den
 Stand beim Öffnen und auf Wunsch erneut; sie fragt ihn nicht laufend ab.
 
-Der Timer zeigt bisher nur die Restzeit. Eine Notch-Einblendung, das Signal
-beim Ablauf, Apple-Music-Steuerung und eine DMG sind noch nicht Teil dieses Stands.
+Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
+solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
+Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung, Apple-Music-Steuerung und eine
+DMG sind noch nicht Teil dieses Stands.
 
 ## Build und Tests
 
@@ -23,10 +25,15 @@ Xcode-Installation für den einzelnen Testbefehl auswählen:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-Der Xcode-App-Build für Apple Silicon und acht Kern-Tests wurden mit Xcode 27.2
+Der Xcode-App-Build für Apple Silicon und zehn Kern-Tests wurden mit Xcode 27.2
 geprüft. Das App-Paket enthält die Metadaten für alle sechs Zeit-Aktionen.
-Ein Durchlauf in der Kurzbefehle-App, deutsche Siri-Sprachbefehle und die
-Akkuanzeige am Gerät sind noch nicht abgenommen.
+Der Ablauf, Abbruch und Neustart wurden zusätzlich mit einem echten
+Minutentimer auf macOS ohne geöffnetes Panel und mit ausgeschaltetem Ton geprüft.
+Eine Hörprobe, ein Durchlauf in Kurzbefehle, deutsche Siri-Sprachbefehle und
+die Akkuanzeige am Gerät stehen noch aus.
+
+[GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) baut und
+prüft die veröffentlichte Version auf einem gehosteten macOS-Runner.
 
 ## Kurzbefehle und Siri
 

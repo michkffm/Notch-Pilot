@@ -17,6 +17,7 @@ import SwiftUI
 
 struct PilotPanel: View {
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage(PilotTimeModel.completionSoundKey) private var timerSound = true
     let time: PilotTimeModel
     @State private var battery: BatterySnapshot?
 
@@ -58,19 +59,33 @@ struct PilotPanel: View {
             .font(.subheadline)
             Divider()
             Text("Timer").font(.subheadline.bold())
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Text(format(time.timerRemaining, roundingUp: true))
-                    .monospacedDigit().accessibilityLabel("Verbleibende Zeit")
+            if time.timerFinished {
+                Label("Abgelaufen", systemImage: "checkmark.circle")
+                    .accessibilityLabel("Timer abgelaufen")
+            } else if time.timerDeadline != nil {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    Text(format(time.timerRemaining, roundingUp: true))
+                        .monospacedDigit().accessibilityLabel("Verbleibende Zeit")
+                }
+            } else {
+                Text("0:00").monospacedDigit().accessibilityLabel("Kein Timer aktiv")
             }
             HStack {
                 ForEach([1, 5, 15], id: \.self) { minutes in
                     Button("\(minutes) min") { time.startTimer(minutes: minutes) }
                 }
-                Button("Abbrechen") { time.cancelTimer() }.disabled(time.timerDeadline == nil)
+                Button(time.timerFinished ? "Ausblenden" : "Abbrechen") { time.cancelTimer() }
+                    .disabled(!time.timerFinished && time.timerDeadline == nil)
             }
+            Toggle("Ton beim Ablauf", isOn: $timerSound).font(.caption)
             Divider()
             Text("Stoppuhr").font(.subheadline.bold())
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
+            if time.stopwatchRunning {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    Text(format(time.stopwatchElapsed))
+                        .monospacedDigit().accessibilityLabel("Verstrichene Zeit")
+                }
+            } else {
                 Text(format(time.stopwatchElapsed))
                     .monospacedDigit().accessibilityLabel("Verstrichene Zeit")
             }

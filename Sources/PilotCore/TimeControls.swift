@@ -3,6 +3,7 @@
 public struct TimeControls {
     public private(set) var countdown = Countdown()
     public private(set) var stopwatch = Stopwatch()
+    public private(set) var timerFinished = false
     public static let allowedMinutes = 1...1_440
 
     public init() {}
@@ -11,6 +12,7 @@ public struct TimeControls {
     public mutating func startTimer(minutes: Int, at now: Duration) -> Bool {
         guard Self.allowedMinutes.contains(minutes) else { return false }
         countdown.start(for: .seconds(minutes * 60), at: now)
+        timerFinished = false
         return true
     }
 
@@ -23,7 +25,17 @@ public struct TimeControls {
     public mutating func cancelTimer(at now: Duration) -> Bool {
         let wasRunning = countdown.remaining(at: now) > .zero
         countdown.cancel()
+        timerFinished = false
         return wasRunning
+    }
+
+    /// Rejects a stale wake-up after restart/cancel and consumes this completion once.
+    @discardableResult
+    public mutating func finishTimer(expectedDeadline: Duration, at now: Duration) -> Bool {
+        guard countdown.deadline == expectedDeadline, now >= expectedDeadline else { return false }
+        countdown.cancel()
+        timerFinished = true
+        return true
     }
 
     @discardableResult

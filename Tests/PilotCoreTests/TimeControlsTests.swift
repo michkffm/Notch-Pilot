@@ -38,4 +38,28 @@ final class TimeControlsTests: XCTestCase {
         XCTAssertFalse(time.cancelTimer(at: .seconds(60)))
         XCTAssertNil(time.countdown.deadline)
     }
+
+    func testTimerCompletionIsConsumedOnlyOnceAndRejectsStaleDeadlines() {
+        var time = TimeControls()
+        XCTAssertTrue(time.startTimer(minutes: 1, at: .zero))
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(60), at: .seconds(59)))
+        XCTAssertFalse(time.timerFinished)
+        XCTAssertTrue(time.startTimer(minutes: 1, at: .seconds(30)))
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(60), at: .seconds(90)))
+        XCTAssertTrue(time.finishTimer(expectedDeadline: .seconds(90), at: .seconds(90)))
+        XCTAssertTrue(time.timerFinished)
+        XCTAssertNil(time.countdown.deadline)
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(90), at: .seconds(95)))
+        XCTAssertFalse(time.cancelTimer(at: .seconds(96)))
+        XCTAssertFalse(time.timerFinished)
+    }
+
+    func testCancellingBeforeDeadlinePreventsLateCompletion() {
+        var time = TimeControls()
+        XCTAssertTrue(time.startTimer(minutes: 1, at: .zero))
+        XCTAssertTrue(time.cancelTimer(at: .seconds(5)))
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(60), at: .seconds(61)))
+        XCTAssertFalse(time.timerFinished)
+    }
+
 }
