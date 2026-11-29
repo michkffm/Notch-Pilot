@@ -14,8 +14,8 @@ Restzeit separat an; im Leerlauf bleibt sie bei einem einzelnen Symbol.
 
 Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
 solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
-Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung und eine öffentliche Installationsversion fehlen noch.
-Eine lokale Test-DMG wurde auf macOS 27.2 geprüft.
+Stoppuhr-Anzeigeupdates. Die App sitzt derzeit in der Menüleiste; eine eigene
+Notch-Einblendung gibt es noch nicht.
 
 ## Testversion herunterladen
 
@@ -25,9 +25,9 @@ und Englisch. Die DMG ist **nicht von Apple notarisiert**. Gatekeeper kann
 die daraus installierte App deshalb beim Start blockieren. Für die reguläre
 Nutzung bitte auf eine signierte und notarisierte Version warten.
 
-Der Quellcode auf `main` kann neuer als der Alpha-Download sein. Neuerungen
-wie Schnellübersetzung und der Aufruf der macOS-Bildschirmfoto-Leiste sind
-noch nicht Teil dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
+Der Quellcode auf `main` ist neuer als der Alpha-Download. Schnellübersetzung,
+Dateiablage und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch nicht Teil
+dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
 wie unten beschrieben mit Xcode bauen.
 
 ## Build und Tests
@@ -46,8 +46,8 @@ Xcode-Installation für den einzelnen Testbefehl auswählen:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-Der Xcode-App-Build für Apple Silicon und 28 automatisierte Tests wurden mit
-Xcode 27.2 geprüft. Das App-Paket enthält die Metadaten für acht Zeit-Aktionen
+Der App-Build für Apple Silicon und 35 automatisierte Tests wurden auf macOS
+geprüft. Das App-Paket enthält die Metadaten für acht Zeit-Aktionen
 sowie die Übersetzungen. Der Intervalltimer durchlief Vorbereitung, Belastung,
 Pause/Fortsetzen, Erholung und Abschluss mit echter Uhr, ohne Ton. Die
 verschlüsselte Ablage wurde mit Beispieldaten und einem Testschlüssel geprüft.
@@ -167,6 +167,21 @@ und [OneNotch](https://www.tryonenotch.com/features). Notch-Pilot verwendet
 ein eigenes Layout und kopiert keine Implementierung oder Medien. Schnellstart
 und Restzeit sollen ohne zusätzliche Menüs erreichbar sein. Aktivitäten sollen
 keine kontinuierlichen Updates verursachen, wenn sie nicht gebraucht werden.
+
+### Test-DMG mit GitHub Actions
+
+Mit Schreibzugriff im Repository unter **Actions → macOS test DMG** den
+Workflow für `main` manuell starten. Normale Pushes auf `main` starten nur
+die regulären Checks, nicht die Paketierung. Nach einem erfolgreichen Lauf
+enthält das sieben Tage verfügbare Artefakt die Test-DMG für Apple Silicon
+und `SHA256SUMS.txt`. ZIP entpacken und im selben Ordner prüfen:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+Der Workflow prüft die Ad-hoc-Signatur, das Image und dessen Inhalt. Das
+ersetzt weder einen Installationstest auf einem Mac noch die Notarisierung.
 
 ### Lokale Test-DMG
 
