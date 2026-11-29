@@ -26,8 +26,8 @@ die daraus installierte App deshalb beim Start blockieren. Für die reguläre
 Nutzung bitte auf eine signierte und notarisierte Version warten.
 
 Der Quellcode auf `main` ist neuer als der Alpha-Download. Schnellübersetzung,
-Dateiablage und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch nicht Teil
-dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
+Dateiablage, Kalender und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch
+nicht Teil dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
 wie unten beschrieben mit Xcode bauen.
 
 ## Build und Tests
@@ -46,8 +46,9 @@ Xcode-Installation für den einzelnen Testbefehl auswählen:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-Der App-Build für Apple Silicon und 35 automatisierte Tests wurden auf macOS
-geprüft. Das App-Paket enthält die Metadaten für acht Zeit-Aktionen
+Der App-Build für Apple Silicon und die automatisierten Swift-Tests laufen
+auf macOS. Die Sprachkataloge lassen sich auch ohne Mac mit
+`python3 scripts/check-localizations.py` prüfen. Das App-Paket enthält die Metadaten für acht Zeit-Aktionen
 sowie die Übersetzungen. Der Intervalltimer durchlief Vorbereitung, Belastung,
 Pause/Fortsetzen, Erholung und Abschluss mit echter Uhr, ohne Ton. Die
 verschlüsselte Ablage wurde mit Beispieldaten und einem Testschlüssel geprüft.
