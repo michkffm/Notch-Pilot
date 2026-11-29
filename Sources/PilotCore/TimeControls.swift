@@ -4,6 +4,9 @@ public struct TimeControls {
     public private(set) var countdown = Countdown()
     public private(set) var stopwatch = Stopwatch()
     public private(set) var timerFinished = false
+    public private(set) var timerTotal: Duration = .zero
+    public private(set) var pausedRemaining: Duration?
+    public static let allowedSeconds = 1...86_400
     public static let allowedMinutes = 1...1_440
 
     public init() {}
@@ -11,20 +14,51 @@ public struct TimeControls {
     @discardableResult
     public mutating func startTimer(minutes: Int, at now: Duration) -> Bool {
         guard Self.allowedMinutes.contains(minutes) else { return false }
-        countdown.start(for: .seconds(minutes * 60), at: now)
+        return startTimer(seconds: minutes * 60, at: now)
+    }
+
+    @discardableResult
+    public mutating func startTimer(seconds: Int, at now: Duration) -> Bool {
+        guard Self.allowedSeconds.contains(seconds) else { return false }
+        timerTotal = .seconds(seconds)
+        countdown.start(for: timerTotal, at: now)
+        pausedRemaining = nil
         timerFinished = false
         return true
     }
 
+    public func remaining(at now: Duration) -> Duration {
+        pausedRemaining ?? countdown.remaining(at: now)
+    }
+
+    @discardableResult
+    public mutating func pauseTimer(at now: Duration) -> Bool {
+        let remaining = countdown.remaining(at: now)
+        guard remaining > .zero else { return false }
+        pausedRemaining = remaining
+        countdown.cancel()
+        return true
+    }
+
+    @discardableResult
+    public mutating func resumeTimer(at now: Duration) -> Bool {
+        guard let remaining = pausedRemaining else { return false }
+        countdown.start(for: remaining, at: now)
+        pausedRemaining = nil
+        return true
+    }
+
     public func remainingWholeSeconds(at now: Duration) -> Int {
-        let parts = countdown.remaining(at: now).components
+        let parts = remaining(at: now).components
         return Int(parts.seconds) + (parts.attoseconds > 0 ? 1 : 0)
     }
 
     @discardableResult
     public mutating func cancelTimer(at now: Duration) -> Bool {
-        let wasRunning = countdown.remaining(at: now) > .zero
+        let wasRunning = remaining(at: now) > .zero
         countdown.cancel()
+        pausedRemaining = nil
+        timerTotal = .zero
         timerFinished = false
         return wasRunning
     }

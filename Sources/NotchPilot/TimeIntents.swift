@@ -84,4 +84,23 @@ struct PilotTimerRemainingIntent: AppIntent {
         return .result(dialog: "Noch \(minutes) Minuten und \(seconds) Sekunden.")
     }
 }
+struct PausePilotTimerIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Timer pausieren"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.pauseTimer() { return .result(dialog: "Notch-Pilot-Timer pausiert.") }
+        return .result(dialog: "Es läuft kein Notch-Pilot-Timer.")
+    }
+}
+
+struct ResumePilotTimerIntent: AppIntent {
+    static let title: LocalizedStringResource = "Notch-Pilot-Timer fortsetzen"
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.resumeTimer() { return .result(dialog: "Notch-Pilot-Timer fortgesetzt.") }
+        return .result(dialog: "Es ist kein Notch-Pilot-Timer pausiert.")
+    }
+}
 #endif

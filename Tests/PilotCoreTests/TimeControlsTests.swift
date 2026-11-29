@@ -62,4 +62,47 @@ final class TimeControlsTests: XCTestCase {
         XCTAssertFalse(time.timerFinished)
     }
 
+
+    func testPausePreservesSubsecondTimeAndOriginalProgressBasis() {
+        var time = TimeControls()
+        XCTAssertTrue(time.startTimer(seconds: 90, at: .seconds(5)))
+        XCTAssertTrue(time.pauseTimer(at: .milliseconds(15_600)))
+        XCTAssertEqual(time.remaining(at: .seconds(100)), .milliseconds(79_400))
+        XCTAssertEqual(time.remainingWholeSeconds(at: .seconds(100)), 80)
+        XCTAssertEqual(time.timerTotal, .seconds(90))
+        XCTAssertNil(time.countdown.deadline)
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(95), at: .seconds(100)))
+        XCTAssertTrue(time.resumeTimer(at: .seconds(100)))
+        XCTAssertEqual(time.countdown.deadline, .milliseconds(179_400))
+        XCTAssertFalse(time.resumeTimer(at: .seconds(101)))
+        XCTAssertTrue(time.finishTimer(expectedDeadline: .milliseconds(179_400), at: .seconds(180)))
+    }
+
+    func testPausedAndInvalidTimerTransitions() {
+        var time = TimeControls()
+        XCTAssertFalse(time.pauseTimer(at: .zero))
+        XCTAssertTrue(time.startTimer(seconds: 1, at: .zero))
+        XCTAssertTrue(time.pauseTimer(at: .milliseconds(250)))
+        XCTAssertFalse(time.startTimer(seconds: 86_401, at: .seconds(4)))
+        XCTAssertEqual(time.remaining(at: .seconds(5)), .milliseconds(750))
+        XCTAssertTrue(time.cancelTimer(at: .seconds(6)))
+        XCTAssertFalse(time.resumeTimer(at: .seconds(7)))
+        XCTAssertEqual(time.timerTotal, .zero)
+    }
+
+    func testDialFormattingAndFraction() {
+        XCTAssertEqual(TimingDisplay.clockText(.zero), "00:00")
+        XCTAssertEqual(TimingDisplay.clockText(.milliseconds(59_900), roundUp: true), "01:00")
+        XCTAssertEqual(TimingDisplay.clockText(.seconds(3_661)), "1:01:01")
+        XCTAssertEqual(TimingDisplay.countdownFraction(remaining: .seconds(2), total: .seconds(8)), 0.25)
+        XCTAssertEqual(TimingDisplay.countdownFraction(remaining: .seconds(4), total: .seconds(2)), 1)
+        XCTAssertEqual(TimingDisplay.countdownFraction(remaining: .zero, total: .zero), 0)
+        XCTAssertEqual(TimingDisplay.secondHand(.seconds(75)), 0.25)
+    }
+    func testLapIntervalsAndTenths() {
+        let splits: [Duration] = [.milliseconds(500), .milliseconds(1_801), .seconds(4)]
+        let laps = TimingDisplay.lapIntervals(splits)
+        XCTAssertEqual(laps, [.milliseconds(500), .milliseconds(1_301), .milliseconds(2_199)])
+        XCTAssertEqual(laps.map(TimingDisplay.stopwatchText), ["00:00.5", "00:01.3", "00:02.1"])
+    }
 }

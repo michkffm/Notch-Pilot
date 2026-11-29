@@ -32,3 +32,43 @@ public struct Countdown {
     }
     public mutating func cancel() { deadline = nil }
 }
+
+public enum TimingDisplay {
+    public static func seconds(_ value: Duration) -> Double {
+        let parts = value.components
+        return max(0, Double(parts.seconds) + Double(parts.attoseconds) / 1e18)
+    }
+
+    public static func clockText(_ value: Duration, roundUp: Bool = false) -> String {
+        let parts = max(.zero, value).components
+        let total = parts.seconds + (roundUp && parts.attoseconds > 0 ? 1 : 0)
+        func pad(_ component: Int64) -> String {
+            component < 10 ? "0\(component)" : String(component)
+        }
+        if total >= 3_600 {
+            return "\(total / 3_600):\(pad(total / 60 % 60)):\(pad(total % 60))"
+        }
+        return "\(pad(total / 60)):\(pad(total % 60))"
+    }
+
+    public static func countdownFraction(remaining: Duration, total: Duration) -> Double {
+        let divisor = seconds(total)
+        guard divisor > 0 else { return 0 }
+        return min(1, seconds(remaining) / divisor)
+    }
+
+    public static func stopwatchText(_ elapsed: Duration) -> String {
+        let tenth = max(.zero, elapsed).components.attoseconds / 100_000_000_000_000_000
+        return "\(clockText(elapsed)).\(tenth)"
+    }
+
+    public static func lapIntervals(_ splits: [Duration]) -> [Duration] {
+        splits.enumerated().map { index, split in
+            max(.zero, split - (index > 0 ? splits[index - 1] : .zero))
+        }
+    }
+
+    public static func secondHand(_ elapsed: Duration) -> Double {
+        seconds(elapsed).truncatingRemainder(dividingBy: 60) / 60
+    }
+}

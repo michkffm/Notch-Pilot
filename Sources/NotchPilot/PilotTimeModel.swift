@@ -17,24 +17,85 @@ final class PilotTimeModel {
     private let epoch = ContinuousClock.now
     private var controls = TimeControls()
     @ObservationIgnored private var timerWake: Task<Void, Never>?
+    @ObservationIgnored private var cueWake: Task<Void, Never>?
+    private var trainingPhases: [TrainingPlan.Phase] = []
+    private var trainingIndex = 0
+    private(set) var trainingFinished = false
+    private(set) var trainingIsTabata = false
     private init() {}
 
     private var now: Duration { epoch.duration(to: .now) }
     var timerDeadline: Duration? { controls.countdown.deadline }
     var timerFinished: Bool { controls.timerFinished }
     var timerRemainingSeconds: Int { controls.remainingWholeSeconds(at: now) }
-    var timerRemaining: Duration { controls.countdown.remaining(at: now) }
+    var timerRemaining: Duration { controls.remaining(at: now) }
+    var timerTotal: Duration { controls.timerTotal }
+    var timerPaused: Bool { controls.pausedRemaining != nil }
     var stopwatchElapsed: Duration { controls.stopwatch.elapsed(at: now) }
     var stopwatchRunning: Bool { controls.stopwatch.running }
-    var latestLap: Duration? { controls.stopwatch.laps.last }
+    var lapTimes: [Duration] { controls.stopwatch.laps }
+    var trainingPhase: TrainingPlan.Phase? {
+        trainingPhases.indices.contains(trainingIndex) ? trainingPhases[trainingIndex] : nil
+    }
+
+    var nextTrainingPhase: TrainingPlan.Phase? {
+        let next = trainingIndex + 1
+        return trainingPhases.indices.contains(next) ? trainingPhases[next] : nil
+    }
+
+    func beginTraining(_ plan: TrainingPlan, tabata: Bool) -> Bool {
+        let phases = plan.phases
+        guard let first = phases.first else { return false }
+        trainingIsTabata = tabata
+        trainingPhases = phases
+        trainingIndex = 0
+        trainingFinished = false
+        PilotAudio.shared.silence()
+        guard controls.startTimer(seconds: first.seconds, at: now) else { return false }
+        scheduleTimer()
+        speakPhase(first)
+        return true
+    }
 
     @discardableResult
     func startTimer(minutes: Int) -> Bool {
-        guard controls.startTimer(minutes: minutes, at: now),
-              let deadline = controls.countdown.deadline else { return false }
+        guard TimeControls.allowedMinutes.contains(minutes) else { return false }
+        return startTimer(seconds: minutes * 60)
+    }
 
+    @discardableResult
+    func startTimer(seconds: Int) -> Bool {
+        guard controls.startTimer(seconds: seconds, at: now) else { return false }
+        trainingPhases = []
+        trainingFinished = false
+        PilotAudio.shared.silence()
+        scheduleTimer()
+        return true
+    }
+
+    @discardableResult
+    func pauseTimer() -> Bool {
+        guard controls.pauseTimer(at: now) else { return false }
+        timerWake?.cancel()
+        timerWake = nil
+        cueWake?.cancel()
+        cueWake = nil
+        PilotAudio.shared.silence()
+        return true
+    }
+
+    @discardableResult
+    func resumeTimer() -> Bool {
+        guard controls.resumeTimer(at: now) else { return false }
+        scheduleTimer()
+        return true
+    }
+
+    private func scheduleTimer() {
+        guard let deadline = controls.countdown.deadline else { return }
         timerWake?.cancel()
         let alarm = epoch.advanced(by: deadline)
+        refreshCues()
         timerWake = Task { [weak self] in
             let clock = ContinuousClock()
             do {
@@ -47,21 +108,83 @@ final class PilotTimeModel {
                 // ContinuousClock reports cancellation; do not falsely announce expiry.
             }
         }
-        return true
     }
 
     private func finishTimer(expectedDeadline: Duration) {
         guard controls.finishTimer(expectedDeadline: expectedDeadline, at: now) else { return }
         timerWake = nil
-        if UserDefaults.standard.object(forKey: Self.completionSoundKey) as? Bool ?? true {
-            NSSound.beep()
+        cueWake?.cancel()
+        cueWake = nil
+        let wasTraining = trainingPhase != nil
+        if wasTraining {
+            let current = now
+            var start = expectedDeadline
+            trainingIndex += 1
+            // On wake, advance over already elapsed phases without replaying their cues.
+            while let phase = trainingPhase {
+                let end = start + .seconds(phase.seconds)
+                if end > current {
+                    _ = controls.startTimer(seconds: phase.seconds, at: start)
+                    scheduleTimer()
+                    speakPhase(phase)
+                    return
+                }
+                start = end
+                trainingIndex += 1
+            }
+            trainingFinished = true
+            speakPhase(nil)
         }
+        if UserDefaults.standard.object(forKey: Self.completionSoundKey) as? Bool ?? true {
+            PilotAudio.shared.chime()
+        }
+    }
+
+    func refreshCues() {
+        cueWake?.cancel()
+        cueWake = nil
+        guard let deadline = controls.countdown.deadline else { return }
+        let defaults = UserDefaults.standard
+        let interval = max(0, min(86_400, defaults.integer(forKey: AudioKeys.cadence)))
+        let last = max(0, min(30, defaults.integer(forKey: AudioKeys.final)))
+        guard interval > 0 || last > 0 else { return }
+        cueWake = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                guard let self,
+                      let mark = CountdownCue.next(remaining: deadline - now, every: interval, final: last)
+                else { return }
+                let fire = deadline - .seconds(mark.secondsRemaining)
+                do {
+                    try await ContinuousClock().sleep(until: epoch.advanced(by: fire), tolerance: .milliseconds(70))
+                    try Task.checkCancellation()
+                } catch { return }
+                let current = now
+                guard controls.countdown.deadline == deadline, current < deadline else { return }
+                if current - fire < .milliseconds(500) {
+                    PilotAudio.shared.remaining(mark.secondsRemaining, short: mark.isFinalCountdown)
+                }
+                // A timer may return on its earliest boundary. Avoid repeating a mark.
+                if let next = CountdownCue.next(remaining: deadline - current, every: interval, final: last),
+                   next.secondsRemaining == mark.secondsRemaining {
+                    try? await ContinuousClock().sleep(for: .milliseconds(5))
+                }
+            }
+        }
+    }
+
+    private func speakPhase(_ phase: TrainingPlan.Phase?) {
+        if UserDefaults.standard.bool(forKey: AudioKeys.phases) { PilotAudio.shared.phase(phase) }
     }
 
     @discardableResult
     func cancelTimer() -> Bool {
         timerWake?.cancel()
         timerWake = nil
+        cueWake?.cancel()
+        cueWake = nil
+        trainingPhases = []
+        trainingFinished = false
+        PilotAudio.shared.silence()
         return controls.cancelTimer(at: now)
     }
 
@@ -72,7 +195,14 @@ final class PilotTimeModel {
     func stopStopwatch() -> Bool { controls.stopStopwatch(at: now) }
 
     @discardableResult
-    func recordLap() -> Bool { controls.recordLap(at: now) }
+    func recordLap() -> Bool {
+        guard controls.recordLap(at: now) else { return false }
+        if UserDefaults.standard.bool(forKey: AudioKeys.laps), let last = lapTimes.last {
+            let previous = lapTimes.count > 1 ? lapTimes[lapTimes.count - 2] : .zero
+            PilotAudio.shared.lap(last - previous)
+        }
+        return true
+    }
 
     func resetStopwatch() { controls.resetStopwatch() }
 }

@@ -1,13 +1,21 @@
 # Notch-Pilot
 
 Eigenständige native macOS-Menüleisten-App mit Timer, Stoppuhr und Rundenzeiten,
-Akkuanzeige sowie System-, Hell- und Dunkelmodus. Die Akkuanzeige liest den
-Stand beim Öffnen und auf Wunsch erneut; sie fragt ihn nicht laufend ab.
+Akkuanzeige sowie System-, Hell- und Dunkelmodus. Die Anzeige unterscheidet
+Akkubetrieb, angeschlossen ohne Laden, laufendes Laden und voll am Netz.
+Bei geöffnetem Menü reagiert sie auf Systemmeldungen, ohne den Akkustand
+in einem festen Intervall abzufragen.
+
+Der Timer bietet 1-, 5-, 15- und 25-Minuten-Direktstarts, eigene Minuten und
+Sekunden, Pause/Fortsetzen und orangefarbene Striche für die bereits
+verstrichene Zeit. Die Stoppuhr kombiniert große Ziffern mit einer
+Sekundenmarke, einer farbigen Rundenliste und einem Vergleichsbalken. Bei aktivem Timer zeigt die Menüleiste die
+Restzeit separat an; im Leerlauf bleibt sie bei einem einzelnen Symbol.
 
 Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
 solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
-Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung, Apple-Music-Steuerung und eine
-DMG sind noch nicht Teil dieses Stands.
+Stoppuhr-Anzeigeupdates. Eine Notch-Einblendung und eine DMG sind noch nicht
+Teil dieses Stands.
 
 ## Build und Tests
 
@@ -25,20 +33,75 @@ Xcode-Installation für den einzelnen Testbefehl auswählen:
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```
 
-Der Xcode-App-Build für Apple Silicon und zehn Kern-Tests wurden mit Xcode 27.2
-geprüft. Das App-Paket enthält die Metadaten für alle sechs Zeit-Aktionen.
-Der Ablauf, Abbruch und Neustart wurden zusätzlich mit einem echten
-Minutentimer auf macOS ohne geöffnetes Panel und mit ausgeschaltetem Ton geprüft.
-Eine Hörprobe, ein Durchlauf in Kurzbefehle, deutsche Siri-Sprachbefehle und
-die Akkuanzeige am Gerät stehen noch aus.
+Der Xcode-App-Build für Apple Silicon und 28 automatisierte Tests wurden mit
+Xcode 27.2 geprüft. Das App-Paket enthält die Metadaten für acht Zeit-Aktionen
+sowie die Übersetzungen. Der Intervalltimer durchlief Vorbereitung, Belastung,
+Pause/Fortsetzen, Erholung und Abschluss mit echter Uhr, ohne Ton. Die
+verschlüsselte Ablage wurde mit Beispieldaten und einem Testschlüssel geprüft.
+
+Die Vorschau diente zum Test von Timer, Stoppuhr, Rundenansicht und der
+zentrierten Akkuanzeige. Nicht als Gerätetest bestätigt sind reale
+Spotify-Wiedergabe, gesprochene Siri-Befehle, die Hörprobe für neue Ansagen,
+das Speichern in einem synchronisierten OneDrive-Ordner und die Freigabe
+des Zwischenablagezugriffs. Es handelt sich um einen Entwicklungsstand,
+nicht um eine signierte Distribution.
 
 [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) baut und
 prüft die veröffentlichte Version auf einem gehosteten macOS-Runner.
 
+## Apple Music und Spotify
+
+Der Player lässt sich zwischen Apple Music und der Spotify-Desktop-App
+umschalten. Er hat drei Tasten: vorheriger Titel, Wiedergabe/Pause und nächster
+Titel. Die mittlere Taste öffnet Musik bei Bedarf und versucht den aktuellen
+Titel abzuspielen. Notch-Pilot wählt keine andere Musik aus, wenn nach dem
+Beenden kein Titel mehr geladen ist. Die Statusanzeige bezieht sich auf den
+letzten Befehl; der Player wird nicht regelmäßig abgefragt.
+
+Beim ersten Befehl kann macOS für den gewählten Player um Erlaubnis bitten.
+Bei einer Ablehnung lässt sich das unter **Systemeinstellungen → Datenschutz &
+Sicherheit → Automation** ändern. Zum Testen dieser Berechtigung braucht es
+das aus Xcode gebaute und signierte App-Paket, nicht `swift run`.
+
+Der Einsatz auf einem Mac mit freigegebener Automation und vorhandener
+Warteschlange muss separat vom Build geprüft werden: Start bei geschlossener
+App, Vor/Zurück, Umschalten von Wiedergabe und Pause, leere Wiedergabeliste
+und verständliche Rückmeldung bei verweigerter Automation.
+
+## Zwischenablage und Sprachen
+
+Die Aufzeichnung von Texten und Links startet erst beim ausdrücklichen
+Einschalten in der laufenden Sitzung. Sie hält bis zu 1.000 Einträge für 24 Stunden im verschlüsselten
+lokalen Verlauf; markierte vertrauliche, vorübergehende und von anderen
+Geräten kopierte Inhalte werden übersprungen. Nicht markierte Geheimnisse
+können technisch nicht zuverlässig erkannt werden. Pausieren stoppt neue
+Aufnahmen. Markierte Einträge lassen sich gezielt löschen oder als Textdatei
+speichern. OneDrive ist ein optionaler Ordner im Speicherdialog, keine
+automatische Synchronisierung des Verlaufs. Bilder und Dateien werden in
+diesem Stand nicht als Verlaufseintrag gespeichert.
+
+Die Oberfläche startet auf Deutsch; unter **Einstellungen → Sprache**
+stehen auch Englisch, Französisch und Spanisch zur Wahl. Systemdialoge
+verwenden die macOS-Sprache. Siri-Sätze sind nicht Teil des Sprachwechsels.
+
+## Training, Signale und Farben
+
+HIIT und Tabata stehen in eigenen Reitern. Die Vorlagen (HIIT: 30/15 Sekunden
+und 10 Runden; Tabata: 20/10 Sekunden und 8 Runden) lassen sich ändern. Die
+Anzeige zeigt die jeweilige Phase, Runde und den nächsten Abschnitt.
+Vorbereitungszeiten von 3, 5 oder 10 Sekunden sind optional. Die Stoppuhr
+exportiert Rundenzeit und Gesamtzeit als CSV über den Speicherdialog.
+
+Unter **Töne & Ansagen** lassen sich Signalton, Ansageabstand, letzte Sekunden,
+Rundendurchsagen und Trainingsphasen unabhängig einstellen. Sprache ist
+standardmäßig aus. **Farben & Hinweise** verwaltet die einzelnen Anzeigefarben,
+Rundenfarben und kurze optionale Hinweise. „Bewegung reduzieren“ unterdrückt
+das Blinken.
+
 ## Kurzbefehle und Siri
 
-Die App stellt über App Intents diese Aktionen bereit: Timer starten oder
-abbrechen, Restzeit abfragen, Stoppuhr starten oder stoppen und eine Runde
+Die App stellt über App Intents diese Aktionen bereit: Timer starten,
+pausieren, fortsetzen oder abbrechen, Restzeit abfragen, Stoppuhr starten oder stoppen und eine Runde
 speichern. Menüleiste und Aktionen im App-Prozess verwenden denselben Zustand.
 Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
 
@@ -54,3 +117,13 @@ Bestätigung, dass die Sprachbefehle schon zuverlässig ausgelöst werden.
 Das Projekt verwendet keine Fremdabhängigkeiten und übernimmt keinen Code
 anderer Notch-Apps. Der App-Code nutzt keine eigenen Netzwerkdienste oder
 Zugangsdaten.
+
+## Bedienideen und Abgrenzung
+
+Inspiriert von [Apple Uhr: Timer](https://support.apple.com/guide/clock-mac/set-timers-apdw3d5aebf9/mac),
+[Apple Uhr: Stoppuhr](https://support.apple.com/guide/clock-mac/use-a-stopwatch-apdwf3f9543b/mac),
+[Apple Music MiniPlayer](https://support.apple.com/guide/music/mus71d7dcfce/mac)
+und [OneNotch](https://www.tryonenotch.com/features). Notch-Pilot verwendet
+ein eigenes Layout und kopiert keine Implementierung oder Medien. Schnellstart
+und Restzeit sollen ohne zusätzliche Menüs erreichbar sein. Aktivitäten sollen
+keine kontinuierlichen Updates verursachen, wenn sie nicht gebraucht werden.

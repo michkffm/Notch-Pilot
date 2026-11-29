@@ -1,0 +1,52 @@
+public struct TrainingPlan: Equatable, Sendable {
+    public enum PhaseKind: Equatable, Sendable { case preparation, work, rest }
+    public struct Phase: Equatable, Sendable {
+        public let kind: PhaseKind
+        public let round: Int
+        public let rounds: Int
+        public let seconds: Int
+    }
+
+    public let work: Int
+    public let rest: Int
+    public let rounds: Int
+    public let preparation: Int
+
+    public init?(work: Int, rest: Int, rounds: Int, preparation: Int = 0) {
+        guard (1...3_600).contains(work), (0...3_600).contains(rest), (1...99).contains(rounds),
+              (0...30).contains(preparation) else { return nil }
+        self.work = work
+        self.rest = rest
+        self.rounds = rounds
+        self.preparation = preparation
+    }
+
+    public var phases: [Phase] {
+        let ready = preparation > 0
+            ? [Phase(kind: .preparation, round: 1, rounds: rounds, seconds: preparation)] : []
+        return ready + (1...rounds).flatMap { round in
+            let effort = Phase(kind: .work, round: round, rounds: rounds, seconds: work)
+            guard rest > 0, round < rounds else { return [effort] }
+            return [effort, Phase(kind: .rest, round: round, rounds: rounds, seconds: rest)]
+        }
+    }
+}
+
+public enum CountdownCue {
+    public struct Mark: Equatable, Sendable {
+        public let secondsRemaining: Int
+        public let isFinalCountdown: Bool
+    }
+
+    /// The next strictly future boundary, so resuming on a boundary cannot repeat it.
+    public static func next(remaining: Duration, every: Int, final: Int) -> Mark? {
+        let seconds = min(86_400, TimingDisplay.seconds(remaining))
+        let maximum = Int(seconds.rounded(.up)) - 1
+        guard maximum > 0 else { return nil }
+        let regular = every > 0 ? (maximum / every) * every : 0
+        let finalMark = min(maximum, max(0, final))
+        let selected = max(regular, finalMark)
+        guard selected > 0 else { return nil }
+        return Mark(secondsRemaining: selected, isFinalCountdown: finalMark == selected)
+    }
+}

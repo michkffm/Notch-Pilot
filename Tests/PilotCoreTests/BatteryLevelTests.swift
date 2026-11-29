@@ -12,4 +12,20 @@ final class BatteryLevelTests: XCTestCase {
         XCTAssertNil(BatteryLevel.percentage(current: 75, maximum: 0))
         XCTAssertNil(BatteryLevel.percentage(current: -1, maximum: 100))
     }
+
+    func testPowerStatesAreNotInferredFromPercentageAlone() {
+        XCTAssertEqual(BatteryPowerMode(actualFull: true, isCharging: false, isPluggedIn: false), .battery)
+        XCTAssertEqual(BatteryPowerMode(actualFull: false, isCharging: false, isPluggedIn: true), .pluggedIn)
+        XCTAssertEqual(BatteryPowerMode(actualFull: false, isCharging: true, isPluggedIn: true), .charging)
+        XCTAssertEqual(BatteryPowerMode(actualFull: true, isCharging: false, isPluggedIn: true), .full)
+    }
+
+    func testBatteryColorThresholdsAndChargingOverride() {
+        XCTAssertEqual(BatterySignal(percentage: 21, mode: .battery), .normal)
+        XCTAssertEqual(BatterySignal(percentage: 20, mode: .battery), .low)
+        XCTAssertEqual(BatterySignal(percentage: 11, mode: .pluggedIn), .low)
+        XCTAssertEqual(BatterySignal(percentage: 10, mode: .battery), .critical)
+        XCTAssertEqual(BatterySignal(percentage: 2, mode: .charging), .chargingOrFull)
+        XCTAssertEqual(BatterySignal(percentage: 100, mode: .full), .chargingOrFull)
+    }
 }

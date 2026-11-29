@@ -6,3 +6,29 @@ public enum BatteryLevel {
         return Int((100 * fraction).rounded())
     }
 }
+
+/// Charging status is separate from capacity, including optimized charge holds.
+public enum BatteryPowerMode: Equatable, Sendable {
+    case battery, pluggedIn, charging, full
+
+    public init(actualFull: Bool, isCharging: Bool, isPluggedIn: Bool) {
+        if isCharging {
+            self = .charging
+        } else if isPluggedIn {
+            self = actualFull ? .full : .pluggedIn
+        } else {
+            self = .battery
+        }
+    }
+}
+
+public enum BatterySignal: Equatable, Sendable {
+    case normal, chargingOrFull, low, critical
+
+    public init(percentage: Int, mode: BatteryPowerMode) {
+        if mode == .charging || mode == .full { self = .chargingOrFull }
+        else if percentage <= 10 { self = .critical }
+        else if percentage <= 20 { self = .low }
+        else { self = .normal }
+    }
+}

@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Test the time and battery core
+      - name: Test the timer, battery, and music command flow
         run: swift test
       - name: Build the unsigned app and verify its App Intents metadata
         shell: bash
@@ -30,8 +30,12 @@ jobs:
           xcodebuild -project NotchPilot.xcodeproj -scheme Notch-Pilot \
             -configuration Debug -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath "$RUNNER_TEMP/notch-pilot-build" CODE_SIGNING_ALLOWED=NO build
-          metadata="$RUNNER_TEMP/notch-pilot-build/Build/Products/Debug/Notch-Pilot.app/Contents/Resources/Metadata.appintents"
+          app="$RUNNER_TEMP/notch-pilot-build/Build/Products/Debug/Notch-Pilot.app"
+          metadata="$app/Contents/Resources/Metadata.appintents"
+          test -n "$(/usr/libexec/PlistBuddy -c 'Print :NSAppleEventsUsageDescription' "$app/Contents/Info.plist")"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.automation.apple-events' Sources/NotchPilot/NotchPilot.entitlements)" = true
           for intent in StartPilotTimerIntent CancelPilotTimerIntent StartPilotStopwatchIntent \
-            StopPilotStopwatchIntent RecordPilotLapIntent PilotTimerRemainingIntent; do
+            StopPilotStopwatchIntent RecordPilotLapIntent PilotTimerRemainingIntent \
+            PausePilotTimerIntent ResumePilotTimerIntent; do
             grep -Raq -- "$intent" "$metadata" || { printf 'Missing App Intent: %s\n' "$intent" >&2; exit 1; }
           done

@@ -1,0 +1,34 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot steuert nur auf Ihren Tastendruck die Wiedergabe im gewählten Player."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot controls the selected player only when you press a playback button."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot contrôle le lecteur sélectionné uniquement lorsque vous utilisez une commande de lecture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot controla el reproductor elegido solo cuando pulsas un botón de reproducción."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
