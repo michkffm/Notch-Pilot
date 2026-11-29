@@ -3058,6 +3058,28 @@
           }
         }
       }
+    },
+    "Rundenzahl auswählen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose number of rounds"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir le nombre de tours"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir número de rondas"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

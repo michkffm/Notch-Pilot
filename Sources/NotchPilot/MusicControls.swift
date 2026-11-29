@@ -150,23 +150,19 @@ struct MusicControls: View {
                     .frame(width: 32, height: 32)
                     .background((source == .spotify ? Color.green : Color.pink).opacity(0.13), in: RoundedRectangle(cornerRadius: 8))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Menu {
-                        Picker("Player auswählen", selection: $source) {
-                            Text("Apple Music").tag(MusicSource.appleMusic)
-                            Text("Spotify").tag(MusicSource.spotify)
-                        }
-                    } label: {
-                        Text(verbatim: source.name)
-                            .font(.subheadline.weight(.semibold))
+                Menu {
+                    Picker("Player auswählen", selection: $source) {
+                        Text("Apple Music").tag(MusicSource.appleMusic)
+                        Text("Spotify").tag(MusicSource.spotify)
                     }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
-                    .accessibilityLabel("Player auswählen")
-                    .accessibilityValue(source.name)
-                    Text(pending ? "Einen Moment …" : transportStatus)
-                        .font(.caption).foregroundStyle(.secondary)
+                } label: {
+                    Text(verbatim: source.name)
+                        .font(.subheadline.weight(.semibold))
                 }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .accessibilityLabel("Player auswählen")
+                .accessibilityValue(source.name)
                 Spacer(minLength: 4)
                 transport(.previous, symbol: "backward.end.fill", label: "Vorheriger Titel")
                 transport(.playPause, symbol: primarySymbol, label: "Wiedergabe oder Pause", prominent: true)
@@ -179,6 +175,8 @@ struct MusicControls: View {
             } else if outcome == .noTrack {
                 Text("Kein Titel geladen. Wählen Sie zuerst einen Titel im Player.")
                     .font(.caption).foregroundStyle(.secondary)
+            } else if outcome == .notRunning {
+                Text("Player ist geschlossen").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 10)
@@ -198,28 +196,24 @@ struct MusicControls: View {
         }
     }
 
-    private var transportStatus: LocalizedStringKey {
-        switch outcome {
-        case .playing: "Wiedergabe"
-        case .paused: "Pausiert"
-        case .notRunning: "Player ist geschlossen"
-        case .noTrack: "Kein Titel geladen"
-        default: "Wiedergabesteuerung"
-        }
-    }
-
     private func transport(
         _ command: MusicCommand, symbol: String, label: LocalizedStringKey, prominent: Bool = false
     ) -> some View {
         Button { perform(command) } label: {
-            Image(systemName: symbol)
-                .font(.system(size: prominent ? 16 : 13, weight: .semibold))
-                .frame(width: prominent ? 40 : 26, height: 34)
-                .background(
-                    prominent ? Color.primary.opacity(0.10) : .clear,
-                    in: RoundedRectangle(cornerRadius: 9)
-                )
-                .contentShape(Rectangle())
+            Group {
+                if prominent && pending {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: symbol)
+                        .font(.system(size: prominent ? 16 : 13, weight: .semibold))
+                }
+            }
+            .frame(width: prominent ? 44 : 32, height: 34)
+            .background(
+                prominent ? Color.primary.opacity(0.10) : .clear,
+                in: RoundedRectangle(cornerRadius: 9)
+            )
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))

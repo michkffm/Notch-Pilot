@@ -48,7 +48,19 @@ private struct TimerMenuLabel: View {
 }
 
 struct PilotPanel: View {
-    private enum Page: String, CaseIterable { case timer, stopwatch, clipboard, hiit, tabata }
+    private enum Page: String, CaseIterable, Identifiable {
+        case timer, stopwatch, clipboard, hiit, tabata
+        var id: Self { self }
+        var title: LocalizedStringKey {
+            switch self {
+            case .timer: "Timer"
+            case .stopwatch: "Stoppuhr"
+            case .clipboard: "Verlauf"
+            case .hiit: "HIIT"
+            case .tabata: "Tabata"
+            }
+        }
+    }
     @AppStorage("pilotPalette") private var paletteData = Data()
     @AppStorage("blinkTimer") private var blinkTimer = false
     @AppStorage("blinkBattery") private var blinkBattery = false
@@ -67,6 +79,19 @@ struct PilotPanel: View {
     private var stopwatchAccent: Color { palette.color(.stopwatchAccent) }
 
     private var batteryState: BatteryPowerMode? { battery?.mode }
+
+    private static let authorAvatar: NSImage? = {
+        #if SWIFT_PACKAGE
+        let resources = Bundle.module
+        #else
+        let resources = Bundle.main
+        #endif
+        guard let url = resources.url(forResource: "AuthorAvatar", withExtension: "png"),
+              let image = NSImage(contentsOf: url) else { return nil }
+        image.size = NSSize(width: 16, height: 16)
+        image.isTemplate = false
+        return image
+    }()
 
     @AppStorage("pilotLanguage") private var language = "de"
     @Environment(\.locale) private var locale
@@ -140,6 +165,7 @@ struct PilotPanel: View {
             case .tabata: TrainingPanel(time: time, tabata: true, animateTicks: animateTicks)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .center)
     }
 
     private func startPulse(isPower: Bool) {
@@ -173,21 +199,34 @@ struct PilotPanel: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            Picker("Zeitwerkzeug", selection: $page) {
-                Text("Timer").tag(Page.timer)
-                Text("Stoppuhr").tag(Page.stopwatch)
-                Text("Verlauf").tag(Page.clipboard)
-                Text("HIIT").tag(Page.hiit)
-                Text("Tabata").tag(Page.tabata)
+            HStack(spacing: 2) {
+                ForEach(Page.allCases) { tab in
+                    Button {
+                        page = tab
+                        editingAppearance = false
+                        editingAudio = false
+                    } label: {
+                        Text(tab.title)
+                            .font(.system(size: 11, weight: page == tab ? .semibold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.72)
+                            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 26)
+                            .contentShape(Rectangle())
+                            .foregroundStyle(page == tab ? Color.primary : Color.secondary)
+                            .background {
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(page == tab ? timerAccent.opacity(0.23) : .clear)
+                            }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(page == tab ? .isSelected : [])
+                }
             }
-            .pickerStyle(.segmented)
-            .controlSize(.small)
-            .labelsHidden()
-            .frame(maxWidth: .infinity)
-            .onChange(of: page) { _, _ in
-                editingAppearance = false
-                editingAudio = false
-            }
+            .padding(3)
+            .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+            .frame(minWidth: 0, maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Zeitwerkzeug")
             Menu {
                 Picker("Sprache", selection: $language) {
                     Text(verbatim: "Deutsch").tag("de")
@@ -203,12 +242,33 @@ struct PilotPanel: View {
                 Button("Farben & Hinweise") { editingAudio = false; editingAppearance = true }
                 Button("Töne & Ansagen") { editingAppearance = false; editingAudio = true }
                 Divider()
+                Section {
+                    Text(verbatim: "© 2026 Michael Koch")
+                    if let profile = URL(string: "https://github.com/michkffm") {
+                        Link(destination: profile) {
+                            Label {
+                                Text(verbatim: "GitHub · michkffm")
+                            } icon: {
+                                if let avatar = Self.authorAvatar {
+                                    Image(nsImage: avatar)
+                                } else {
+                                    Image(systemName: "link")
+                                }
+                            }
+                        }
+                    }
+                }
+                Divider()
                 Button("Notch-Pilot beenden") { NSApplication.shared.terminate(nil) }
             } label: {
                 Image(systemName: "gearshape")
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: 27, height: 27)
+                    .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7))
             }
-            .fixedSize()
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .frame(width: 28)
             .accessibilityLabel("Einstellungen")
         }
     }
@@ -449,7 +509,7 @@ private struct TrainingPanel: View {
                 HStack {
                     durationField("Belastung", value: $work)
                     durationField("Pause", value: $rest)
-                    durationField("Runden", value: $rounds)
+                    roundsField
                 }
                 HStack {
                     Text("Vorbereitung")
@@ -472,6 +532,40 @@ private struct TrainingPanel: View {
         }
         .padding(12)
         .pilotCard()
+    }
+
+    private var roundsField: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Runden").font(.caption).foregroundStyle(.secondary)
+            HStack(spacing: 3) {
+                TextField("Runden", value: $rounds, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .frame(minWidth: 32, maxWidth: .infinity)
+                Menu {
+                    ForEach([4, 6, 8, 10, 12, 16, 20], id: \.self) { amount in
+                        Button {
+                            rounds = amount
+                        } label: {
+                            if rounds == amount {
+                                Label(String(amount), systemImage: "checkmark")
+                            } else {
+                                Text(amount, format: .number)
+                            }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 9, weight: .semibold))
+                        .frame(width: 21, height: 19)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .frame(width: 24)
+                .accessibilityLabel("Rundenzahl auswählen")
+                .help("Rundenzahl auswählen")
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private func durationField(_ title: LocalizedStringKey, value: Binding<Int>) -> some View {
@@ -642,50 +736,50 @@ private struct BatteryCard: View {
     let snapshot: BatterySnapshot?
 
     var body: some View {
-        Group {
-            if let snapshot {
-                VStack(spacing: 4) {
-                    HStack(spacing: 10) {
+        HStack {
+            Spacer(minLength: 0)
+            Group {
+                if let snapshot {
+                    let signal = BatterySignal(percentage: snapshot.percentage, mode: snapshot.mode)
+                    HStack(spacing: 7) {
                         ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 6)
-                                .strokeBorder(.secondary.opacity(0.56), lineWidth: 1.5)
-                            RoundedRectangle(cornerRadius: 3)
+                            RoundedRectangle(cornerRadius: 4)
+                                .strokeBorder(.secondary.opacity(0.58), lineWidth: 1.2)
+                            RoundedRectangle(cornerRadius: 2)
                                 .fill(tint(snapshot))
-                                .frame(width: CGFloat(snapshot.percentage) / 100 * 48, height: 16)
-                                .padding(.leading, 3)
+                                .frame(width: CGFloat(snapshot.percentage) / 100 * 28, height: 8)
+                                .padding(.leading, 2)
                         }
-                        .frame(width: 54, height: 22)
+                        .frame(width: 32, height: 12)
                         .overlay(alignment: .trailing) {
-                            Capsule().fill(.secondary.opacity(0.65))
-                                .frame(width: 2, height: 7).offset(x: 3)
+                            Capsule().fill(.secondary.opacity(0.60))
+                                .frame(width: 2, height: 5).offset(x: 2)
                         }
                         .accessibilityHidden(true)
                         Text("\(snapshot.percentage) %")
-                            .font(.headline.monospacedDigit())
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                        switch signal {
+                        case .critical:
+                            Label("Akku kritisch", systemImage: "exclamationmark.circle")
+                        case .low:
+                            Label("Akku niedrig", systemImage: "exclamationmark.circle")
+                        default:
+                            Label(modeLabel(snapshot.mode), systemImage: modeIcon(snapshot.mode))
+                        }
                     }
-                    Label(modeLabel(snapshot.mode), systemImage: modeIcon(snapshot.mode))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    switch BatterySignal(percentage: snapshot.percentage, mode: snapshot.mode) {
-                    case .critical:
-                        Label("Akku kritisch", systemImage: "exclamationmark.circle").font(.caption2)
-                    case .low:
-                        Label("Akku niedrig", systemImage: "exclamationmark.circle").font(.caption2)
-                    default:
-                        EmptyView()
-                    }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    Label("Akku nicht verfügbar", systemImage: "battery.0")
                 }
-                .accessibilityElement(children: .combine)
-            } else {
-                Label("Akku nicht verfügbar", systemImage: "battery.0")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
+            .font(.caption)
+            .lineLimit(1)
+            .minimumScaleFactor(0.82)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+            .pilotCard()
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .pilotCard()
     }
 
     private func tint(_ snapshot: BatterySnapshot) -> Color {
