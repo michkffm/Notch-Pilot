@@ -18,6 +18,16 @@ import SwiftUI
                 .environment(\.locale, Locale(identifier: language))
         }
         .menuBarExtraStyle(.window)
+        #if canImport(Translation)
+        if #available(macOS 15, *) {
+            Window("Schnellübersetzung", id: "pilot.quick-translation") {
+                QuickTranslationPanel()
+                    .environment(\.locale, Locale(identifier: language))
+            }
+            .defaultLaunchBehavior(.suppressed)
+            .restorationBehavior(.disabled)
+        }
+        #endif
     }
 }
 
@@ -65,6 +75,7 @@ struct PilotPanel: View {
     @AppStorage("blinkTimer") private var blinkTimer = false
     @AppStorage("blinkBattery") private var blinkBattery = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openWindow) private var openWindow
     @State private var editingAppearance = false
     @State private var editingAudio = false
     @AppStorage("blinkDialSecond") private var blinkDialSecond = true
@@ -241,6 +252,20 @@ struct PilotPanel: View {
                 }
                 Button("Farben & Hinweise") { editingAudio = false; editingAppearance = true }
                 Button("Töne & Ansagen") { editingAppearance = false; editingAudio = true }
+                #if canImport(Translation)
+                if #available(macOS 15, *) {
+                    Button {
+                        openWindow(id: "pilot.quick-translation")
+                        NSApp.activate()
+                    } label: {
+                        Label("Schnellübersetzung", systemImage: "character.bubble")
+                    }
+                } else {
+                    Text("Schnellübersetzung ab macOS 15")
+                }
+                #else
+                Text("Schnellübersetzung ist in diesem Build nicht verfügbar.")
+                #endif
                 Divider()
                 Section {
                     Text(verbatim: "© 2026 Michael Koch")

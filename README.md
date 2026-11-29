@@ -68,6 +68,19 @@ Warteschlange muss separat vom Build geprüft werden: Start bei geschlossener
 App, Vor/Zurück, Umschalten von Wiedergabe und Pause, leere Wiedergabeliste
 und verständliche Rückmeldung bei verweigerter Automation.
 
+## Schnellübersetzung
+
+Ab macOS 15 öffnet **Einstellungen → Schnellübersetzung** ein separates
+Fenster. Text selbst eingeben oder mit ⌘V einfügen, Ausgangs- und Zielsprache
+auswählen und dann **Übersetzen** drücken. Deutsch, Englisch, Französisch und
+Spanisch stehen als Auswahl bereit; macOS prüft die gewählte Kombination.
+Apple Translation verarbeitet den Text auf dem Gerät. Fehlende Sprachmodelle
+kann macOS nach Rückfrage herunterladen; Notch-Pilot nutzt keinen eigenen
+Übersetzungsdienst und fragt die Zwischenablage nicht von sich aus ab. Das
+Fenster speichert keinen Text und verwirft ihn beim Schließen. Kopieren ist
+optional; die App schließt diesen Kopiervorgang aus ihrem Verlauf aus.
+Auf macOS 14 ist die Übersetzung nicht verfügbar.
+
 ## Zwischenablage und Sprachen
 
 Die Aufzeichnung von Texten und Links startet erst beim ausdrücklichen
