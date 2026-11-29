@@ -257,6 +257,11 @@ struct PilotPanel: View {
                             }
                         }
                     }
+                    if let support = URL(string: "https://www.buymeacoffee.com/michkffm") {
+                        Link(destination: support) {
+                            Label("Kaffee spendieren", systemImage: "cup.and.saucer")
+                        }
+                    }
                 }
                 Divider()
                 Button("Notch-Pilot beenden") { NSApplication.shared.terminate(nil) }

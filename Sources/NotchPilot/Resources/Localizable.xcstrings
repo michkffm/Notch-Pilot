@@ -793,6 +793,28 @@
         }
       }
     },
+    "Kaffee spendieren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy me a coffee"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offrez-moi un café"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invítame a un café"
+          }
+        }
+      }
+    },
     "Kein Titel geladen": {
       "localizations": {
         "en": {
