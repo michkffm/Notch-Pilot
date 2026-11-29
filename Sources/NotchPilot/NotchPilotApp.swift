@@ -78,6 +78,8 @@ struct PilotPanel: View {
     @Environment(\.openWindow) private var openWindow
     @State private var editingAppearance = false
     @State private var editingAudio = false
+    @State private var screenshotUnavailable = false
+    @State private var openingScreenshot = false
     @AppStorage("blinkDialSecond") private var blinkDialSecond = true
     private var animateTicks: Bool { blinkDialSecond && !reduceMotion }
     @State private var lastExport: Bool?
@@ -142,6 +144,9 @@ struct PilotPanel: View {
         .frame(width: 364)
         .environment(\.pilotPalette, palette)
         .preferredColorScheme(scheme)
+        .alert("Bildschirmfoto konnte nicht geöffnet werden", isPresented: $screenshotUnavailable) {
+            Button("Schließen", role: .cancel) {}
+        }
         .overlay {
             RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(palette.color(powerPulse ? .batteryCharging : .timerRing).opacity(glow ? 0.72 : 0),
@@ -161,6 +166,34 @@ struct PilotPanel: View {
             for await _ in BatterySnapshot.changes() {
                 battery = BatterySnapshot.read()
             }
+        }
+    }
+
+    @MainActor
+    private func openScreenshotTools() async {
+        guard !openingScreenshot else { return }
+        openingScreenshot = true
+        defer { openingScreenshot = false }
+        let workspace = NSWorkspace.shared
+        let tools = URL(fileURLWithPath: "/System/Applications/Utilities/Screenshot.app", isDirectory: true)
+        guard Bundle(url: tools)?.bundleIdentifier == "com.apple.screenshot.launcher" else {
+            screenshotUnavailable = true
+            return
+        }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        configuration.createsNewApplicationInstance = false
+        configuration.allowsRunningApplicationSubstitution = false
+        do {
+            let active = try await workspace.openApplication(at: tools, configuration: configuration)
+            // Apple's short-lived launcher can exit immediately after handing
+            // off to the system capture UI; its returned identifier can be nil.
+            if let identifier = active.bundleIdentifier, identifier != "com.apple.screenshot.launcher" {
+                screenshotUnavailable = true
+                return
+            }
+        } catch {
+            screenshotUnavailable = true
         }
     }
 
@@ -266,6 +299,12 @@ struct PilotPanel: View {
                 #else
                 Text("Schnellübersetzung ist in diesem Build nicht verfügbar.")
                 #endif
+                Button {
+                    Task { await openScreenshotTools() }
+                } label: {
+                    Label("Bildschirmfoto", systemImage: "camera.viewfinder")
+                }
+                .disabled(openingScreenshot)
                 Divider()
                 Section {
                     Text(verbatim: "© 2026 Michael Koch")

@@ -97,6 +97,12 @@ Die Oberfläche startet auf Deutsch; unter **Einstellungen → Sprache**
 stehen auch Englisch, Französisch und Spanisch zur Wahl. Systemdialoge
 verwenden die macOS-Sprache. Siri-Sätze sind nicht Teil des Sprachwechsels.
 
+## Bildschirmfoto
+
+**Zahnrad → Bildschirmfoto** öffnet die integrierte macOS-Werkzeugleiste.
+Notch-Pilot selbst nimmt nichts auf. Ausschnitt, Aufnahme und Speicherort
+wählen Sie in macOS. [Apple: Bildschirmfoto verwenden](https://support.apple.com/de-de/guide/mac-help/mh26782/mac)
+
 ## Training, Signale und Farben
 
 HIIT und Tabata stehen in eigenen Reitern. Die Vorlagen (HIIT: 30/15 Sekunden
