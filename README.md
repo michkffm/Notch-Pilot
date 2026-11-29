@@ -116,6 +116,16 @@ verwenden die macOS-Sprache. Siri-Sätze sind nicht Teil des Sprachwechsels.
 Notch-Pilot selbst nimmt nichts auf. Ausschnitt, Aufnahme und Speicherort
 wählen Sie in macOS. [Apple: Bildschirmfoto verwenden](https://support.apple.com/de-de/guide/mac-help/mh26782/mac)
 
+## Kalender
+
+**Zahnrad → Kalender** zeigt heutige laufende und kommende Termine sowie die
+Termine für morgen. Farben und Kalendername helfen bei der Zuordnung. Erst
+nach Ihrer Freigabe liest die App über Apples Kalender-Schnittstelle; macOS
+bezeichnet die dafür nötige Freigabe als Vollzugriff. Die App bearbeitet keine
+Termine, speichert keine Kalenderdaten und überträgt nichts. Sie fragt nicht im
+Hintergrund ab. Die Berechtigung lässt sich in den Systemeinstellungen unter
+**Datenschutz & Sicherheit → Kalender** widerrufen.
+
 ## Dateiablage
 
 Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis zu

@@ -28,6 +28,34 @@
           }
         }
       }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot zeigt Termine für heute und morgen. Die App ändert, speichert und überträgt keine Kalenderdaten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot shows calendar events for today and tomorrow. It does not change, store, or send calendar data."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot muestra los eventos de hoy y de mañana. No modifica, guarda ni transmite datos del calendario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot affiche les événements d’aujourd’hui et de demain. L’app ne modifie, ne stocke ni ne transmet les données du calendrier."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

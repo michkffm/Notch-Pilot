@@ -78,6 +78,7 @@ struct PilotPanel: View {
     @Environment(\.openWindow) private var openWindow
     @State private var editingAppearance = false
     @State private var editingAudio = false
+    @State private var showingAgenda = false
     @State private var showingFileShelf = false
     @AppStorage("pilotFileShelfPinned") private var shelfPinned = false
     @State private var screenshotUnavailable = false
@@ -134,7 +135,9 @@ struct PilotPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            if showingFileShelf {
+            if showingAgenda {
+                AgendaPanel { showingAgenda = false }
+            } else if showingFileShelf {
                 FileShelfPanel { showingFileShelf = false }
             } else if editingAppearance {
                 AppearancePanel(data: $paletteData) { editingAppearance = false }
@@ -246,21 +249,30 @@ struct PilotPanel: View {
     }
 
     private func toggleShelf() {
+        showingAgenda = false
         editingAppearance = false
         editingAudio = false
         showingFileShelf.toggle()
+    }
+
+    private func toggleAgenda() {
+        showingFileShelf = false
+        editingAppearance = false
+        editingAudio = false
+        showingAgenda.toggle()
     }
 
     private var header: some View {
         HStack(spacing: 6) {
             HStack(spacing: 2) {
                 ForEach(Page.allCases) { tab in
-                    let selected = !showingFileShelf && page == tab
+                    let selected = !showingAgenda && !showingFileShelf && page == tab
                     Button {
                         page = tab
                         editingAppearance = false
                         editingAudio = false
                         showingFileShelf = false
+                        showingAgenda = false
                     } label: {
                         Text(tab.title)
                             .font(.system(size: 11, weight: selected ? .semibold : .medium))
@@ -307,8 +319,11 @@ struct PilotPanel: View {
                     Text("Hell").tag("light")
                     Text("Dunkel").tag("dark")
                 }
-                Button("Farben & Hinweise") { showingFileShelf = false; editingAudio = false; editingAppearance = true }
-                Button("Töne & Ansagen") { showingFileShelf = false; editingAppearance = false; editingAudio = true }
+                Button("Farben & Hinweise") { showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
+                Button("Töne & Ansagen") { showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }
+                Button { toggleAgenda() } label: {
+                    Label("Kalender", systemImage: "calendar")
+                }
                 Button { toggleShelf() } label: {
                     Label("Dateiablage", systemImage: "tray")
                 }

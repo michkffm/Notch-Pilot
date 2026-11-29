@@ -1,0 +1,191 @@
+#if os(macOS)
+import CoreGraphics
+import EventKit
+import SwiftUI
+#if SWIFT_PACKAGE
+import PilotCore
+#endif
+
+@MainActor
+struct AgendaPanel: View {
+    @Environment(\.locale) private var locale
+    @State private var state = Status.loading
+    @State private var refresh = 0
+    @State private var requesting = false
+    let close: () -> Void
+
+    private enum Status {
+        case loading, needsPermission, unavailable, failed
+        case loaded(today: [AgendaEvent], tomorrow: [AgendaEvent], window: AgendaWindow)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Kalender", systemImage: "calendar")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("Schließen", action: close)
+            }
+            switch state {
+            case .loading:
+                ProgressView("Termine werden geladen …")
+            case .needsPermission:
+                Text("Notch-Pilot liest nur Termine für heute und morgen. Es wird nichts geändert, gespeichert oder übertragen.")
+                    .foregroundStyle(.secondary)
+                Button("Kalenderzugriff erlauben") { Task { await requestPermission() } }
+                    .disabled(requesting)
+            case .unavailable:
+                Text("Kalenderzugriff ist nicht erlaubt. Sie können ihn in den Systemeinstellungen unter Datenschutz & Sicherheit → Kalender freigeben.")
+                    .foregroundStyle(.secondary)
+                Button("Erneut prüfen") { refresh &+= 1 }
+            case .failed:
+                Text("Kalender konnte nicht geladen werden.").foregroundStyle(.secondary)
+                Button("Erneut prüfen") { refresh &+= 1 }
+            case .loaded(let today, let tomorrow, let window):
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 11) {
+                        day("Heute", date: window.today, items: today, cutoff: window.now,
+                            icon: "sun.max", accent: .orange)
+                        day("Morgen", date: window.tomorrow, items: tomorrow, cutoff: window.tomorrow,
+                            icon: "sun.horizon", accent: .blue)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(height: 254)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: refresh) { await load() }
+        .onDisappear { state = .loading }
+    }
+
+    private func day(_ title: LocalizedStringKey, date: Date, items: [AgendaEvent],
+                     cutoff: Date, icon: String, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 7) {
+                Image(systemName: icon).foregroundStyle(accent).accessibilityHidden(true)
+                Text(title).font(.subheadline.weight(.semibold))
+                Spacer()
+                Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(locale))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(accent.opacity(0.12))
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+
+            if items.isEmpty {
+                Text("Keine Termine")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .padding(10)
+            }
+            ForEach(Array(items.enumerated()), id: \.offset) { index, event in
+                if index > 0 { Divider().padding(.horizontal, 10) }
+                eventRow(event, cutoff: cutoff)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 9))
+        .clipShape(RoundedRectangle(cornerRadius: 9))
+        .overlay {
+            RoundedRectangle(cornerRadius: 9).strokeBorder(.primary.opacity(0.12))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func eventRow(_ event: AgendaEvent, cutoff: Date) -> some View {
+        let marker = event.tint.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .secondary
+        return HStack(alignment: .top, spacing: 8) {
+            RoundedRectangle(cornerRadius: 2)
+                .fill(marker)
+                .frame(width: 3, height: 22)
+                .overlay { RoundedRectangle(cornerRadius: 2).strokeBorder(.primary.opacity(0.22)) }
+                .accessibilityHidden(true)
+            Group {
+                if event.allDay { Text("Ganztägig") }
+                else if event.start < cutoff { Text("Läuft") }
+                else { Text(event.start, format: .dateTime.hour().minute().locale(locale)) }
+            }
+            .font(.caption.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(minWidth: 58, alignment: .leading)
+            .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Group {
+                    if event.title.isEmpty { Text("Termin ohne Titel") }
+                    else { Text(verbatim: event.title) }
+                }
+                .lineLimit(2)
+                .font(.callout.weight(.medium))
+                if !event.calendarName.isEmpty {
+                    Text(verbatim: event.calendarName)
+                        .lineLimit(1)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func requestPermission() async {
+        guard !requesting, EKEventStore.authorizationStatus(for: .event) == .notDetermined else { return }
+        requesting = true
+        defer { requesting = false }
+        let store = EKEventStore()
+        do {
+            _ = try await withCheckedThrowingContinuation { (result: CheckedContinuation<Bool, any Error>) in
+                store.requestFullAccessToEvents { granted, error in
+                    if let error { result.resume(throwing: error) }
+                    else { result.resume(returning: granted) }
+                }
+            }
+            refresh &+= 1
+        } catch {
+            state = .failed
+        }
+    }
+
+    private func load() async {
+        switch EKEventStore.authorizationStatus(for: .event) {
+        case .notDetermined: state = .needsPermission; return
+        case .fullAccess: break
+        default: state = .unavailable; return
+        }
+        guard let window = AgendaWindow(now: Date()) else { state = .failed; return }
+        state = .loading
+        // A fresh, thread-confined store and a bounded date predicate. The task
+        // returns only the short display values; EKEvent objects never leave it.
+        let result = await Task.detached(priority: .userInitiated) {
+            let store = EKEventStore()
+            let predicate = store.predicateForEvents(withStart: window.today, end: window.end, calendars: nil)
+            let rgb = CGColorSpace(name: CGColorSpace.sRGB)
+            let events = store.events(matching: predicate).compactMap { record -> AgendaEvent? in
+                guard let start = record.startDate, let end = record.endDate else { return nil }
+                let calendar = record.calendar
+                let components = rgb.flatMap {
+                    calendar?.cgColor?.converted(to: $0, intent: .defaultIntent, options: nil)?.components
+                }
+                let tint = components.flatMap { values in
+                    guard values.count >= 3 else { return nil as AgendaTint? }
+                    return AgendaTint(red: Double(values[0]), green: Double(values[1]), blue: Double(values[2]))
+                }
+                return AgendaEvent(title: record.title ?? "", start: start, end: end, allDay: record.isAllDay,
+                                   calendarName: calendar?.title ?? "", tint: tint)
+            }
+            return (window.currentEvents(events), window.nextEvents(events))
+        }.value
+        guard !Task.isCancelled else { return }
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
+        state = .loaded(today: result.0, tomorrow: result.1, window: window)
+    }
+}
+#endif

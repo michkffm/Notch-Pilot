@@ -1,0 +1,74 @@
+import Foundation
+
+public struct AgendaTint: Equatable, Sendable {
+    public let red: Double
+    public let green: Double
+    public let blue: Double
+
+    public init?(red: Double, green: Double, blue: Double) {
+        guard [red, green, blue].allSatisfy(\.isFinite) else { return nil }
+        self.red = min(max(red, 0), 1)
+        self.green = min(max(green, 0), 1)
+        self.blue = min(max(blue, 0), 1)
+    }
+}
+
+public struct AgendaEvent: Equatable, Sendable {
+    public let title: String
+    public let start: Date
+    public let end: Date
+    public let allDay: Bool
+    public let calendarName: String
+    public let tint: AgendaTint?
+
+    public init(title: String, start: Date, end: Date, allDay: Bool,
+                calendarName: String = "", tint: AgendaTint? = nil) {
+        self.title = String(title.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+        self.start = start
+        self.end = end
+        self.allDay = allDay
+        self.calendarName = String(calendarName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        self.tint = tint
+    }
+}
+
+public struct AgendaWindow: Equatable, Sendable {
+    public let now: Date
+    public let today: Date
+    public let tomorrow: Date
+    public let end: Date
+
+    public init?(now: Date, calendar: Calendar = .autoupdatingCurrent) {
+        let today = calendar.startOfDay(for: now)
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today),
+              let end = calendar.date(byAdding: .day, value: 1, to: tomorrow) else { return nil }
+        self.now = now
+        self.today = today
+        self.tomorrow = tomorrow
+        self.end = end
+    }
+
+    public func currentEvents(_ events: [AgendaEvent]) -> [AgendaEvent] {
+        ordered(events.filter { event in
+            overlaps(event, from: today, until: tomorrow) &&
+                (event.allDay || event.end > now || event.start >= now)
+        })
+    }
+
+    public func nextEvents(_ events: [AgendaEvent]) -> [AgendaEvent] {
+        ordered(events.filter { overlaps($0, from: tomorrow, until: end) })
+    }
+
+    private func overlaps(_ event: AgendaEvent, from start: Date, until end: Date) -> Bool {
+        guard event.end >= event.start, event.start < end else { return false }
+        return event.start == event.end ? event.start >= start : event.end > start
+    }
+
+    private func ordered(_ events: [AgendaEvent]) -> [AgendaEvent] {
+        Array(events.sorted {
+            if $0.allDay != $1.allDay { return $0.allDay }
+            if $0.start != $1.start { return $0.start < $1.start }
+            return $0.title < $1.title
+        }.prefix(12))
+    }
+}

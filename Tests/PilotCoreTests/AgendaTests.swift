@@ -1,0 +1,55 @@
+import Foundation
+import XCTest
+@testable import PilotCore
+
+final class AgendaTests: XCTestCase {
+    func testUpcomingOngoingAndAllDayWithExclusiveBoundaries() throws {
+        let window = try makeWindow("2026-11-29T12:00:00+01:00")
+        func item(_ title: String, _ start: String, _ end: String, allDay: Bool = false) -> AgendaEvent {
+            AgendaEvent(title: title, start: date(start), end: date(end), allDay: allDay)
+        }
+        let items = [
+            item("Early", "2026-11-29T10:00:00+01:00", "2026-11-29T10:30:00+01:00"),
+            item("Ongoing", "2026-11-29T11:00:00+01:00", "2026-11-29T13:00:00+01:00"),
+            item("Midnight", "2026-11-30T00:00:00+01:00", "2026-11-30T00:30:00+01:00"),
+            item("All day", "2026-11-29T00:00:00+01:00", "2026-11-30T00:00:00+01:00", allDay: true),
+            item("Instant", "2026-11-29T12:00:00+01:00", "2026-11-29T12:00:00+01:00"),
+            item("Later", "2026-12-01T00:00:00+01:00", "2026-12-01T01:00:00+01:00")
+        ]
+        XCTAssertEqual(window.currentEvents(items).map(\.title), ["All day", "Ongoing", "Instant"])
+        XCTAssertEqual(window.nextEvents(items).map(\.title), ["Midnight"])
+    }
+
+    func testCivilDaysNotFixedHoursAcrossDaylightSavingChange() throws {
+        let window = try makeWindow("2026-03-29T12:00:00+02:00")
+        XCTAssertEqual(window.tomorrow.timeIntervalSince(window.today), 23 * 3600)
+    }
+
+    func testDisplayRowsAreBoundedAndTitlesAreTrimmed() throws {
+        let window = try makeWindow("2026-11-29T12:00:00+01:00")
+        let item = AgendaEvent(title: " " + String(repeating: "é", count: 240), start: window.now, end: window.tomorrow, allDay: false)
+        XCTAssertEqual(item.title.count, 200)
+        XCTAssertEqual(window.currentEvents(Array(repeating: item, count: 30)).count, 12)
+    }
+
+    func testCalendarColorsAndNamesUseSafeDisplayValues() throws {
+        let tint = try XCTUnwrap(AgendaTint(red: -0.5, green: 0.4, blue: 1.5))
+        XCTAssertEqual(tint.red, 0)
+        XCTAssertEqual(tint.green, 0.4)
+        XCTAssertEqual(tint.blue, 1)
+        XCTAssertNil(AgendaTint(red: .nan, green: 0, blue: 0))
+        let now = date("2026-11-29T12:00:00+01:00")
+        let event = AgendaEvent(title: "Example", start: now, end: now, allDay: false,
+                                calendarName: " " + String(repeating: "A", count: 100), tint: tint)
+        XCTAssertEqual(event.calendarName.count, 80)
+        XCTAssertEqual(event.tint, tint)
+    }
+
+    private func makeWindow(_ now: String) throws -> AgendaWindow {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        return try XCTUnwrap(AgendaWindow(now: date(now), calendar: calendar))
+    }
+
+    private func date(_ value: String) -> Date { ISO8601DateFormatter().date(from: value)! }
+}
