@@ -1,0 +1,37 @@
+# Notch-Pilot
+
+[Deutsch](README.md) · **English**
+
+Notch-Pilot is a native Swift and SwiftUI utility for the macOS menu bar. It brings together a countdown timer, a stopwatch with lap times, and battery status. Despite the name, this development build lives in the menu bar, not in a separate overlay around the notch.
+
+## Current source features
+
+- Countdown presets and custom durations, pause/resume, and a separate remaining-time display while a timer is active.
+- Stopwatch with laps and lap comparison, interval training, appearance settings, and battery/charging status.
+- Separate volume controls for system output, Apple Music, and the Spotify desktop app. The browser-specific volume control is not part of this build.
+- Calendar, file shelf, translation, and a shortcut to the macOS screenshot toolbar. See the [full German documentation](README.md) for setup, permissions, and limitations.
+
+## Build and test locally
+
+The source targets macOS 14 or later. For the Apple Silicon app build, use full Xcode:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash scripts/build-local-app.sh "$HOME/Downloads"
+```
+
+The script creates an app in a new subfolder and verifies its local ad hoc signature. It does not install or launch the app, add certificates, or change Gatekeeper settings. The local build is not a notarized distribution.
+
+```sh
+swift test
+python3 scripts/check-localizations.py
+```
+
+You can also open `NotchPilot.xcodeproj` and build the **Notch-Pilot** scheme. See [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) for automated runs. Automated coverage is not the same as verifying live Spotify playback or volume on every hardware setup.
+
+## Alpha download
+
+[Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1) is an earlier test release, not the current source build. The DMG is not notarized by Apple and Gatekeeper may block the app. Do not treat it as a normally installable release.
+
+## Author
+
+Michael Koch · [GitHub](https://github.com/michkffm)

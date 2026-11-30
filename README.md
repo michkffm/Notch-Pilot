@@ -1,5 +1,7 @@
 # Notch-Pilot
 
+**Deutsch** · [English](README.en.md)
+
 Eigenständige native macOS-Menüleisten-App mit Timer, Stoppuhr und Rundenzeiten,
 Akkuanzeige sowie System-, Hell- und Dunkelmodus. Die Anzeige unterscheidet
 Akkubetrieb, angeschlossen ohne Laden, laufendes Laden und voll am Netz.
