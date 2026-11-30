@@ -54,6 +54,41 @@ final class TimeControlsTests: XCTestCase {
         XCTAssertFalse(time.timerFinished)
     }
 
+    func testCountdownAndStopwatchRemainIndependentThroughPauseAndCompletion() {
+        var time = TimeControls()
+        XCTAssertTrue(time.startTimer(seconds: 10, at: .zero))
+        XCTAssertTrue(time.startStopwatch(at: .seconds(1)))
+        XCTAssertTrue(time.recordLap(at: .seconds(2)))
+        XCTAssertTrue(time.pauseTimer(at: .seconds(3)))
+        XCTAssertEqual(time.remaining(at: .seconds(11)), .seconds(7))
+        XCTAssertEqual(time.stopwatch.elapsed(at: .seconds(11)), .seconds(10))
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(10), at: .seconds(11)))
+        XCTAssertTrue(time.resumeTimer(at: .seconds(12)))
+        XCTAssertTrue(time.finishTimer(expectedDeadline: .seconds(19), at: .seconds(19)))
+        XCTAssertTrue(time.timerFinished)
+        XCTAssertTrue(time.stopwatch.running)
+        XCTAssertTrue(time.recordLap(at: .seconds(20)))
+        XCTAssertEqual(time.stopwatch.laps, [.seconds(1), .seconds(19)])
+    }
+
+    func testResumedStopwatchExcludesPauseAndResetLeavesCountdownIntact() {
+        var time = TimeControls()
+        XCTAssertTrue(time.startTimer(seconds: 30, at: .zero))
+        XCTAssertTrue(time.startStopwatch(at: .seconds(1)))
+        XCTAssertTrue(time.recordLap(at: .seconds(3)))
+        XCTAssertTrue(time.stopStopwatch(at: .seconds(5)))
+        XCTAssertFalse(time.recordLap(at: .seconds(8)))
+        XCTAssertTrue(time.startStopwatch(at: .seconds(11)))
+        XCTAssertTrue(time.recordLap(at: .seconds(13)))
+        XCTAssertEqual(time.stopwatch.laps, [.seconds(2), .seconds(6)])
+        XCTAssertEqual(TimingDisplay.lapIntervals(time.stopwatch.laps), [.seconds(2), .seconds(4)])
+        time.resetStopwatch()
+        XCTAssertFalse(time.stopwatch.running)
+        XCTAssertTrue(time.stopwatch.laps.isEmpty)
+        XCTAssertEqual(time.stopwatch.elapsed(at: .seconds(16)), .zero)
+        XCTAssertEqual(time.remaining(at: .seconds(16)), .seconds(14))
+    }
+
     func testCancellingBeforeDeadlinePreventsLateCompletion() {
         var time = TimeControls()
         XCTAssertTrue(time.startTimer(minutes: 1, at: .zero))
