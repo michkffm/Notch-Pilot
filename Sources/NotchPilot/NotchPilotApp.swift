@@ -6,28 +6,26 @@ import PilotCore
 import AppKit
 import SwiftUI
 
-@main struct NotchPilotApp: App {
-    @AppStorage("pilotLanguage") private var language = "de"
-    var body: some Scene {
+@main struct NotchPilotApp {
+    @MainActor
+    static func main() throws {
+        NSApplication.shared.setActivationPolicy(.prohibited)
         let time = PilotTimeModel.shared
-        MenuBarExtra {
-            PilotPanel(time: time)
-                .environment(\.locale, Locale(identifier: language))
-        } label: {
-            TimerMenuLabel(time: time)
-                .environment(\.locale, Locale(identifier: language))
+        guard time.startTimer(seconds: 300), time.pauseTimer() else { throw CocoaError(.coderInvalidValue) }
+        let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
+        for theme in [ColorScheme.dark, .light] {
+            let name = theme == .dark ? "dark" : "light"
+            let renderer = ImageRenderer(content: PilotPanel(time: time)
+                .environment(\.locale, Locale(identifier: "de"))
+                .environment(\.colorScheme, theme)
+                .environment(\.accessibilityReduceMotion, true)
+                .background(theme == .dark ? Color(white: 0.10) : Color(white: 0.95)))
+            renderer.scale = 2
+            guard let image = renderer.cgImage, image.width == 728, image.height > 350,
+                  let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+            else { throw CocoaError(.coderInvalidValue) }
+            try png.write(to: output.appending(path: "notch-pilot-timer-" + name + ".png"))
         }
-        .menuBarExtraStyle(.window)
-        #if canImport(Translation)
-        if #available(macOS 15, *) {
-            Window("Schnellübersetzung", id: "pilot.quick-translation") {
-                QuickTranslationPanel()
-                    .environment(\.locale, Locale(identifier: language))
-            }
-            .defaultLaunchBehavior(.suppressed)
-            .restorationBehavior(.disabled)
-        }
-        #endif
     }
 }
 
@@ -115,7 +113,7 @@ struct PilotPanel: View {
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("lastTimerSeconds") private var lastTimerSeconds = 300
     @State private var page = Page.timer
-    @State private var battery: BatterySnapshot?
+    @State private var battery: BatterySnapshot? = BatterySnapshot(percentage: 76, mode: .charging)
     @State private var customTime = false
     @State private var minutes = ""
     @State private var seconds = ""
@@ -171,12 +169,6 @@ struct PilotPanel: View {
             if before != nil && after != nil && blinkBattery { startPulse(isPower: true) }
         }
         .task(id: pulse) { await pulseAttention() }
-        .task {
-            battery = BatterySnapshot.read()
-            for await _ in BatterySnapshot.changes() {
-                battery = BatterySnapshot.read()
-            }
-        }
     }
 
     @MainActor
