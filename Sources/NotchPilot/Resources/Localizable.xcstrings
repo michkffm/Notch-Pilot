@@ -23,24 +23,24 @@
         }
       }
     },
-    "Das Ausgabegerät hat sich geändert oder die Lautstärke konnte nicht gesetzt werden.": {
+    "Ausgabe oder Lautstärke geändert. Bitte wählen Sie den Pegel erneut.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The output device changed or its volume could not be set."
+            "value": "The output or its volume changed. Choose the level again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le périphérique de sortie a changé ou son volume n’a pas pu être réglé."
+            "value": "La sortie ou son volume a changé. Sélectionnez de nouveau le niveau."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El dispositivo de salida cambió o no se pudo ajustar su volumen."
+            "value": "La salida o su volumen ha cambiado. Vuelve a seleccionar el nivel."
           }
         }
       }
