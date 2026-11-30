@@ -50,7 +50,7 @@ struct SystemVolumePanel: View {
     let close: () -> Void
     @State private var reading: OutputVolumeReading?
     @State private var draft: Double = 0
-    @State private var failed = false
+    @State private var changed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -68,16 +68,28 @@ struct SystemVolumePanel: View {
                     Text(draft, format: .percent.precision(.fractionLength(0)))
                         .font(.caption.monospacedDigit()).frame(minWidth: 35)
                     Button("Anwenden") {
-                        let updated = MacOutputVolume.access.apply(draft, from: reading)
-                        self.reading = updated
-                        failed = updated == nil
-                        if let updated { draft = updated.level }
+                        switch MacOutputVolume.access.apply(draft, from: reading) {
+                        case let .applied(value):
+                            self.reading = value
+                            draft = value.level
+                            changed = false
+                        case let .changed(value):
+                            self.reading = value
+                            draft = value.level
+                            changed = true
+                        case .unavailable:
+                            self.reading = nil
+                            changed = false
+                        }
                     }
                     .disabled(abs(reading.level - draft) < 0.005)
                 }
+                if changed {
+                    Text("Ausgabe oder Lautstärke geändert. Bitte wählen Sie den Pegel erneut.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             } else {
-                Text(failed ? "Das Ausgabegerät hat sich geändert oder die Lautstärke konnte nicht gesetzt werden."
-                            : "Die Lautstärke dieses Ausgabegeräts lässt sich hier nicht regeln.")
+                Text("Die Lautstärke dieses Ausgabegeräts lässt sich hier nicht regeln.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Button("Erneut prüfen") { refresh() }
@@ -87,7 +99,7 @@ struct SystemVolumePanel: View {
     }
 
     private func refresh() {
-        failed = false
+        changed = false
         reading = MacOutputVolume.access.read()
         if let reading { draft = reading.level }
     }

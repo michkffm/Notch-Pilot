@@ -11,7 +11,13 @@ public struct OutputVolumeReading: Equatable, Sendable {
     }
 }
 
-/// Uses only the current default output; rejects a selection made for a different device.
+public enum OutputVolumeUpdate: Equatable, Sendable {
+    case applied(OutputVolumeReading)
+    case changed(OutputVolumeReading)
+    case unavailable
+}
+
+/// Uses only the current default output and refuses to overwrite a newer reading.
 @MainActor
 public struct OutputVolumeAccess {
     private let readCurrent: @MainActor () -> OutputVolumeReading?
@@ -25,11 +31,14 @@ public struct OutputVolumeAccess {
 
     public func read() -> OutputVolumeReading? { readCurrent() }
 
-    public func apply(_ level: Double, from reading: OutputVolumeReading) -> OutputVolumeReading? {
-        guard level.isFinite, (0...1).contains(level),
-              readCurrent()?.device == reading.device,
-              writeLevel(reading.device, level),
-              let new = readCurrent(), new.device == reading.device else { return nil }
-        return new
+    public func apply(_ level: Double, from reading: OutputVolumeReading) -> OutputVolumeUpdate {
+        guard level.isFinite, (0...1).contains(level), let current = readCurrent() else { return .unavailable }
+        // Ignore sub-percentage readback jitter, but never override a new device or a
+        // user adjustment made in macOS while this panel was still showing an older value.
+        guard current.device == reading.device, abs(current.level - reading.level) < 0.005 else {
+            return .changed(current)
+        }
+        guard writeLevel(reading.device, level), let new = readCurrent() else { return .unavailable }
+        return new.device == reading.device ? .applied(new) : .changed(new)
     }
 }
