@@ -45,6 +45,35 @@ final class AgendaTests: XCTestCase {
         XCTAssertEqual(event.tint, tint)
     }
 
+    func testRowTimingDistinguishesLiveEventFromTomorrowContinuation() throws {
+        let window = try makeWindow("2026-11-29T12:00:00+01:00")
+        let end = date("2026-11-30T09:30:00+01:00")
+        let event = AgendaEvent(title: "Overnight", start: date("2026-11-29T11:00:00+01:00"),
+                                end: end, allDay: false)
+        let today = AgendaRowTiming(event: event, day: window.today, nextDay: window.tomorrow, now: window.now)
+        let tomorrow = AgendaRowTiming(event: event, day: window.tomorrow, nextDay: window.end, now: window.now)
+        XCTAssertEqual(today.start, .ongoing)
+        XCTAssertNil(today.endTime)
+        XCTAssertEqual(tomorrow.start, .continuation)
+        XCTAssertEqual(tomorrow.endTime, end)
+    }
+
+    func testRowTimingShowsTodaysEndWithoutDuplicatingInstantOrMidnight() throws {
+        let window = try makeWindow("2026-11-29T12:00:00+01:00")
+        let start = date("2026-11-29T13:00:00+01:00")
+        let end = date("2026-11-29T14:00:00+01:00")
+        func timing(end: Date, allDay: Bool = false) -> AgendaRowTiming {
+            let event = AgendaEvent(title: "Sample", start: start, end: end, allDay: allDay)
+            return AgendaRowTiming(event: event, day: window.today, nextDay: window.tomorrow, now: window.now)
+        }
+        XCTAssertEqual(timing(end: end).start, .at(start))
+        XCTAssertEqual(timing(end: end).endTime, end)
+        XCTAssertNil(timing(end: start).endTime)
+        XCTAssertNil(timing(end: window.tomorrow).endTime)
+        XCTAssertEqual(timing(end: end, allDay: true).start, .allDay)
+        XCTAssertNil(timing(end: end, allDay: true).endTime)
+    }
+
     private func makeWindow(_ now: String) throws -> AgendaWindow {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
