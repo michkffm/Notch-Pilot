@@ -30,6 +30,25 @@ Dateiablage, Kalender und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch
 nicht Teil dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
 wie unten beschrieben mit Xcode bauen.
 
+## Lokaler Build ohne Developer ID (Apple Silicon)
+
+Wer die Entwicklung testen möchte, kann den Quellcode auf dem eigenen Mac
+mit vollständigem Xcode bauen. Im Repository:
+
+```sh
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash scripts/build-local-app.sh "$HOME/Downloads"
+```
+
+Das Skript legt die App in einem neuen Unterordner ab. Es installiert oder
+startet nichts, hinterlegt keine Zertifikate und lässt Gatekeeper unverändert.
+Xcode baut die App ohne Developer ID. Das Skript versieht nur das lokal
+gebaute Paket mit einer zertifikatslosen Ad-hoc-Signatur und prüft sie nach
+dem Kopieren. Eine solche Signatur ist nicht zur Veröffentlichung gedacht.
+Der Build ist für Tests aus lokalem Quellcode gedacht, **nicht** als bereits
+installierbare DMG oder als Ersatz für eine notarisiert veröffentlichte App.
+Reale Automation (Musik), Siri und Gatekeeper sind damit nicht automatisch
+geprüft.
+
 ## Build und Tests
 
 macOS 14 oder neuer. Für das App-Paket `NotchPilot.xcodeproj` in Xcode öffnen

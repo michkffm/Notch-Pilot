@@ -1,0 +1,46 @@
+#!/bin/bash
+# Build an Apple Silicon test app from this checkout. Does not install or open it.
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  printf 'Usage: bash scripts/build-local-app.sh EXISTING_OUTPUT_DIRECTORY\n' >&2
+  exit 64
+fi
+if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
+  printf 'A Mac with Apple Silicon is required for this build.\n' >&2
+  exit 69
+fi
+root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
+parent="$(cd -- "$1" && pwd -P)"
+if ! xcodebuild -version >/dev/null; then
+  printf 'Full Xcode is required (set DEVELOPER_DIR for this command if needed).\n' >&2
+  exit 69
+fi
+
+scratch="$(mktemp -d "${TMPDIR:-/tmp}/notch-pilot-local.XXXXXXXX")"
+output=""
+cleanup() {
+  rm -rf -- "$scratch"
+  if [[ -n "$output" ]]; then rm -rf -- "$output"; fi
+}
+trap cleanup EXIT
+
+xcodebuild -project "$root/NotchPilot.xcodeproj" -scheme Notch-Pilot \
+  -configuration Release -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath "$scratch/DerivedData" -resultBundlePath "$scratch/Build.xcresult" \
+  CODE_SIGNING_ALLOWED=NO build
+
+app="$scratch/DerivedData/Build/Products/Release/Notch-Pilot.app"
+test -x "$app/Contents/MacOS/Notch-Pilot"
+test -d "$app/Contents/Resources/Metadata.appintents"
+# Seal only the app we just built. "-" is a local ad hoc identity, not a Developer ID.
+/usr/bin/codesign --force --sign - --options runtime \
+  --entitlements "$root/Sources/NotchPilot/NotchPilot.entitlements" "$app"
+/usr/bin/codesign --verify --strict --deep "$app"
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = com.michkffm.notchpilot
+output="$(mktemp -d "$parent/Notch-Pilot-local.XXXXXXXX")"
+ditto "$app" "$output/Notch-Pilot.app"
+test -x "$output/Notch-Pilot.app/Contents/MacOS/Notch-Pilot"
+/usr/bin/codesign --verify --strict --deep "$output/Notch-Pilot.app"
+printf 'Local test build (no Developer ID or notarization): %s\n' "$output/Notch-Pilot.app"
+output=""
