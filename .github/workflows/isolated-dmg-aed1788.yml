@@ -1,0 +1,35 @@
+name: Isolated Notch-Pilot DMG check
+'on':
+  push:
+    branches: [ci/native-dmg-aed1788-test]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: aed1788be8ce2d0832552530d175d45e33ff6afb
+          persist-credentials: false
+      - name: Verify current local app and test DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/notch-verified-dmg"
+          mkdir "$out"
+          bash scripts/build-local-app.sh "$out"
+          candidates=("$out"/Notch-Pilot-local.*/Notch-Pilot.app)
+          test "${#candidates[@]}" -eq 1
+          bash scripts/package-test-dmg.sh "${candidates[0]}" "$out/Notch-Pilot-test.dmg"
+          (cd "$out" && shasum -a 256 Notch-Pilot-test.dmg > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: notch-pilot-aed1788-dmg-check
+          path: |
+            ${{ runner.temp }}/notch-verified-dmg/Notch-Pilot-test.dmg
+            ${{ runner.temp }}/notch-verified-dmg/SHA256SUMS.txt
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
