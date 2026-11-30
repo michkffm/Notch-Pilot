@@ -151,13 +151,25 @@ struct FileShelfPanel: View {
                 Text("Keine Dateien abgelegt.").font(.caption).foregroundStyle(.secondary)
             }
             if !model.shelf.items.isEmpty {
+                let repeatedNames = model.shelf.repeatedFileNames
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(model.shelf.items, id: \.self) { url in
                             HStack(spacing: 8) {
                                 Image(systemName: "doc").accessibilityHidden(true)
-                                Text(verbatim: url.lastPathComponent)
-                                    .lineLimit(1).truncationMode(.middle)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: url.lastPathComponent)
+                                        .lineLimit(1).truncationMode(.middle)
+                                    if repeatedNames.contains(url.lastPathComponent) {
+                                        let folder = (url.path as NSString).deletingLastPathComponent
+                                        Text(verbatim: folder)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1).truncationMode(.middle)
+                                            .help(Text(verbatim: folder))
+                                    }
+                                }
+                                .accessibilityElement(children: .combine)
                                 Spacer(minLength: 0)
                                 Button {
                                     NSWorkspace.shared.activateFileViewerSelecting([url])
