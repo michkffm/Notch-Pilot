@@ -171,7 +171,8 @@ eine Standortfreigabe.
 ## Dateiablage
 
 Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis zu
-20 Verweise nur bis zum Beenden von Notch-Pilot. Beim Entfernen eines Verweises
+20 Verweise nur bis zum Beenden von Notch-Pilot. Das Ordnersymbol zeigt die
+Originaldatei im Finder an, ohne sie zu öffnen. Beim Entfernen eines Verweises
 bleibt die Originaldatei unverändert. Es wird nichts kopiert, verschoben oder
 ins Netz geladen. Mit **Dateiablage anheften** bleibt der Zugriff neben dem
 Zahnrad sichtbar. Drag-and-drop ist in diesem Stand nicht enthalten.

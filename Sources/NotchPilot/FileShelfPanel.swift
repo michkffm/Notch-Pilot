@@ -80,6 +80,14 @@ struct FileShelfPanel: View {
                                 Text(verbatim: url.lastPathComponent)
                                     .lineLimit(1).truncationMode(.middle)
                                 Spacer(minLength: 0)
+                                Button {
+                                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                                } label: {
+                                    Label("Im Finder anzeigen", systemImage: "folder")
+                                        .labelStyle(.iconOnly)
+                                }
+                                .buttonStyle(.borderless)
+                                .help("Im Finder anzeigen")
                                 Button { model.remove(url) } label: {
                                     Image(systemName: "xmark.circle").accessibilityLabel("Aus Ablage entfernen")
                                 }

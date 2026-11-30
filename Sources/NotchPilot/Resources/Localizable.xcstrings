@@ -4071,6 +4071,13 @@
         }
       }
     },
+    "Im Finder anzeigen": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Show in Finder"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Afficher dans le Finder"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Mostrar en el Finder"}}
+      }
+    },
     "Aus Ablage entfernen": {
       "localizations": {
         "en": {
