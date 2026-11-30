@@ -175,7 +175,9 @@ Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis z
 Originaldatei im Finder an, ohne sie zu öffnen. Beim Entfernen eines Verweises
 bleibt die Originaldatei unverändert. Es wird nichts kopiert, verschoben oder
 ins Netz geladen. Mit **Dateiablage anheften** bleibt der Zugriff neben dem
-Zahnrad sichtbar. Drag-and-drop ist in diesem Stand nicht enthalten.
+Zahnrad sichtbar. Dateien aus Finder lassen sich auf die markierte Fläche
+ziehen. Ab macOS 15 gibt es dafür auch ein separates Ablagefenster, das
+beim Wechsel zu Finder geöffnet bleibt.
 
 ## Training, Signale und Farben
 

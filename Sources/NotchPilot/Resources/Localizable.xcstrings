@@ -4071,6 +4071,20 @@
         }
       }
     },
+    "Dateien hierher ziehen": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Drop files here"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Déposer les fichiers ici"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Suelta los archivos aquí"}}
+      }
+    },
+    "Ablagefenster öffnen": {
+      "localizations": {
+        "en": {"stringUnit": {"state": "translated", "value": "Open File Shelf Window"}},
+        "fr": {"stringUnit": {"state": "translated", "value": "Ouvrir la fenêtre de dépôt"}},
+        "es": {"stringUnit": {"state": "translated", "value": "Abrir la ventana de la bandeja"}}
+      }
+    },
     "Im Finder anzeigen": {
       "localizations": {
         "en": {"stringUnit": {"state": "translated", "value": "Show in Finder"}},
