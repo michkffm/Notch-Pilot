@@ -88,6 +88,7 @@ struct PilotPanel: View {
     @Environment(\.openWindow) private var openWindow
     @State private var editingAppearance = false
     @State private var editingAudio = false
+    @State private var showingMirror = false
     @State private var showingSystemVolume = false
     @State private var showingAgenda = false
     @State private var showingFileShelf = false
@@ -146,7 +147,9 @@ struct PilotPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            if showingSystemVolume {
+            if showingMirror {
+                CameraMirrorPanel { showingMirror = false }
+            } else if showingSystemVolume {
                 SystemVolumePanel { showingSystemVolume = false }
             } else if showingAgenda {
                 AgendaPanel { showingAgenda = false }
@@ -262,6 +265,7 @@ struct PilotPanel: View {
     }
 
     private func toggleShelf() {
+        showingMirror = false
         showingSystemVolume = false
         showingAgenda = false
         editingAppearance = false
@@ -270,6 +274,7 @@ struct PilotPanel: View {
     }
 
     private func toggleAgenda() {
+        showingMirror = false
         showingSystemVolume = false
         showingFileShelf = false
         editingAppearance = false
@@ -277,13 +282,23 @@ struct PilotPanel: View {
         showingAgenda.toggle()
     }
 
+    private func toggleMirror() {
+        showingSystemVolume = false
+        showingAgenda = false
+        showingFileShelf = false
+        editingAppearance = false
+        editingAudio = false
+        showingMirror.toggle()
+    }
+
     private var header: some View {
         HStack(spacing: 6) {
             HStack(spacing: 2) {
                 ForEach(Page.allCases) { tab in
-                    let selected = !showingSystemVolume && !showingAgenda && !showingFileShelf && page == tab
+                    let selected = !showingMirror && !showingSystemVolume && !showingAgenda && !showingFileShelf && page == tab
                     Button {
                         page = tab
+                        showingMirror = false
                         showingSystemVolume = false
                         editingAppearance = false
                         editingAudio = false
@@ -335,13 +350,14 @@ struct PilotPanel: View {
                     Text("Hell").tag("light")
                     Text("Dunkel").tag("dark")
                 }
-                Button("Farben & Hinweise") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
-                Button("Töne & Ansagen") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }
+                Button("Farben & Hinweise") { showingMirror = false; showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
+                Button("Töne & Ansagen") { showingMirror = false; showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }
                 Button {
                     showingAgenda = false
                     showingFileShelf = false
                     editingAppearance = false
                     editingAudio = false
+                    showingMirror = false
                     showingSystemVolume.toggle()
                 } label: {
                     Label("Systemlautstärke", systemImage: "speaker.wave.2")
@@ -353,9 +369,13 @@ struct PilotPanel: View {
                     Label("Dateiablage", systemImage: "tray")
                 }
                 Toggle("Dateiablage anheften", isOn: $shelfPinned)
+                Button { toggleMirror() } label: {
+                    Label("Kameraspiegel", systemImage: "video")
+                }
                 #if canImport(Translation)
                 if #available(macOS 15, *) {
                     Button {
+                        showingMirror = false
                         openWindow(id: "pilot.quick-translation")
                         NSApp.activate()
                     } label: {
@@ -368,6 +388,7 @@ struct PilotPanel: View {
                 Text("Schnellübersetzung ist in diesem Build nicht verfügbar.")
                 #endif
                 Button {
+                    showingMirror = false
                     Task { await openScreenshotTools() }
                 } label: {
                     Label("Bildschirmfoto", systemImage: "camera.viewfinder")

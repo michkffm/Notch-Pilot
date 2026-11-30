@@ -1,6 +1,34 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "NSCameraUsageDescription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot zeigt ein Live-Spiegelbild der eingebauten Kamera. Die App zeichnet nichts auf und überträgt keine Bilder."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot shows a live mirror from the built-in camera. It does not record or send images."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot affiche un miroir en direct avec la caméra intégrée. L’app n’enregistre ni ne transmet d’images."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch-Pilot muestra un espejo en directo con la cámara integrada. No graba ni envía imágenes."
+          }
+        }
+      }
+    },
     "NSAppleEventsUsageDescription": {
       "localizations": {
         "de": {
