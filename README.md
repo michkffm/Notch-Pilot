@@ -252,3 +252,16 @@ Unter macOS 26 und neuer erzeugt `diskutil image` das Test-Image; ältere
 macOS-Versionen nutzen `hdiutil`. Beim Einhängen prüft das Skript die App-Signatur, das Programmbinary
 und den Verweis auf den Programme-Ordner. Eine Test-DMG ist keine signierte und
 notarisierte öffentliche Distribution. Siehe [Apple: Paketierung für die Verteilung](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution).
+
+### Experimentelles Kalenderwetter / Experimental calendar weather
+
+Der private Testbuild nutzt Vorhersagedaten für die Station Frankfurt am Main (Flughafen).
+Datenbasis: [Deutscher Wetterdienst (DWD), MOSMIX-L](https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/met_verfahren_mosmix.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+Stundenwerte zu Temperaturspannen zusammengefasst. Die Funktion wird nur nach
+Einschalten im Kalender aktiv. Beim Abruf wird kein GPS-Standort gesendet, der
+DWD erhält aber die IP-Adresse der Verbindung.
+
+The private test build uses forecast data for the Frankfurt am Main Airport station.
+Source: [German Weather Service (DWD), MOSMIX-L](https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/met_verfahren_mosmix.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+hourly values are summarized into temperature ranges. Weather requests are opt-in.
+No GPS location is transmitted, but the DWD receives the connection's IP address.
