@@ -1,0 +1,23 @@
+name: Isolated Apple Music and Spotify volume checks
+'on':
+  push:
+    branches: [ci/player-volume-stale-check]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check translations and run all Swift tests
+        run: |
+          python3 scripts/check-localizations.py
+          swift test
+      - name: Verify Xcode Release build
+        run: |
+          out="$RUNNER_TEMP/notch-player-volume-check"
+          mkdir "$out"
+          bash scripts/build-local-app.sh "$out"

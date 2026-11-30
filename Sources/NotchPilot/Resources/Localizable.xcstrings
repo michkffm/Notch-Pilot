@@ -177,6 +177,28 @@
         }
       }
     },
+    "Die Player-Lautstärke wurde geändert. Bitte wählen Sie den Pegel erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The player volume changed. Choose the level again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le volume du lecteur a changé. Sélectionnez de nouveau le niveau."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El volumen del reproductor ha cambiado. Vuelve a seleccionar el nivel."
+          }
+        }
+      }
+    },
     "Der Player hat einen anderen Wert zurückgegeben.": {
       "localizations": {
         "en": {

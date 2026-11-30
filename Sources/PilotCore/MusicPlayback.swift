@@ -82,7 +82,13 @@ public struct MusicVolumeReading: Equatable, Sendable {
     }
 }
 
-/// Targets only a running player. A stale slider never writes to a relaunched app.
+public enum MusicVolumeUpdate: Equatable, Sendable {
+    case applied(MusicVolumeReading)
+    case changed(MusicVolumeReading)
+    case unavailable
+}
+
+/// Targets only the same running player and checks for an external adjustment before sending a write.
 @MainActor
 public struct MusicVolumeAccess {
     private let runningProcessID: @MainActor () -> Int32?
@@ -108,14 +114,19 @@ public struct MusicVolumeAccess {
         return try validated(processID, level)
     }
 
-    public func set(_ level: Int, using reading: MusicVolumeReading) async throws -> MusicVolumeReading? {
+    public func set(_ level: Int, using reading: MusicVolumeReading) async throws -> MusicVolumeUpdate {
         guard (0...100).contains(level) else { throw MusicPlaybackError.commandFailed }
-        guard runningProcessID() == reading.processID else { return nil }
+        guard runningProcessID() == reading.processID else { return .unavailable }
         try Task.checkCancellation()
+        let current = try await readLevel(reading.processID)
+        try Task.checkCancellation()
+        guard runningProcessID() == reading.processID else { return .unavailable }
+        let latest = try validated(reading.processID, current)
+        guard latest == reading else { return .changed(latest) }
         let applied = try await writeLevel(reading.processID, level)
         try Task.checkCancellation()
-        guard runningProcessID() == reading.processID else { return nil }
-        return try validated(reading.processID, applied)
+        guard runningProcessID() == reading.processID else { return .unavailable }
+        return .applied(try validated(reading.processID, applied))
     }
 
     private func validated(_ processID: Int32, _ level: Int) throws -> MusicVolumeReading {

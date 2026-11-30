@@ -110,7 +110,7 @@ final class MusicVolumeTests: XCTestCase {
         XCTAssertEqual(reading.level, 38)
         stub.pid = 13
         let stale = try await access.set(0, using: reading)
-        XCTAssertNil(stale)
+        XCTAssertEqual(stale, .unavailable)
         XCTAssertEqual(stub.operations, [.read(12)])
     }
 
@@ -120,8 +120,30 @@ final class MusicVolumeTests: XCTestCase {
         stub.pid = 12
         let reading = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
         let applied = try await stub.access.set(25, using: reading)
-        XCTAssertEqual(applied, MusicVolumeReading(processID: 12, level: 27))
-        XCTAssertEqual(stub.operations, [.write(12, 25)])
+        XCTAssertEqual(applied, .applied(MusicVolumeReading(processID: 12, level: 27)!))
+        XCTAssertEqual(stub.operations, [.read(12), .write(12, 25)])
+    }
+
+    @MainActor
+    func testExternalVolumeChangeOnSamePlayerPreventsWrite() async throws {
+        let stub = VolumeStub()
+        stub.pid = 12
+        stub.nextRead = 72
+        let stale = MusicVolumeReading(processID: 12, level: 38)!
+        let result = try await stub.access.set(25, using: stale)
+        XCTAssertEqual(result, .changed(MusicVolumeReading(processID: 12, level: 72)!))
+        XCTAssertEqual(stub.operations, [.read(12)])
+    }
+
+    @MainActor
+    func testPlayerExitDuringPreflightPreventsWrite() async throws {
+        let stub = VolumeStub()
+        stub.pid = 12
+        stub.exitsDuringRead = true
+        let stale = MusicVolumeReading(processID: 12, level: 38)!
+        let result = try await stub.access.set(25, using: stale)
+        XCTAssertEqual(result, .unavailable)
+        XCTAssertEqual(stub.operations, [.read(12)])
     }
 
     @MainActor
