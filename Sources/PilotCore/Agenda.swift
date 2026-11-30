@@ -32,6 +32,34 @@ public struct AgendaEvent: Equatable, Sendable {
     }
 }
 
+/// Timing for one visible calendar row, relative to its own civil day.
+public struct AgendaRowTiming: Equatable, Sendable {
+    public enum Start: Equatable, Sendable {
+        case allDay, ongoing, continuation
+        case at(Date)
+    }
+
+    public let start: Start
+    public let endTime: Date?
+
+    public init(event: AgendaEvent, day: Date, nextDay: Date, now: Date) {
+        if event.allDay {
+            start = .allDay
+            endTime = nil
+            return
+        }
+        if day <= now, now < nextDay, event.start < now, now < event.end {
+            start = .ongoing
+        } else if event.start < day {
+            start = .continuation
+        } else {
+            start = .at(event.start)
+        }
+        // Don't present the following day's midnight as this day's end time.
+        endTime = event.end > max(event.start, day) && event.end < nextDay ? event.end : nil
+    }
+}
+
 public struct AgendaWindow: Equatable, Sendable {
     public let now: Date
     public let today: Date

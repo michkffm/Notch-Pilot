@@ -52,9 +52,9 @@ struct AgendaPanel: View {
             case .loaded(let today, let tomorrow, let window):
                 ScrollView {
                     VStack(alignment: .leading, spacing: 11) {
-                        day("Heute", date: window.today, items: today, cutoff: window.now,
+                        day("Heute", date: window.today, items: today, until: window.tomorrow, now: window.now,
                             icon: "sun.max", accent: .orange)
-                        day("Morgen", date: window.tomorrow, items: tomorrow, cutoff: window.tomorrow,
+                        day("Morgen", date: window.tomorrow, items: tomorrow, until: window.end, now: window.now,
                             icon: "sun.horizon", accent: .blue)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,7 +92,7 @@ struct AgendaPanel: View {
     }
 
     private func day(_ title: LocalizedStringKey, date: Date, items: [AgendaEvent],
-                     cutoff: Date, icon: String, accent: Color) -> some View {
+                     until nextDay: Date, now: Date, icon: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 7) {
                 Image(systemName: icon).foregroundStyle(accent).accessibilityHidden(true)
@@ -114,7 +114,7 @@ struct AgendaPanel: View {
             }
             ForEach(Array(items.enumerated()), id: \.offset) { index, event in
                 if index > 0 { Divider().padding(.horizontal, 10) }
-                eventRow(event, cutoff: cutoff)
+                eventRow(event, timing: AgendaRowTiming(event: event, day: date, nextDay: nextDay, now: now))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +127,7 @@ struct AgendaPanel: View {
         }
     }
 
-    private func eventRow(_ event: AgendaEvent, cutoff: Date) -> some View {
+    private func eventRow(_ event: AgendaEvent, timing: AgendaRowTiming) -> some View {
         let marker = event.tint.map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .secondary
         return HStack(alignment: .top, spacing: 8) {
             RoundedRectangle(cornerRadius: 2)
@@ -135,15 +135,27 @@ struct AgendaPanel: View {
                 .frame(width: 3, height: 22)
                 .overlay { RoundedRectangle(cornerRadius: 2).strokeBorder(.primary.opacity(0.22)) }
                 .accessibilityHidden(true)
-            Group {
-                if event.allDay { Text("Ganztägig") }
-                else if event.start < cutoff { Text("Läuft") }
-                else { Text(event.start, format: .dateTime.hour().minute().locale(locale)) }
+            VStack(alignment: .leading, spacing: 2) {
+                Group {
+                    switch timing.start {
+                    case .allDay: Text("Ganztägig")
+                    case .ongoing: Text("Läuft")
+                    case .continuation: Text("Fortsetzung")
+                    case .at(let start): clockTime(start)
+                    }
+                }
+                .font(.caption.weight(.semibold).monospacedDigit())
+                if let end = timing.endTime {
+                    HStack(spacing: 3) {
+                        Text("Bis")
+                        clockTime(end)
+                    }
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
             }
-            .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.primary)
             .fixedSize(horizontal: true, vertical: false)
-            .frame(minWidth: 58, alignment: .leading)
+            .frame(minWidth: 64, alignment: .leading)
             .padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 Group {
@@ -164,6 +176,10 @@ struct AgendaPanel: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .accessibilityElement(children: .combine)
+    }
+
+    private func clockTime(_ date: Date) -> Text {
+        Text(date, format: .dateTime.hour().minute().locale(locale))
     }
 
     private func requestPermission() async {
