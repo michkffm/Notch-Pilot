@@ -70,3 +70,58 @@ public struct MusicPlayback {
         return try await send(.play, processID)
     }
 }
+
+public struct MusicVolumeReading: Equatable, Sendable {
+    public let processID: Int32
+    public let level: Int
+
+    public init?(processID: Int32, level: Int) {
+        guard processID > 0, (0...100).contains(level) else { return nil }
+        self.processID = processID
+        self.level = level
+    }
+}
+
+/// Targets only a running player. A stale slider never writes to a relaunched app.
+@MainActor
+public struct MusicVolumeAccess {
+    private let runningProcessID: @MainActor () -> Int32?
+    private let readLevel: @MainActor (Int32) async throws -> Int
+    private let writeLevel: @MainActor (Int32, Int) async throws -> Int
+
+    public init(
+        runningProcessID: @escaping @MainActor () -> Int32?,
+        readLevel: @escaping @MainActor (Int32) async throws -> Int,
+        writeLevel: @escaping @MainActor (Int32, Int) async throws -> Int
+    ) {
+        self.runningProcessID = runningProcessID
+        self.readLevel = readLevel
+        self.writeLevel = writeLevel
+    }
+
+    public func read() async throws -> MusicVolumeReading? {
+        guard let processID = runningProcessID(), processID > 0 else { return nil }
+        try Task.checkCancellation()
+        let level = try await readLevel(processID)
+        try Task.checkCancellation()
+        guard runningProcessID() == processID else { return nil }
+        return try validated(processID, level)
+    }
+
+    public func set(_ level: Int, using reading: MusicVolumeReading) async throws -> MusicVolumeReading? {
+        guard (0...100).contains(level) else { throw MusicPlaybackError.commandFailed }
+        guard runningProcessID() == reading.processID else { return nil }
+        try Task.checkCancellation()
+        let applied = try await writeLevel(reading.processID, level)
+        try Task.checkCancellation()
+        guard runningProcessID() == reading.processID else { return nil }
+        return try validated(reading.processID, applied)
+    }
+
+    private func validated(_ processID: Int32, _ level: Int) throws -> MusicVolumeReading {
+        guard let reading = MusicVolumeReading(processID: processID, level: level) else {
+            throw MusicPlaybackError.commandFailed
+        }
+        return reading
+    }
+}

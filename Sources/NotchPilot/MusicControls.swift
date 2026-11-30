@@ -42,6 +42,52 @@ private enum DesktopMusic {
         )
     }
 
+    static func volume(for source: MusicSource) -> MusicVolumeAccess {
+        let bundleID = source.bundleIdentifier
+        return MusicVolumeAccess(
+            runningProcessID: {
+                NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+                    .first { !$0.isTerminated }?.processIdentifier
+            },
+            readLevel: { try await requestVolume(for: $0, newLevel: nil) },
+            writeLevel: { try await requestVolume(for: $0, newLevel: $1) }
+        )
+    }
+
+    private static func requestVolume(for processID: Int32, newLevel: Int?) async throws -> Int {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Int, any Error>) in
+            DispatchQueue.global(qos: .userInitiated).async {
+                continuation.resume(with: Result {
+                    try exchangeVolume(for: processID, newLevel: newLevel)
+                })
+            }
+        }
+    }
+
+    private nonisolated static func exchangeVolume(for processID: Int32, newLevel: Int?) throws -> Int {
+        let target = NSAppleEventDescriptor(processIdentifier: processID)
+        let soundVolume: UInt32 = 0x70566F6C // 'pVol', application sound volume (not system volume)
+        do {
+            if let newLevel {
+                let event = NSAppleEventDescriptor(eventClass: 0x636F7265, eventID: 0x73657464, // 'core', 'setd'
+                    targetDescriptor: target, returnID: -1, transactionID: 0)
+                event.setParam(try propertySpecifier(soundVolume), forKeyword: 0x2D2D2D2D) // '----'
+                event.setParam(NSAppleEventDescriptor(int32: Int32(newLevel)), forKeyword: 0x64617461) // 'data'
+                _ = try rawReply(event, timeout: 5)
+            }
+            let value = try property(soundVolume, target: target)
+            guard let integer = value.coerce(toDescriptorType: 0x6C6F6E67) else { // 'long'
+                throw MusicPlaybackError.commandFailed
+            }
+            return Int(integer.int32Value)
+        } catch let failure as MusicPlaybackError {
+            throw failure
+        } catch let failure as NSError {
+            guard failure.domain == NSOSStatusErrorDomain else { throw MusicPlaybackError.commandFailed }
+            throw playbackError(code: failure.code)
+        }
+    }
+
     private static func send(_ command: MusicCommand, to processID: Int32, source: MusicSource) async throws -> MusicOutcome {
         // Waiting for Apple Events (including the first-use prompt) must not
         // block the panel or the timer. No descriptor crosses this queue boundary.
@@ -90,7 +136,7 @@ private enum DesktopMusic {
         }
     }
 
-    private nonisolated static func property(_ id: UInt32, target: NSAppleEventDescriptor) throws -> NSAppleEventDescriptor {
+    private nonisolated static func propertySpecifier(_ id: UInt32) throws -> NSAppleEventDescriptor {
         let record = NSAppleEventDescriptor.record()
         record.setDescriptor(NSAppleEventDescriptor(typeCode: 0x70726F70), forKeyword: 0x77616E74) // 'prop', 'want'
         record.setDescriptor(NSAppleEventDescriptor(enumCode: 0x70726F70), forKeyword: 0x666F726D) // 'prop', 'form'
@@ -99,9 +145,13 @@ private enum DesktopMusic {
         guard let specifier = record.coerce(toDescriptorType: 0x6F626A20) else { // 'obj '
             throw MusicPlaybackError.commandFailed
         }
+        return specifier
+    }
+
+    private nonisolated static func property(_ id: UInt32, target: NSAppleEventDescriptor) throws -> NSAppleEventDescriptor {
         let event = NSAppleEventDescriptor(eventClass: 0x636F7265, eventID: 0x67657464, // 'core', 'getd'
             targetDescriptor: target, returnID: -1, transactionID: 0)
-        event.setParam(specifier, forKeyword: 0x2D2D2D2D) // '----'
+        event.setParam(try propertySpecifier(id), forKeyword: 0x2D2D2D2D) // '----'
         let reply = try rawReply(event, timeout: 2)
         guard let value = reply.paramDescriptor(forKeyword: 0x2D2D2D2D) else {
             throw MusicPlaybackError.commandFailed
@@ -140,6 +190,12 @@ struct MusicControls: View {
     @State private var pending = false
     @State private var outcome: MusicOutcome?
     @State private var error: MusicPlaybackError?
+    @State private var volumeOpen = false
+    @State private var volumePending = false
+    @State private var volumeReading: MusicVolumeReading?
+    @State private var draftVolume = 0.0
+    @State private var volumeMessage: LocalizedStringKey?
+    @State private var previousVolumes: [MusicSource: MusicVolumeReading] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -167,8 +223,24 @@ struct MusicControls: View {
                 transport(.previous, symbol: "backward.end.fill", label: "Vorheriger Titel")
                 transport(.playPause, symbol: primarySymbol, label: "Wiedergabe oder Pause", prominent: true)
                 transport(.next, symbol: "forward.end.fill", label: "Nächster Titel")
+                Button {
+                    volumeOpen.toggle()
+                    if volumeOpen { performVolume() }
+                    else { volumeReading = nil; volumeMessage = nil }
+                } label: {
+                    Image(systemName: "speaker.wave.2")
+                        .font(.system(size: 13, weight: .semibold))
+                        .frame(width: 26, height: 34)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Player-Lautstärke")
+                .help("Player-Lautstärke")
+                .accessibilityAddTraits(volumeOpen ? .isSelected : [])
             }
-            .disabled(pending)
+            .disabled(pending || volumePending)
+
+            if volumeOpen { volumeControls }
 
             if let error {
                 Text(message(for: error)).font(.caption).foregroundStyle(.secondary)
@@ -185,6 +257,94 @@ struct MusicControls: View {
         .onChange(of: source) { _, _ in
             outcome = nil
             error = nil
+            volumeOpen = false
+            volumeReading = nil
+            volumeMessage = nil
+        }
+    }
+
+    private var volumeControls: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if let volumeReading {
+                HStack(spacing: 6) {
+                    Button {
+                        let target = volumeReading.level == 0
+                            ? previousVolumes[source]?.level ?? 0 : 0
+                        if target != volumeReading.level { performVolume(target) }
+                    } label: {
+                        Image(systemName: volumeReading.level == 0 ? "speaker.slash.fill" : "speaker.fill")
+                            .frame(width: 21)
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text(volumeReading.level == 0 ? LocalizedStringKey("Ton wieder einschalten") : LocalizedStringKey("Stummschalten")))
+                    .disabled(volumeReading.level == 0 && previousVolumes[source]?.processID != volumeReading.processID)
+                    Slider(value: $draftVolume, in: 0...100, step: 1) {
+                        Text("Player-Lautstärke")
+                    }
+                    .labelsHidden()
+                    .accessibilityValue(Text(draftVolume / 100, format: .percent.precision(.fractionLength(0))))
+                    Text(draftVolume / 100, format: .percent.precision(.fractionLength(0)))
+                        .font(.caption.monospacedDigit())
+                        .frame(minWidth: 35, alignment: .trailing)
+                    Button("Anwenden") { performVolume(Int(draftVolume)) }
+                        .disabled(Int(draftVolume) == volumeReading.level)
+                }
+                .disabled(volumePending || pending)
+            }
+            if volumePending {
+                ProgressView().controlSize(.small)
+                    .accessibilityLabel("Player-Lautstärke")
+            } else if let volumeMessage {
+                Text(volumeMessage).font(.caption).foregroundStyle(.secondary)
+            }
+            if !volumePending && volumeReading == nil {
+                Button("Player-Lautstärke erneut prüfen") { performVolume() }
+                    .controlSize(.small)
+                    .disabled(pending)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func performVolume(_ target: Int? = nil) {
+        guard !volumePending && !pending else { return }
+        let selected = source
+        let before = volumeReading
+        volumePending = true
+        volumeMessage = nil
+        Task { @MainActor in
+            defer { volumePending = false }
+            do {
+                let access = DesktopMusic.volume(for: selected)
+                let result: MusicVolumeReading?
+                if let target, let before {
+                    result = try await access.set(target, using: before)
+                } else {
+                    result = try await access.read()
+                }
+                guard selected == source, volumeOpen else { return }
+                if let result {
+                    if let before, target == 0, before.level > 0, result.level == 0 {
+                        previousVolumes[selected] = before
+                    }
+                    volumeReading = result
+                    draftVolume = Double(result.level)
+                    if let target, target != result.level {
+                        volumeMessage = "Der Player hat einen anderen Wert zurückgegeben."
+                    }
+                } else {
+                    volumeReading = nil
+                    volumeMessage = "Öffnen Sie den ausgewählten Player und prüfen Sie die Lautstärke erneut."
+                }
+            } catch {
+                guard selected == source, volumeOpen else { return }
+                volumeReading = nil // Do not keep a possibly stale value after a failed read or write.
+                if let failure = error as? MusicPlaybackError, failure == .notAuthorized {
+                    volumeMessage = message(for: failure)
+                } else {
+                    volumeMessage = "Die Player-Lautstärke konnte nicht geprüft werden."
+                }
+            }
         }
     }
 

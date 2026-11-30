@@ -101,6 +101,11 @@ Warteschlange muss separat vom Build geprüft werden: Start bei geschlossener
 App, Vor/Zurück, Umschalten von Wiedergabe und Pause, leere Wiedergabeliste
 und verständliche Rückmeldung bei verweigerter Automation.
 
+Der Lautsprecher im Player-Bereich liest erst beim Öffnen den Pegel des
+gewählten, laufenden Players. Regleränderungen werden erst mit **Anwenden**
+übernommen. Die Systemlautstärke und andere Programme bleiben unangetastet.
+Die Lautstärke bei Spotify Connect oder externen Ausgabemodi ist nicht geprüft.
+
 ## Schnellübersetzung
 
 Ab macOS 15 öffnet **Einstellungen → Schnellübersetzung** ein separates

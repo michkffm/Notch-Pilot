@@ -6,25 +6,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch-Pilot steuert nur auf Ihren Tastendruck die Wiedergabe im gewählten Player."
+            "value": "Notch-Pilot liest und steuert Wiedergabe und Lautstärke im gewählten Player nur auf Ihre Aktion hin."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch-Pilot controls the selected player only when you press a playback button."
+            "value": "Notch-Pilot reads and controls playback and volume in the selected player only when you use a control."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch-Pilot contrôle le lecteur sélectionné uniquement lorsque vous utilisez une commande de lecture."
+            "value": "Notch-Pilot consulte et contrôle la lecture et le volume du lecteur sélectionné uniquement si vous utilisez une commande."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch-Pilot controla el reproductor elegido solo cuando pulsas un botón de reproducción."
+            "value": "Notch-Pilot consulta y controla la reproducción y el volumen del reproductor elegido solo cuando usas un control."
           }
         }
       }

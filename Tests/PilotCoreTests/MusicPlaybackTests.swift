@@ -94,3 +94,90 @@ private final class MusicStub {
         )
     }
 }
+
+final class MusicVolumeTests: XCTestCase {
+    @MainActor
+    func testClosedAndRelaunchedPlayerNeverReceiveAWrite() async throws {
+        let stub = VolumeStub()
+        let access = stub.access
+        let closed = try await access.read()
+        XCTAssertNil(closed)
+        XCTAssertTrue(stub.operations.isEmpty)
+
+        stub.pid = 12
+        let available = try await access.read()
+        let reading = try XCTUnwrap(available)
+        XCTAssertEqual(reading.level, 38)
+        stub.pid = 13
+        let stale = try await access.set(0, using: reading)
+        XCTAssertNil(stale)
+        XCTAssertEqual(stub.operations, [.read(12)])
+    }
+
+    @MainActor
+    func testSetReportsVerifiedReadBackForSameProcess() async throws {
+        let stub = VolumeStub()
+        stub.pid = 12
+        let reading = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+        let applied = try await stub.access.set(25, using: reading)
+        XCTAssertEqual(applied, MusicVolumeReading(processID: 12, level: 27))
+        XCTAssertEqual(stub.operations, [.write(12, 25)])
+    }
+
+    @MainActor
+    func testResponseFromPlayerThatQuitDuringReadIsDiscarded() async throws {
+        let stub = VolumeStub()
+        stub.pid = 12
+        stub.exitsDuringRead = true
+        let result = try await stub.access.read()
+        XCTAssertNil(result)
+        XCTAssertEqual(stub.operations, [.read(12)])
+    }
+
+    @MainActor
+    func testInvalidLevelAndReadBackFailClosed() async throws {
+        let stub = VolumeStub()
+        stub.pid = 12
+        let reading = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+        do {
+            _ = try await stub.access.set(101, using: reading)
+            XCTFail("Invalid input must not be sent")
+        } catch {
+            XCTAssertEqual(error as? MusicPlaybackError, .commandFailed)
+        }
+        XCTAssertTrue(stub.operations.isEmpty)
+
+        stub.nextRead = -1
+        do {
+            _ = try await stub.access.read()
+            XCTFail("An out-of-range player response must not be displayed")
+        } catch {
+            XCTAssertEqual(error as? MusicPlaybackError, .commandFailed)
+        }
+    }
+}
+
+@MainActor
+private final class VolumeStub {
+    enum Operation: Equatable { case read(Int32), write(Int32, Int) }
+
+    var pid: Int32?
+    var nextRead = 38
+    var exitsDuringRead = false
+    private(set) var operations: [Operation] = []
+
+    var access: MusicVolumeAccess {
+        MusicVolumeAccess(
+            runningProcessID: { self.pid },
+            readLevel: { pid in
+                self.operations.append(.read(pid))
+                if self.exitsDuringRead { self.pid = nil }
+                return self.nextRead
+            },
+            writeLevel: { pid, level in
+                self.operations.append(.write(pid, level))
+                return 27
+            }
+        )
+    }
+}

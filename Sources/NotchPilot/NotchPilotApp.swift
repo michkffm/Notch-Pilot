@@ -78,6 +78,7 @@ struct PilotPanel: View {
     @Environment(\.openWindow) private var openWindow
     @State private var editingAppearance = false
     @State private var editingAudio = false
+    @State private var showingSystemVolume = false
     @State private var showingAgenda = false
     @State private var showingFileShelf = false
     @AppStorage("pilotFileShelfPinned") private var shelfPinned = false
@@ -135,7 +136,9 @@ struct PilotPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            if showingAgenda {
+            if showingSystemVolume {
+                SystemVolumePanel { showingSystemVolume = false }
+            } else if showingAgenda {
                 AgendaPanel { showingAgenda = false }
             } else if showingFileShelf {
                 FileShelfPanel { showingFileShelf = false }
@@ -249,6 +252,7 @@ struct PilotPanel: View {
     }
 
     private func toggleShelf() {
+        showingSystemVolume = false
         showingAgenda = false
         editingAppearance = false
         editingAudio = false
@@ -256,6 +260,7 @@ struct PilotPanel: View {
     }
 
     private func toggleAgenda() {
+        showingSystemVolume = false
         showingFileShelf = false
         editingAppearance = false
         editingAudio = false
@@ -266,9 +271,10 @@ struct PilotPanel: View {
         HStack(spacing: 6) {
             HStack(spacing: 2) {
                 ForEach(Page.allCases) { tab in
-                    let selected = !showingAgenda && !showingFileShelf && page == tab
+                    let selected = !showingSystemVolume && !showingAgenda && !showingFileShelf && page == tab
                     Button {
                         page = tab
+                        showingSystemVolume = false
                         editingAppearance = false
                         editingAudio = false
                         showingFileShelf = false
@@ -319,8 +325,17 @@ struct PilotPanel: View {
                     Text("Hell").tag("light")
                     Text("Dunkel").tag("dark")
                 }
-                Button("Farben & Hinweise") { showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
-                Button("Töne & Ansagen") { showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }
+                Button("Farben & Hinweise") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
+                Button("Töne & Ansagen") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }
+                Button {
+                    showingAgenda = false
+                    showingFileShelf = false
+                    editingAppearance = false
+                    editingAudio = false
+                    showingSystemVolume.toggle()
+                } label: {
+                    Label("Systemlautstärke", systemImage: "speaker.wave.2")
+                }
                 Button { toggleAgenda() } label: {
                     Label("Kalender", systemImage: "calendar")
                 }
