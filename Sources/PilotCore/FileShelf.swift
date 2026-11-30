@@ -27,6 +27,17 @@ public struct FileShelf: Sendable {
         return true
     }
 
+    /// Duplicate names need a path hint; never query Finder or directory metadata.
+    public var repeatedFileNames: Set<String> {
+        var seen = Set<String>()
+        var repeated = Set<String>()
+        for item in items {
+            let name = item.lastPathComponent
+            if !seen.insert(name).inserted { repeated.insert(name) }
+        }
+        return repeated
+    }
+
     public mutating func remove(_ reference: URL) {
         items.removeAll { $0 == reference }
     }

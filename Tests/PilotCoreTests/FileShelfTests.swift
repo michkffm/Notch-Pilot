@@ -35,6 +35,21 @@ final class FileShelfTests: XCTestCase {
         XCTAssertTrue(shelf.items.isEmpty)
     }
 
+    func testSameNamedFilesNeedHintsOnlyWhileBothArePresent() {
+        let first = URL(fileURLWithPath: "/tmp/Drafts/Report.pdf", isDirectory: false)
+        let second = URL(fileURLWithPath: "/tmp/Archive/Report.pdf", isDirectory: false)
+        let unrelated = URL(fileURLWithPath: "/tmp/Archive/Notes.txt", isDirectory: false)
+        var shelf = FileShelf()
+        XCTAssertTrue(shelf.add(first))
+        XCTAssertTrue(shelf.add(unrelated))
+        XCTAssertTrue(shelf.repeatedFileNames.isEmpty)
+        XCTAssertTrue(shelf.add(second))
+        XCTAssertEqual(shelf.items, [first, unrelated, second])
+        XCTAssertEqual(shelf.repeatedFileNames, ["Report.pdf"])
+        shelf.remove(first)
+        XCTAssertTrue(shelf.repeatedFileNames.isEmpty)
+    }
+
     func testCapacityRemovalAndClearAffectOnlyReferences() throws {
         var shelf = FileShelf()
         for index in 0..<FileShelf.capacity {
