@@ -6,38 +6,28 @@ import PilotCore
 import AppKit
 import SwiftUI
 
-@main struct NotchPilotApp {
-    @MainActor
-    static func main() throws {
-        NSApplication.shared.setActivationPolicy(.accessory)
+@main struct NotchPilotApp: App {
+    @AppStorage("pilotLanguage") private var language = "de"
+    var body: some Scene {
         let time = PilotTimeModel.shared
-        guard time.startTimer(seconds: 300), time.pauseTimer() else { throw CocoaError(.coderInvalidValue) }
-        let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
-        for theme in [ColorScheme.dark, .light] {
-            let name = theme == .dark ? "dark" : "light"
-            let panel = PilotPanel(time: time)
-                .environment(\.locale, Locale(identifier: "de"))
-                .environment(\.colorScheme, theme)
-                .background(theme == .dark ? Color(white: 0.10) : Color(white: 0.95))
-            let host = NSHostingView(rootView: panel)
-            let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 364, height: 500), styleMask: [.borderless], backing: .buffered, defer: false)
-            window.appearance = NSAppearance(named: theme == .dark ? .darkAqua : .aqua)
-            window.contentView = host
-            host.layoutSubtreeIfNeeded()
-            let preferred = host.fittingSize
-            guard preferred.width == 364, preferred.height > 175 else { throw CocoaError(.coderInvalidValue) }
-            window.setContentSize(preferred)
-            window.center()
-            window.orderFrontRegardless()
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
-            host.layoutSubtreeIfNeeded()
-            host.displayIfNeeded()
-            guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { throw CocoaError(.coderInvalidValue) }
-            host.cacheDisplay(in: host.bounds, to: bitmap)
-            guard let png = bitmap.representation(using: .png, properties: [:]) else { throw CocoaError(.coderInvalidValue) }
-            try png.write(to: output.appending(path: "notch-pilot-timer-" + name + ".png"))
-            window.orderOut(nil)
+        MenuBarExtra {
+            PilotPanel(time: time)
+                .environment(\.locale, Locale(identifier: language))
+        } label: {
+            TimerMenuLabel(time: time)
+                .environment(\.locale, Locale(identifier: language))
         }
+        .menuBarExtraStyle(.window)
+        #if canImport(Translation)
+        if #available(macOS 15, *) {
+            Window("Schnellübersetzung", id: "pilot.quick-translation") {
+                QuickTranslationPanel()
+                    .environment(\.locale, Locale(identifier: language))
+            }
+            .defaultLaunchBehavior(.suppressed)
+            .restorationBehavior(.disabled)
+        }
+        #endif
     }
 }
 
@@ -95,7 +85,7 @@ struct PilotPanel: View {
     @State private var screenshotUnavailable = false
     @State private var openingScreenshot = false
     @AppStorage("blinkDialSecond") private var blinkDialSecond = true
-    private var animateTicks: Bool { false }
+    private var animateTicks: Bool { blinkDialSecond && !reduceMotion }
     @State private var lastExport: Bool?
     @State private var pulse = 0
     @State private var glow = false
@@ -125,7 +115,7 @@ struct PilotPanel: View {
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("lastTimerSeconds") private var lastTimerSeconds = 300
     @State private var page = Page.timer
-    @State private var battery: BatterySnapshot? = BatterySnapshot(percentage: 76, mode: .charging)
+    @State private var battery: BatterySnapshot?
     @State private var customTime = false
     @State private var minutes = ""
     @State private var seconds = ""
@@ -181,6 +171,12 @@ struct PilotPanel: View {
             if before != nil && after != nil && blinkBattery { startPulse(isPower: true) }
         }
         .task(id: pulse) { await pulseAttention() }
+        .task {
+            battery = BatterySnapshot.read()
+            for await _ in BatterySnapshot.changes() {
+                battery = BatterySnapshot.read()
+            }
+        }
     }
 
     @MainActor
