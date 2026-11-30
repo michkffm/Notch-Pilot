@@ -4,6 +4,14 @@
 
 Notch-Pilot is a native Swift and SwiftUI utility for the macOS menu bar. It brings together a countdown timer, a stopwatch with lap times, and battery status. Despite the name, this development build lives in the menu bar, not in a separate overlay around the notch.
 
+## Screenshots
+
+The real macOS app with a paused five-minute timer and demo data. The battery status is simulated; the screenshots show the German interface.
+
+| Dark | Light |
+| --- | --- |
+| ![Notch-Pilot: paused timer in dark mode](docs/screenshots/notch-pilot-timer-dark.png) | ![Notch-Pilot: paused timer in light mode](docs/screenshots/notch-pilot-timer-light.png) |
+
 ## Current source features
 
 - Countdown presets and custom durations, pause/resume, and a separate remaining-time display while a timer is active.

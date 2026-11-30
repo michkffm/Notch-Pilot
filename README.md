@@ -19,6 +19,14 @@ solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
 Stoppuhr-Anzeigeupdates. Die App sitzt derzeit in der Menüleiste; eine eigene
 Notch-Einblendung gibt es noch nicht.
 
+## Screenshots
+
+Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. Die Akkuanzeige zeigt einen simulierten Ladestand.
+
+| Dunkel | Hell |
+| --- | --- |
+| ![Notch-Pilot: pausierter Timer im Dunkelmodus](docs/screenshots/notch-pilot-timer-dark.png) | ![Notch-Pilot: pausierter Timer im Hellmodus](docs/screenshots/notch-pilot-timer-light.png) |
+
 ## Testversion herunterladen
 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
