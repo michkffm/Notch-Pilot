@@ -18,6 +18,16 @@ import SwiftUI
                 .environment(\.locale, Locale(identifier: language))
         }
         .menuBarExtraStyle(.window)
+        if #available(macOS 15, *) {
+            Window("Dateiablage", id: "pilot.file-shelf") {
+                FileShelfPanel(standalone: true, close: {})
+                    .padding(14)
+                    .frame(minWidth: 330)
+                    .environment(\.locale, Locale(identifier: language))
+            }
+            .defaultLaunchBehavior(.suppressed)
+            .restorationBehavior(.disabled)
+        }
         #if canImport(Translation)
         if #available(macOS 15, *) {
             Window("Schnellübersetzung", id: "pilot.quick-translation") {

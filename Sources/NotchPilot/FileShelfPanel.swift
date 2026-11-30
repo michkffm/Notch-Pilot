@@ -43,9 +43,76 @@ private final class ShelfSession {
     }
 }
 
+/// Reads only the file URLs on the *dragging* pasteboard. No file promises,
+/// temporary Transferable copies, general clipboard reads, or file I/O.
+private struct ShelfDropReceiver: NSViewRepresentable {
+    var enabled: Bool
+    var accept: ([URL]) -> Bool
+    var targeted: (Bool) -> Void
+
+    func makeNSView(context: Context) -> DropView { DropView(frame: .zero) }
+
+    func updateNSView(_ view: DropView, context: Context) {
+        view.enabled = enabled
+        view.accept = accept
+        view.targeted = targeted
+    }
+
+    final class DropView: NSView {
+        var enabled = true
+        var accept: ([URL]) -> Bool = { _ in false }
+        var targeted: (Bool) -> Void = { _ in }
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            registerForDraggedTypes([.fileURL])
+            setAccessibilityElement(false)
+        }
+
+        required init?(coder: NSCoder) { return nil }
+
+        private func operation(_ sender: any NSDraggingInfo) -> NSDragOperation {
+            guard enabled, sender.draggingPasteboard.types?.contains(.fileURL) == true else { return [] }
+            let available = sender.draggingSourceOperationMask
+            if available.contains(.link) { return .link }
+            return available.contains(.copy) ? .copy : []
+        }
+
+        override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+            let proposed = operation(sender)
+            targeted(!proposed.isEmpty)
+            return proposed
+        }
+
+        override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+            let proposed = operation(sender)
+            targeted(!proposed.isEmpty)
+            return proposed
+        }
+
+        override func draggingExited(_ sender: (any NSDraggingInfo)?) { targeted(false) }
+
+        override func prepareForDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+            !operation(sender).isEmpty
+        }
+
+        override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+            defer { targeted(false) }
+            guard !operation(sender).isEmpty else { return false }
+            let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+            let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: options) ?? []
+            let localURLs = urls.prefix(FileShelf.capacity).compactMap { $0 as? URL }
+            return accept(localURLs)
+        }
+    }
+}
+
 @MainActor
 struct FileShelfPanel: View {
     @State private var model = ShelfSession.shared
+    @State private var dropTargeted = false
+    @Environment(\.openWindow) private var openWindow
+    var standalone = false
     let close: () -> Void
 
     var body: some View {
@@ -54,7 +121,9 @@ struct FileShelfPanel: View {
                 Label("Dateiablage", systemImage: "tray")
                     .font(.headline).accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Schließen", action: close)
+                if !standalone {
+                    Button("Schließen", action: close)
+                }
             }
             HStack(spacing: 8) {
                 Button("Dateien wählen", action: model.chooseFiles)
@@ -64,6 +133,16 @@ struct FileShelfPanel: View {
                 Spacer(minLength: 0)
             }
             .controlSize(.small)
+            if #available(macOS 15, *), !standalone {
+                Button("Ablagefenster öffnen", systemImage: "macwindow") {
+                    openWindow(id: "pilot.file-shelf")
+                    close()
+                }
+                .controlSize(.small)
+            }
+            if model.hasRoom {
+                dropZone
+            }
             Text("Bis zu 20 Verweise bis zum Beenden der App.")
                 .font(.caption).foregroundStyle(.secondary)
             if !model.hasRoom {
@@ -103,6 +182,28 @@ struct FileShelfPanel: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var dropZone: some View {
+        Label("Dateien hierher ziehen", systemImage: "tray.and.arrow.down")
+            .font(.callout)
+            .foregroundStyle(dropTargeted ? Color.accentColor : Color.secondary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.accentColor.opacity(dropTargeted ? 0.12 : 0))
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(dropTargeted ? Color.accentColor : Color.secondary.opacity(0.5),
+                                  style: StrokeStyle(lineWidth: 1, dash: [5, 3]))
+                    .allowsHitTesting(false)
+            }
+            .overlay {
+                ShelfDropReceiver(enabled: model.hasRoom, accept: model.accept) { targeted in
+                    dropTargeted = targeted
+                }
+            }
     }
 }
 #endif
