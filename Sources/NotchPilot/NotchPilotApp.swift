@@ -18,7 +18,6 @@ import SwiftUI
             let renderer = ImageRenderer(content: PilotPanel(time: time)
                 .environment(\.locale, Locale(identifier: "de"))
                 .environment(\.colorScheme, theme)
-                .environment(\.accessibilityReduceMotion, true)
                 .background(theme == .dark ? Color(white: 0.10) : Color(white: 0.95)))
             renderer.scale = 2
             guard let image = renderer.cgImage, image.width == 728, image.height > 350,
@@ -83,7 +82,7 @@ struct PilotPanel: View {
     @State private var screenshotUnavailable = false
     @State private var openingScreenshot = false
     @AppStorage("blinkDialSecond") private var blinkDialSecond = true
-    private var animateTicks: Bool { blinkDialSecond && !reduceMotion }
+    private var animateTicks: Bool { false }
     @State private var lastExport: Bool?
     @State private var pulse = 0
     @State private var glow = false
