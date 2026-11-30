@@ -1,3 +1,5 @@
+import Foundation
+
 /// Elapsed time derived from a monotonic clock supplied by the caller.
 public struct Stopwatch {
     private var anchor: Duration?
@@ -70,5 +72,36 @@ public enum TimingDisplay {
 
     public static func secondHand(_ elapsed: Duration) -> Double {
         seconds(elapsed).truncatingRemainder(dividingBy: 60) / 60
+    }
+}
+
+/// CSV formats that work with a locale-independent import or German Excel.
+public enum LapCSVFormat: Equatable, Sendable {
+    case standard
+    case germanExcel
+
+    public func export(_ splits: [Duration]) -> String? {
+        guard !splits.isEmpty else { return nil }
+        let intervals = TimingDisplay.lapIntervals(splits)
+        let fastest = intervals.indices.min { intervals[$0] < intervals[$1] }
+        let semicolon = self == .germanExcel
+        let delimiter = semicolon ? ";" : ","
+        let numberLocale = Locale(identifier: "en_US_POSIX")
+
+        func seconds(_ value: Duration) -> String {
+            let text = String(format: "%.3f", locale: numberLocale, TimingDisplay.seconds(value))
+            return semicolon ? text.replacingOccurrences(of: ".", with: ",") : text
+        }
+
+        let headers = semicolon
+            ? ["Runde", "Rundenzeit_Sekunden", "Gesamtzeit_Sekunden", "Beste_Runde"]
+            : ["lap", "lap_seconds", "total_seconds", "best_lap"]
+        var csv = (semicolon ? "\u{FEFF}" : "") + headers.joined(separator: delimiter) + "\r\n"
+        for index in intervals.indices {
+            let row = [String(index + 1), seconds(intervals[index]), seconds(splits[index]),
+                       index == fastest ? "1" : "0"]
+            csv += row.joined(separator: delimiter) + "\r\n"
+        }
+        return csv
     }
 }

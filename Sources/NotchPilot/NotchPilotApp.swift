@@ -521,8 +521,12 @@ struct PilotPanel: View {
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("CSV exportieren …") { LapExport.save(time.lapTimes) { lastExport = $0 } }
-                        .help("Beim Speichern können Sie einen OneDrive-Ordner wählen.")
+                    Menu("CSV exportieren …") {
+                        Button("Standard-CSV") { LapExport.save(time.lapTimes, format: .standard) { lastExport = $0 } }
+                        Button("Excel (Deutsch)") { LapExport.save(time.lapTimes, format: .germanExcel) { lastExport = $0 } }
+                    }
+                    .fixedSize()
+                    .help("Beim Speichern können Sie einen OneDrive-Ordner wählen.")
                 }
             }
 

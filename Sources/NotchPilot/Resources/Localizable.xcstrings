@@ -1,6 +1,50 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Standard-CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard CSV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV standard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV estándar"
+          }
+        }
+      }
+    },
+    "Excel (Deutsch)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel (German)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel (allemand)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel (alemán)"
+          }
+        }
+      }
+    },
     "Schnellübersetzung": {
       "localizations": {
         "en": {

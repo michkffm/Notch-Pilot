@@ -8,17 +8,8 @@ import PilotCore
 
 @MainActor
 enum LapExport {
-    static func save(_ splits: [Duration], onCompletion: @escaping @MainActor (Bool) -> Void) {
-        let intervals = TimingDisplay.lapIntervals(splits)
-        guard !intervals.isEmpty else { return }
-        let fastest = intervals.indices.min { intervals[$0] < intervals[$1] }
-        var rows = ["lap,lap_seconds,total_seconds,best_lap"]
-        for index in intervals.indices {
-            let lap = String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), TimingDisplay.seconds(intervals[index]))
-            let total = String(format: "%.3f", locale: Locale(identifier: "en_US_POSIX"), TimingDisplay.seconds(splits[index]))
-            rows.append("\(index + 1),\(lap),\(total),\(index == fastest ? 1 : 0)")
-        }
-        let csv = rows.joined(separator: "\r\n") + "\r\n"
+    static func save(_ splits: [Duration], format: LapCSVFormat, onCompletion: @escaping @MainActor (Bool) -> Void) {
+        guard let csv = format.export(splits) else { return }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
         panel.nameFieldStringValue = "Notch-Pilot-Runden.csv"
