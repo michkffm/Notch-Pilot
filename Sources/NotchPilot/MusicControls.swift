@@ -317,19 +317,34 @@ struct MusicControls: View {
             do {
                 let access = DesktopMusic.volume(for: selected)
                 let result: MusicVolumeReading?
+                let externallyChanged: Bool
                 if let target, let before {
-                    result = try await access.set(target, using: before)
+                    switch try await access.set(target, using: before) {
+                    case let .applied(value):
+                        result = value
+                        externallyChanged = false
+                    case let .changed(value):
+                        result = value
+                        externallyChanged = true
+                    case .unavailable:
+                        result = nil
+                        externallyChanged = false
+                    }
                 } else {
                     result = try await access.read()
+                    externallyChanged = false
                 }
                 guard selected == source, volumeOpen else { return }
                 if let result {
-                    if let before, target == 0, before.level > 0, result.level == 0 {
+                    if !externallyChanged, let before, target == 0, before.level > 0, result.level == 0 {
                         previousVolumes[selected] = before
                     }
                     volumeReading = result
                     draftVolume = Double(result.level)
-                    if let target, target != result.level {
+                    if externallyChanged {
+                        previousVolumes.removeValue(forKey: selected)
+                        volumeMessage = "Die Player-Lautstärke wurde geändert. Bitte wählen Sie den Pegel erneut."
+                    } else if let target, target != result.level {
                         volumeMessage = "Der Player hat einen anderen Wert zurückgegeben."
                     }
                 } else {
