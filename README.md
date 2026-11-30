@@ -127,6 +127,13 @@ Termine, speichert keine Kalenderdaten und überträgt nichts. Sie fragt nicht i
 Hintergrund ab. Die Berechtigung lässt sich in den Systemeinstellungen unter
 **Datenschutz & Sicherheit → Kalender** widerrufen.
 
+Die Mondphasen für heute und morgen erscheinen auch ohne Kalenderfreigabe.
+Die Daten stammen aus einer lokal eingebauten Tabelle des
+[U.S. Naval Observatory (Circular 169)](https://aa.usno.navy.mil/downloads/Circular_169_coverupdate.pdf).
+Außerhalb des hinterlegten Zeitraums (Januar 2026 bis Mai 2028) zeigt die
+App eine gekennzeichnete Schätzung. Es gibt dafür weder eine Netzabfrage noch
+eine Standortfreigabe.
+
 ## Dateiablage
 
 Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis zu

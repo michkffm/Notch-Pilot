@@ -28,6 +28,12 @@ struct AgendaPanel: View {
                 Spacer()
                 Button("Schließen", action: close)
             }
+            if let moonWindow {
+                HStack(alignment: .top, spacing: 8) {
+                    moonBadge("Heute", date: moonWindow.today)
+                    moonBadge("Morgen", date: moonWindow.tomorrow)
+                }
+            }
             switch state {
             case .loading:
                 ProgressView("Termine werden geladen …")
@@ -59,6 +65,30 @@ struct AgendaPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: refresh) { await load() }
         .onDisappear { state = .loading }
+    }
+
+    private var moonWindow: AgendaWindow? {
+        if case .loaded(_, _, let window) = state { return window }
+        return AgendaWindow(now: Date())
+    }
+
+    private func moonBadge(_ day: LocalizedStringKey, date: Date) -> some View {
+        let phase = AgendaMoon.phase(on: date)
+        let estimated = !AgendaMoon.hasEphemeris(on: date)
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(day).font(.caption.weight(.semibold))
+            Label(phase.title, systemImage: phase.symbol)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if estimated {
+                Text("Ungefähre Mondphase").font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .combine)
     }
 
     private func day(_ title: LocalizedStringKey, date: Date, items: [AgendaEvent],
@@ -186,6 +216,34 @@ struct AgendaPanel: View {
         guard !Task.isCancelled else { return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
         state = .loaded(today: result.0, tomorrow: result.1, window: window)
+    }
+}
+
+private extension AgendaMoon {
+    var title: LocalizedStringKey {
+        switch self {
+        case .newMoon: "Neumond"
+        case .waxingCrescent: "Zunehmende Sichel"
+        case .firstQuarter: "Zunehmender Halbmond"
+        case .waxingGibbous: "Zunehmender Mond"
+        case .fullMoon: "Vollmond"
+        case .waningGibbous: "Abnehmender Mond"
+        case .lastQuarter: "Abnehmender Halbmond"
+        case .waningCrescent: "Abnehmende Sichel"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .newMoon: "moonphase.new.moon"
+        case .waxingCrescent: "moonphase.waxing.crescent"
+        case .firstQuarter: "moonphase.first.quarter"
+        case .waxingGibbous: "moonphase.waxing.gibbous"
+        case .fullMoon: "moonphase.full.moon"
+        case .waningGibbous: "moonphase.waning.gibbous"
+        case .lastQuarter: "moonphase.last.quarter"
+        case .waningCrescent: "moonphase.waning.crescent"
+        }
     }
 }
 #endif
