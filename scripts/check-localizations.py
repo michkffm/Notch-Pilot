@@ -3,6 +3,7 @@
 
 import json
 from pathlib import Path
+import re
 import sys
 
 
@@ -15,6 +16,30 @@ def unique_keys(pairs):
     return result
 
 
+# The catalog currently uses Foundation's object and signed integer
+# substitutions. When a new format is introduced, extend the check rather
+# than silently letting a translation drop or change existing arguments.
+ARGUMENT = re.compile(r"%(?:(?P<position>[1-9][0-9]*)\$)?(?P<kind>lld|@|%)")
+
+
+def argument_signature(text):
+    """Return argument positions and types, independent of display order."""
+    arguments = []
+    numbered = None
+    for match in ARGUMENT.finditer(text):
+        position, kind = match.group("position", "kind")
+        if kind == "%":
+            if position is not None:
+                raise ValueError("a literal percent escape cannot be numbered")
+            continue
+        if numbered is not None and numbered != (position is not None):
+            raise ValueError("mixed numbered and unnumbered placeholders")
+        numbered = position is not None
+        index = int(position) if numbered else len(arguments) + 1
+        arguments.append((index, kind))
+    return sorted(arguments)
+
+
 def check(path, languages):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     rows = data.get("strings")
@@ -24,11 +49,24 @@ def check(path, languages):
     errors = []
     for key, row in rows.items():
         translations = row.get("localizations", {})
+        try:
+            expected = argument_signature(key)
+        except ValueError as exc:
+            errors.append(f"{key!r} has invalid source placeholders: {exc}")
+            continue
         for language in languages:
             unit = translations.get(language, {}).get("stringUnit", {})
             text = unit.get("value")
             if unit.get("state") != "translated" or not isinstance(text, str) or not text.strip():
                 errors.append(f"{key!r} has no finished {language!r} translation")
+                continue
+            try:
+                actual = argument_signature(text)
+            except ValueError as exc:
+                errors.append(f"{key!r} has invalid {language!r} placeholders: {exc}")
+                continue
+            if actual != expected:
+                errors.append(f"{key!r} has different {language!r} placeholders: expected {expected}, found {actual}")
     return len(rows), errors
 
 
