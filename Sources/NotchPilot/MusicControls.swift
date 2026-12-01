@@ -37,7 +37,11 @@ private enum DesktopMusic {
             return application.processIdentifier
         },
         send: { command, processID in
-            try await send(command, to: processID, source: source)
+            guard let running = NSRunningApplication(processIdentifier: processID),
+                  running.bundleIdentifier == bundleID, !running.isTerminated else {
+                return .notRunning
+            }
+            return try await send(command, to: processID, source: source)
         }
         )
     }
@@ -399,19 +403,25 @@ struct MusicControls: View {
     }
 
     private func perform(_ command: MusicCommand) {
-        guard !pending else { return }
+        guard !pending && !volumePending else { return }
+        let selected = source
         pending = true
         error = nil
         Task { @MainActor in
             defer { pending = false }
             do {
-                outcome = try await DesktopMusic.playback(for: source).perform(command)
+                guard selected == source else { return }
+                let next = try await DesktopMusic.playback(for: selected).perform(command)
+                guard selected == source else { return }
+                outcome = next
             } catch let failure as MusicPlaybackError {
+                guard selected == source else { return }
                 outcome = nil
                 error = failure
             } catch is CancellationError {
                 // The request was deliberately cancelled.
             } catch {
+                guard selected == source else { return }
                 outcome = nil
                 self.error = .commandFailed
             }

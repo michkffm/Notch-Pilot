@@ -60,14 +60,24 @@ public struct MusicPlayback {
     }
 
     public func perform(_ command: MusicCommand) async throws -> MusicOutcome {
-        if let processID = runningProcessID() {
-            return try await send(command, processID)
-        }
-        guard command == .playPause || command == .play else { return .notRunning }
-        let processID = try await launch()
         try Task.checkCancellation()
-        // A cold start is explicit Play, not a toggle against an unknown state.
-        return try await send(.play, processID)
+        let target: Int32
+        let outbound: MusicCommand
+        if let processID = runningProcessID() {
+            guard processID > 0 else { throw MusicPlaybackError.commandFailed }
+            target = processID
+            outbound = command
+        } else {
+            guard command == .playPause || command == .play else { return .notRunning }
+            target = try await launch()
+            guard target > 0 else { throw MusicPlaybackError.launchFailed }
+            // A cold start is explicit Play, not a toggle against an unknown state.
+            outbound = .play
+        }
+        try Task.checkCancellation()
+        let result = try await send(outbound, target)
+        try Task.checkCancellation()
+        return result
     }
 }
 
