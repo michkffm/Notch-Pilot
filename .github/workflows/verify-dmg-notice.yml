@@ -1,0 +1,44 @@
+name: Verify app and DMG dependency notice without upload
+
+'on':
+  push:
+    branches: [ci/dmg-license-notice-74349eb]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify localization and Swift tests
+        run: |
+          python3 scripts/check-localizations.py
+          swift test
+      - name: Verify the documented one-command local DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d "$RUNNER_TEMP/notch dmg option.XXXXXXXX")"
+          trap 'rm -r -- "$output"' EXIT
+          if bash scripts/build-local-app.sh --dmg; then
+            exit 1
+          else
+            test "$?" -eq 64
+          fi
+          bash scripts/build-local-app.sh --dmg "$output"
+          set -- "$output"/Notch-Pilot-local.*
+          test "$#" -eq 1
+          cd -- "$1"
+          test -x Notch-Pilot.app/Contents/MacOS/Notch-Pilot
+          test -d Notch-Pilot.app/Contents/Resources/Metadata.appintents
+          /usr/bin/codesign --verify --strict --deep Notch-Pilot.app
+          cmp -- "$GITHUB_WORKSPACE/Sources/NotchPilot/Resources/ZIPFoundation-LICENSE.txt" Notch-Pilot.app/Contents/Resources/ZIPFoundation-LICENSE.txt
+          test -f Notch-Pilot-test.dmg
+          /usr/bin/shasum -a 256 -c SHA256SUMS.txt
+          /usr/bin/hdiutil imageinfo -plist Notch-Pilot-test.dmg | /usr/bin/plutil -lint -
