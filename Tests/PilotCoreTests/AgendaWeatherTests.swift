@@ -258,3 +258,21 @@ private final class WeatherFixtureProtocol: URLProtocol, @unchecked Sendable {
     override func stopLoading() {}
 }
 #endif
+
+#if os(macOS) && NOTCH_EXPERIMENTAL_WEATHER
+final class DWDLiveAcceptanceTests: XCTestCase {
+    // One deliberate, bounded request. Never a default unit test or a polling job.
+    func testSinglePublicFrankfurtForecastThroughAppTransport() async throws {
+        guard ProcessInfo.processInfo.environment["NOTCH_DWD_LIVE_CHECK"] == "1" else {
+            throw XCTSkip("Explicit DWD live check not enabled")
+        }
+        let snapshot = try await FrankfurtWeather.load(nil)
+        let now = Date()
+        XCTAssertLessThanOrEqual(snapshot.forecast.issued, now)
+        XCTAssertGreaterThan(snapshot.expires, now)
+        let tomorrow = try XCTUnwrap(snapshot.forecast.localDay(offset: 1, now: now))
+        XCTAssertGreaterThan(tomorrow.available, 0)
+        XCTAssertLessThanOrEqual(tomorrow.available, tomorrow.expected)
+    }
+}
+#endif

@@ -1,41 +1,23 @@
-name: Isolated DWD weather build check
+name: DWD public Frankfurt endpoint one-shot check
 
 'on':
   push:
     branches: [ci/dwd-build-27e684b]
+    paths: [.github/workflows/dwd-build-check.yml]
 
 permissions:
   contents: read
 
 jobs:
-  native:
+  frankfurt-station:
     runs-on: macos-26
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out the exact test revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify localization coverage
-        run: python3 scripts/check-localizations.py
-      - name: Run tests with synthetic weather responses only
-        run: swift test
-      - name: Resolve the pinned package and compile the opt-in weather UI
-        shell: bash
-        run: |
-          set -euo pipefail
-          output="$(mktemp -d "$RUNNER_TEMP/notch-dwd.XXXXXXXX")"
-          trap 'rm -r -- "$output"' EXIT
-          xcodebuild -resolvePackageDependencies -project NotchPilot.xcodeproj -scheme Notch-Pilot \
-            -clonedSourcePackagesDirPath "$output/packages"
-          revision="$(git -C "$output/packages/checkouts/ZIPFoundation" rev-parse HEAD)"
-          test "$revision" = e7048f0569f0ba37df26f8357f560b9d25e9a284
-          printf 'Verified ZIPFoundation revision %s\n' "$revision"
-          xcodebuild -project NotchPilot.xcodeproj -scheme Notch-Pilot -configuration Release \
-            -destination 'platform=macOS,arch=arm64' -derivedDataPath "$output/DerivedData" \
-            -clonedSourcePackagesDirPath "$output/packages" \
-            -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO \
-            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) NOTCH_EXPERIMENTAL_WEATHER' build
-          app="$output/DerivedData/Build/Products/Release/Notch-Pilot.app"
-          test -x "$app/Contents/MacOS/Notch-Pilot"
-          test "$(/usr/bin/lipo -archs "$app/Contents/MacOS/Notch-Pilot")" = arm64
+      - name: Validate a single public forecast using native production transport
+        env:
+          NOTCH_DWD_LIVE_CHECK: '1'
+        run: swift test -Xswiftc -DNOTCH_EXPERIMENTAL_WEATHER --filter DWDLiveAcceptanceTests

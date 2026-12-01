@@ -71,7 +71,9 @@ public actor AgendaWeatherStore {
 public enum FrankfurtWeather {
     public static let zone = DWDStationForecast.zone
     public static let endpoint = URL(string: "https://opendata.dwd.de/weather/local_forecasts/mos/MOSMIX_L/single_stations/10637/kml/MOSMIX_L_LATEST_10637.kmz")!
-    public static let store = AgendaWeatherStore { previous in
+    public static let store = AgendaWeatherStore(load: load)
+
+    static func load(_ previous: AgendaWeatherSnapshot?) async throws -> AgendaWeatherSnapshot {
         let config = URLSessionConfiguration.ephemeral
         config.httpShouldSetCookies = false
         config.httpCookieStorage = nil
