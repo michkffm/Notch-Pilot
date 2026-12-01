@@ -51,6 +51,17 @@ You can also open `NotchPilot.xcodeproj` and build the **Notch-Pilot** scheme. S
 
 Use the [macOS smoke test checklist](docs/macos-acceptance.en.md) to verify Finder, live playback, Siri, and first launch from a browser-downloaded DMG.
 
+## Local test DMG
+
+To also create and check a local test DMG without a Developer ID, pass
+`--dmg`. The new output folder also contains `Notch-Pilot-test.dmg` and
+`SHA256SUMS.txt`. Nothing is installed, launched, or uploaded. The image
+check does not replace notarization or testing first launch after a browser download.
+
+```sh
+bash scripts/build-local-app.sh --dmg "$HOME/Downloads"
+```
+
 ## Alpha download
 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1) is an earlier test release, not the current source build. The DMG is not notarized by Apple and Gatekeeper may block the app. Do not treat it as a normally installable release.
