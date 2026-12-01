@@ -247,6 +247,8 @@ struct ClipboardPanel: View {
     @State private var pendingDelete: Set<UUID> = []
     @State private var confirmDeletion = false
 
+    private var hasSearch: Bool { query.contains { !$0.isWhitespace } }
+
     var body: some View {
         let matches = model.history.matching(query)
         let visibleSelected = matches.reduce(into: 0) { count, clip in
@@ -298,6 +300,13 @@ struct ClipboardPanel: View {
                     }
                 }
                 .frame(height: 144)
+            }
+
+            if hasSearch && !matches.isEmpty {
+                Button(visibleSelected == matches.count ? "Trefferauswahl aufheben" : "Alle Treffer auswählen") {
+                    selection = ClipboardHistory.togglingVisibleSelection(Set(matches.map(\.id)), in: selection)
+                }
+                .controlSize(.small)
             }
 
             HStack {

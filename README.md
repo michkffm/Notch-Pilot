@@ -141,7 +141,9 @@ Einschalten in der laufenden Sitzung. Sie hält bis zu 1.000 Einträge für 24 S
 lokalen Verlauf; markierte vertrauliche, vorübergehende und von anderen
 Geräten kopierte Inhalte werden übersprungen. Nicht markierte Geheimnisse
 können technisch nicht zuverlässig erkannt werden. Pausieren stoppt neue
-Aufnahmen. Markierte Einträge lassen sich gezielt löschen oder als Textdatei
+Aufnahmen. Bei aktiver Suche können Sie alle Treffer markieren oder abwählen.
+Ausgeblendete Markierungen bleiben erhalten und werden separat angezeigt.
+Markierte Einträge lassen sich gezielt löschen oder als Textdatei
 speichern. OneDrive ist ein optionaler Ordner im Speicherdialog, keine
 automatische Synchronisierung des Verlaufs. Bilder und Dateien werden in
 diesem Stand nicht als Verlaufseintrag gespeichert.

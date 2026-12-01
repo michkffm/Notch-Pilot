@@ -71,6 +71,11 @@ public struct ClipboardHistory: Equatable, Sendable {
         }
     }
 
+    /// Toggle only the IDs displayed by the current search, leaving hidden choices unchanged.
+    public static func togglingVisibleSelection(_ visible: Set<UUID>, in selection: Set<UUID>) -> Set<UUID> {
+        visible.isSubset(of: selection) ? selection.subtracting(visible) : selection.union(visible)
+    }
+
     public func selected(_ ids: Set<UUID>) -> [ClipboardClip] {
         clips.filter { ids.contains($0.id) }
     }

@@ -26,6 +26,22 @@ final class ClipboardHistoryTests: XCTestCase {
         XCTAssertEqual(history.clips.map(\.text), ["Dritter Test", "Erster Test"])
     }
 
+    func testTogglingSearchMatchesLeavesHiddenSelectionUntouched() {
+        let time = Date(timeIntervalSince1970: 1_700_000_000)
+        var history = ClipboardHistory(now: time)
+        for text in ["Visible entry 1", "Visible entry 2", "Hidden third entry"] {
+            XCTAssertTrue(history.record(text, at: time))
+        }
+        let matches = Set(history.matching("visible").map(\.id))
+        let hidden = Set(history.matching("third").map(\.id))
+        let start = hidden.union(matches.prefix(1))
+        let all = ClipboardHistory.togglingVisibleSelection(matches, in: start)
+        XCTAssertEqual(all.count, 3)
+        XCTAssertEqual(ClipboardHistory.togglingVisibleSelection(matches, in: all), hidden)
+        XCTAssertEqual(ClipboardHistory.togglingVisibleSelection([], in: all), all)
+        XCTAssertEqual(history.clips.count, 3, "selection alone must not delete entries")
+    }
+
     func testDuplicateReusesIdentifierAndPrivateMarkersAreIgnored() {
         let time = Date(timeIntervalSince1970: 1_700_000_000)
         var history = ClipboardHistory(now: time)
