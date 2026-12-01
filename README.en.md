@@ -17,7 +17,11 @@ The real macOS app with a paused five-minute timer and demo data. The battery st
 - Countdown presets and custom durations, pause/resume, and a separate remaining-time display while a timer is active.
 - Stopwatch with laps and lap comparison, interval training, appearance settings, and battery/charging status.
 - Separate volume controls for system output, Apple Music, and the Spotify desktop app. The browser-specific volume control is not part of this build.
-- Calendar, file shelf with Finder drag and drop and a Show in Finder action, translation, and a shortcut to the macOS screenshot toolbar. See the [full German documentation](README.md) for setup, permissions, and limitations.
+- Calendar, file shelf with Finder drop-in, copy-only drag-out, and Show in Finder, translation, and a shortcut to the macOS screenshot toolbar. See the [full German documentation](README.md) for setup, permissions, and limitations.
+
+Drop files from Finder to store references. Drag a filename out to offer it
+as a copy to a compatible destination; the original and the shelf entry stay
+in place. Notch-Pilot does not upload files from the shelf.
 
 Quick Translation on macOS 15 and later remembers only the two language
 choices, never the input or output text. Choosing the other side's language

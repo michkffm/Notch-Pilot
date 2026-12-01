@@ -192,12 +192,14 @@ Messwerte oder Wetterwarnungen.
 
 Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis zu
 20 Verweise nur bis zum Beenden von Notch-Pilot. Das Ordnersymbol zeigt die
-Originaldatei im Finder an, ohne sie zu öffnen. Beim Entfernen eines Verweises
-bleibt die Originaldatei unverändert. Es wird nichts kopiert, verschoben oder
-ins Netz geladen. Mit **Dateiablage anheften** bleibt der Zugriff neben dem
-Zahnrad sichtbar. Dateien aus Finder lassen sich auf die markierte Fläche
-ziehen. Ab macOS 15 gibt es dafür auch ein separates Ablagefenster, das
-beim Wechsel zu Finder geöffnet bleibt.
+Originaldatei im Finder an, ohne sie zu öffnen. Beim Hinzufügen oder Entfernen
+eines Verweises wird die Originaldatei weder kopiert noch verschoben noch
+hochgeladen. Mit **Dateiablage anheften** bleibt der Zugriff neben dem
+Zahnrad sichtbar. Ziehe eine Datei aus dem Finder auf die markierte Fläche,
+um sie abzulegen. Zum Herausziehen ziehe am Dateinamen in der Liste.
+Notch-Pilot bietet dem Ziel nur **Kopieren** an, nicht Verschieben. Das Ziel
+entscheidet, ob es die Datei annimmt; der Verweis bleibt in der Ablage.
+Ab macOS 15 bleibt das separate Ablagefenster beim Wechsel zum Finder geöffnet.
 
 ## Training, Signale und Farben
 
