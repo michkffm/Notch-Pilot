@@ -12,19 +12,26 @@ private final class ShelfSession {
     static let shared = ShelfSession()
 
     private(set) var shelf = FileShelf()
+    private(set) var lastIntake: FileShelf.Intake?
     @ObservationIgnored private var picker: NSOpenPanel?
     var hasRoom: Bool { shelf.items.count < FileShelf.capacity }
 
     func accept(_ urls: [URL]) -> Bool {
-        var added = false
-        for url in urls.prefix(FileShelf.capacity) where shelf.items.count < FileShelf.capacity {
-            if shelf.add(url) { added = true }
-        }
-        return added
+        guard !urls.isEmpty else { return false }
+        let result = shelf.addBatch(urls)
+        lastIntake = result
+        return result.added > 0
     }
 
-    func remove(_ url: URL) { shelf.remove(url) }
-    func clear() { shelf.clear() }
+    func remove(_ url: URL) {
+        shelf.remove(url)
+        lastIntake = nil
+    }
+
+    func clear() {
+        shelf.clear()
+        lastIntake = nil
+    }
 
     func chooseFiles() {
         guard hasRoom, picker == nil else { return }
@@ -101,7 +108,7 @@ private struct ShelfDropReceiver: NSViewRepresentable {
             guard !operation(sender).isEmpty else { return false }
             let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
             let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: options) ?? []
-            let localURLs = urls.prefix(FileShelf.capacity).compactMap { $0 as? URL }
+            let localURLs = urls.compactMap { $0 as? URL }
             return accept(localURLs)
         }
     }
@@ -145,6 +152,10 @@ struct FileShelfPanel: View {
             }
             Text("Bis zu 20 Verweise bis zum Beenden der App.")
                 .font(.caption).foregroundStyle(.secondary)
+            if let result = model.lastIntake, result.skipped > 0 {
+                Text("Hinzugefügt: \(result.added) · Nicht übernommen: \(result.skipped)")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             if !model.hasRoom {
                 Text("Die Ablage ist voll.").font(.caption).foregroundStyle(.secondary)
             } else if model.shelf.items.isEmpty {

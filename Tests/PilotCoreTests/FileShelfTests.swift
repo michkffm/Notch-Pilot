@@ -50,6 +50,27 @@ final class FileShelfTests: XCTestCase {
         XCTAssertTrue(shelf.repeatedFileNames.isEmpty)
     }
 
+    func testBatchReportsDuplicateInvalidAndOverflowWithoutChangingOrder() {
+        var shelf = FileShelf()
+        let files = (0...FileShelf.capacity).map {
+            URL(fileURLWithPath: "/tmp/batch-\($0).txt", isDirectory: false)
+        }
+        XCTAssertTrue(shelf.add(files[0]))
+        let candidates = [files[0], URL(fileURLWithPath: "/tmp/folder", isDirectory: true)] + Array(files.dropFirst())
+        let result = shelf.addBatch(candidates)
+        XCTAssertEqual(result.added, 18)
+        XCTAssertEqual(result.skipped, 4)
+        XCTAssertEqual(shelf.items, Array(files.prefix(19)))
+
+        let fill = shelf.addBatch(Array(files.suffix(2)))
+        XCTAssertEqual(fill.added, 1)
+        XCTAssertEqual(fill.skipped, 1)
+        XCTAssertEqual(shelf.items, Array(files.prefix(20)))
+
+        XCTAssertEqual(shelf.addBatch([files[20]]).skipped, 1)
+        XCTAssertEqual(shelf.addBatch([]).skipped, 0)
+    }
+
     func testCapacityRemovalAndClearAffectOnlyReferences() throws {
         var shelf = FileShelf()
         for index in 0..<FileShelf.capacity {
