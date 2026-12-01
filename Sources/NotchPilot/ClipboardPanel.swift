@@ -248,6 +248,11 @@ struct ClipboardPanel: View {
     @State private var confirmDeletion = false
 
     var body: some View {
+        let matches = model.history.matching(query)
+        let visibleSelected = matches.reduce(into: 0) { count, clip in
+            if selection.contains(clip.id) { count += 1 }
+        }
+        let hiddenSelected = selection.count - visibleSelected
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label("Zwischenablage", systemImage: "clipboard")
@@ -266,10 +271,14 @@ struct ClipboardPanel: View {
                 Text("Noch keine Einträge")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 94)
+            } else if matches.isEmpty {
+                Text("Keine passenden Einträge")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 94)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 4) {
-                        ForEach(model.history.matching(query)) { clip in
+                        ForEach(matches) { clip in
                             HStack(spacing: 8) {
                                 Toggle(isOn: Binding(get: { selection.contains(clip.id) }, set: { on in
                                     if on { selection.insert(clip.id) } else { selection.remove(clip.id) }
@@ -304,6 +313,16 @@ struct ClipboardPanel: View {
                 Button("Speichern …") { model.export(selection) }
                     .disabled(selection.isEmpty)
                     .help("Beim Speichern können Sie einen OneDrive-Ordner wählen.")
+            }
+            if hiddenSelected > 0 {
+                HStack(spacing: 8) {
+                    Text("Ausgewählt, aber durch die Suche ausgeblendet: \(hiddenSelected)")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button("Auswahl aufheben") { selection.removeAll() }
+                        .controlSize(.small)
+                }
             }
             if let notice = model.notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
             Text("\(model.history.clips.count) von 1.000 · lokal · 24 Std.")
