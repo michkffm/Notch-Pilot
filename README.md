@@ -260,6 +260,16 @@ ersetzt weder einen Installationstest auf einem Mac noch die Notarisierung.
 
 ### Lokale Test-DMG
 
+Für eine lokal geprüfte Test-DMG ohne Developer ID denselben Befehl mit
+`--dmg` ausführen. Im neuen Ausgabeordner stehen zusätzlich
+`Notch-Pilot-test.dmg` und `SHA256SUMS.txt`. Es wird nichts installiert,
+geöffnet oder hochgeladen. Ein Test der DMG ersetzt weder die Notarisierung
+noch den Erststart nach einem Browser-Download.
+
+```sh
+bash scripts/build-local-app.sh --dmg "$HOME/Downloads"
+```
+
 `scripts/package-test-dmg.sh` übernimmt ein bereits gebautes und signiertes
 `Notch-Pilot.app` mit der regulären Bundle-ID. Das Skript installiert nichts,
 öffnet die App nicht und führt keine Netzwerkzugriffe aus:

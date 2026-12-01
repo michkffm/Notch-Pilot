@@ -2,10 +2,16 @@
 # Build an Apple Silicon test app from this checkout. Does not install or open it.
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-  printf 'Usage: bash scripts/build-local-app.sh EXISTING_OUTPUT_DIRECTORY\n' >&2
+usage() {
+  printf 'Usage: bash scripts/build-local-app.sh [--dmg] EXISTING_OUTPUT_DIRECTORY\n' >&2
   exit 64
+}
+make_dmg=false
+if [[ ${1:-} == --dmg ]]; then
+  make_dmg=true
+  shift
 fi
+[[ $# -eq 1 && -n "$1" && "$1" != --* ]] || usage
 if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
   printf 'A Mac with Apple Silicon is required for this build.\n' >&2
   exit 69
@@ -42,5 +48,11 @@ output="$(mktemp -d "$parent/Notch-Pilot-local.XXXXXXXX")"
 ditto "$app" "$output/Notch-Pilot.app"
 test -x "$output/Notch-Pilot.app/Contents/MacOS/Notch-Pilot"
 /usr/bin/codesign --verify --strict --deep "$output/Notch-Pilot.app"
+if "$make_dmg"; then
+  bash "$root/scripts/package-test-dmg.sh" "$output/Notch-Pilot.app" "$output/Notch-Pilot-test.dmg"
+  (cd -- "$output" &&
+    /usr/bin/shasum -a 256 Notch-Pilot-test.dmg > SHA256SUMS.txt &&
+    /usr/bin/shasum -a 256 -c SHA256SUMS.txt)
+fi
 printf 'Local test build (no Developer ID or notarization): %s\n' "$output/Notch-Pilot.app"
 output=""
