@@ -19,6 +19,15 @@ The real macOS app with a paused five-minute timer and demo data. The battery st
 - Separate volume controls for system output, Apple Music, and the Spotify desktop app. The browser-specific volume control is not part of this build.
 - Calendar, file shelf with Finder drag and drop and a Show in Finder action, translation, and a shortcut to the macOS screenshot toolbar. See the [full German documentation](README.md) for setup, permissions, and limitations.
 
+The calendar weather toggle starts off. Turning it on requests a forecast for
+**Frankfurt am Main Airport**; it does not request GPS location or fetch in the
+background. The provider receives the connection's IP address. The app does not
+estimate a range when hourly coverage is incomplete.
+
+Data source: [Deutscher Wetterdienst (DWD), MOSMIX-L](https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/met_verfahren_mosmix.html),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly forecasts are
+summarized into temperature ranges, not observations or warnings.
+
 ## Build and test locally
 
 The source targets macOS 14 or later. For the Apple Silicon app build, use full Xcode:

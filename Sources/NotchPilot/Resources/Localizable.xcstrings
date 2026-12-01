@@ -1,6 +1,160 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Wetter wird geladen …": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading weather…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement de la météo…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando el tiempo…"
+          }
+        }
+      }
+    },
+    "Wetter gerade nicht verfügbar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather is currently unavailable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Météo momentanément indisponible."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tiempo no está disponible en este momento."
+          }
+        }
+      }
+    },
+    "Wetter für Frankfurt Flughafen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather for Frankfurt Airport"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Météo à l’aéroport de Francfort"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo en el aeropuerto de Fráncfort"
+          }
+        }
+      }
+    },
+    "Beim Abruf erhält der Deutsche Wetterdienst Ihre IP-Adresse. Es wird kein GPS-Standort gesendet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The German Weather Service receives your IP address when you request a forecast. No GPS location is sent."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Service météorologique allemand reçoit votre adresse IP lors d’une demande de prévisions. Aucune position GPS n’est envoyée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Servicio Meteorológico Alemán recibe tu dirección IP al solicitar la previsión. No se envía tu ubicación GPS."
+          }
+        }
+      }
+    },
+    "Datenbasis: Deutscher Wetterdienst (DWD) · CC BY 4.0 · Stundenwerte zu Temperaturspannen zusammengefasst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data source: Deutscher Wetterdienst (DWD) · CC BY 4.0 · hourly values summarized into temperature ranges"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source : Deutscher Wetterdienst (DWD) · CC BY 4.0 · plages de température calculées à partir des valeurs horaires"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente: Deutscher Wetterdienst (DWD) · CC BY 4.0 · rangos de temperatura calculados a partir de valores horarios"
+          }
+        }
+      }
+    },
+    "Rest des Tages": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest of today"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reste de la journée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resto del día"
+          }
+        }
+      }
+    },
+    "Keine vollständige Vorhersage.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No complete forecast."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévisions incomplètes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previsión incompleta."
+          }
+        }
+      }
+    },
     "Systemlautstärke": {
       "localizations": {
         "en": {
