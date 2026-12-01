@@ -1,0 +1,64 @@
+# macOS-Testcheckliste
+
+[English](macos-acceptance.en.md)
+
+Diese Checkliste deckt ab, was der gehostete Build nicht prüfen kann. Teste
+genau die Version, die verteilt werden soll. Notiere für jeden Schritt
+**bestanden**, **fehlgeschlagen** oder **nicht getestet** sowie Commit,
+macOS-Version und Prozessorarchitektur. Bei einer DMG gehören auch SHA-256 und
+Downloadweg dazu. Keine privaten Dateien, Musikhistorien, Kalendereinträge oder
+Bildschirmfotos davon in den Bericht aufnehmen.
+
+## 1. Browserdownload und Erststart
+
+1. Lade die Test-DMG über den für die Verteilung vorgesehenen Link im Browser
+   herunter. Prüfe die Prüfsumme vor dem Öffnen.
+2. Öffne das Image im Finder. Versuche, die App direkt vom eingebundenen Image
+   zu starten. Nichts installieren, Gatekeeper nicht umgehen und das
+   Quarantäneattribut nicht entfernen. Halte getrennt fest, ob sich das Image
+   einbinden und ob sich die App starten ließ. Blockiert macOS einen Schritt,
+   notiere den Dialog und beende diesen Test.
+3. Wenn die App startet, öffne ihr Menü. Prüfe einen kurzen Timer: Anzeige
+   aktualisiert sich, Pause, Fortsetzen und Ablauf funktionieren. Wechsle
+   zwischen System, Hell und Dunkel, stelle dann die ursprüngliche Auswahl
+   wieder her. Beende die App und wirf das Image aus.
+
+Ein erfolgreicher Cloud-Build, eine passende Prüfsumme oder der Start einer
+Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
+
+## 2. Finder und Dateiablage
+
+1. Verwende zwei eigens angelegte Dateien gleichen Namens, etwa
+   `Eins/Notiz.txt` und `Zwei/Notiz.txt`, mit unterschiedlichen Beispielinhalten
+   sowie einen leeren Testordner. Öffne die **Dateiablage**. Ab macOS 15 öffne
+   vor dem Wechsel zum Finder das separate Ablagefenster.
+2. Ziehe beide Dateien aus dem Finder auf die Ablage. Beide Verweise sollten
+   mit unterschiedlichen Ordnerhinweisen erscheinen. Ziehe eine Datei
+   nochmals hinein: Es sollte kein doppelter Eintrag entstehen. Ein leerer
+   Ordner sollte nicht übernommen werden. Prüfe die Dateiauswahl separat;
+   eine funktionierende Auswahl ersetzt den Zieh-Test nicht.
+3. Prüfe **Im Finder anzeigen** für beide Zeilen. Die passende Originaldatei
+   soll ausgewählt, aber nicht geöffnet werden. Entferne einen Verweis; der
+   Ordnerhinweis für die verbleibende Datei soll verschwinden. Leere die
+   Ablage und prüfe, dass beide Originaldateien unverändert am ursprünglichen
+   Ort geblieben sind.
+
+## 3. Musiksteuerung, Kurzbefehle und Siri
+
+Teste nur, wenn die jeweilige Desktop-App bereits installiert und die Nutzung
+freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
+
+- **Apple Music / Spotify:** Prüfe jeden Player separat mit einer nicht
+  persönlichen Warteschlange. Teste Wiedergabe/Pause und Titel vor/zurück.
+  Der Start eines geschlossenen Players darf keine fremden Titel auswählen.
+  Fehlt die Automationsberechtigung, achte auf eine verständliche Rückmeldung
+  und markiere die Wiedergabe als **nicht getestet**. Beim Lautstärketest:
+  Ausgangswerte notieren, auf niedrigem Pegel testen, nur den gewählten Regler
+  ändern und die ursprünglichen Werte wiederherstellen.
+- **Kurzbefehle / Siri:** Die Timeraktion von Notch-Pilot soll in Kurzbefehle
+  erscheinen. Starte einen kurzen Timer über die Aktion und prüfe die Anzeige
+  in der App. Teste gesprochene Befehle nur, wenn Siri bereits aktiviert ist.
+  Ein erfolgreicher Kurzbefehl ersetzt keinen Sprachtest.
+
+Beende nur die Test-App, wirf das Test-Image aus und entferne nur die für den
+Test neu angelegten Dateien und Ordner.

@@ -1,0 +1,58 @@
+# macOS smoke test
+
+[Deutsch](macos-acceptance.md)
+
+Use this checklist to validate what the hosted build cannot exercise. Run it
+against the exact candidate you intend to distribute. Mark each check **Pass**,
+**Fail**, or **Not run**, with the commit, macOS version and architecture.
+For a DMG, also note its SHA-256 and how it was obtained. Don't include
+personal files, listening history, calendar entries, or screenshots of them.
+
+## 1. Browser download and first launch
+
+1. Download the candidate DMG through the same link and browser intended for
+   testers. Verify its checksum before opening it.
+2. In Finder, open the disk image and try to launch the app from the mounted
+   image. Don't install it, override Gatekeeper or remove the quarantine
+   attribute. Note separately whether the image mounted and whether the app
+   launched. If macOS blocks either, record the dialog and stop this check.
+3. If the app launches, open its menu. Set a short timer and confirm it updates,
+   pauses, resumes and finishes. Switch between System, Light and Dark in the
+   app, then restore the starting choice. Quit the app and eject the image.
+
+A successful runner build, checksum, or launch from a copy without quarantine
+does not pass the browser-download check.
+
+## 2. Finder and the file shelf
+
+1. Use two disposable files with identical names, for example `One/Note.txt`
+   and `Two/Note.txt`, and one empty folder. Give the files different synthetic
+   contents. Open **File Shelf**; on macOS 15 and later, open its separate window
+   before switching to Finder.
+2. Drag the two files from Finder. Both references should appear, with different
+   folder hints. Add one file again: no duplicate reference should appear. Try
+   the empty folder: no reference should be added. Use the file chooser as a
+   separate check; a successful chooser does not pass the drag test.
+3. Use **Show in Finder** on each row. The matching original should be selected
+   without opening it. Remove one reference and confirm the remaining row no
+   longer needs a hint. Clear the shelf and check that both original files
+   are still in place with their original contents.
+
+## 3. Live players and Shortcuts
+
+Run only where the matching desktop player is already installed and permission
+to use it is available. Don't change privacy settings just to pass a test.
+
+- **Apple Music / Spotify:** test each independently with a non-personal play
+  queue. Verify play/pause, previous and next. If the player was closed, verify
+  it opens without Notch-Pilot choosing unrelated music. If Automation is
+  unavailable, look for a helpful message and record live playback as **Not
+  run**, not passed. If testing volume, record starting values, test at a low
+  level, verify only the selected control changes, and restore the values.
+- **Shortcuts / Siri:** confirm the Notch-Pilot timer action appears in Shortcuts.
+  Start a short timer from Shortcuts and confirm it is visible in the app.
+  Test a spoken Siri invocation separately only if Siri is already enabled;
+  an action running in Shortcuts does not prove speech recognition works.
+
+After testing, quit only the test app, eject its disk image, and remove only
+the disposable files and folders created for the test.

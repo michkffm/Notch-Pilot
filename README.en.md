@@ -36,6 +36,8 @@ python3 scripts/check-localizations.py
 
 You can also open `NotchPilot.xcodeproj` and build the **Notch-Pilot** scheme. See [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) for automated runs. Automated coverage is not the same as verifying live Spotify playback or volume on every hardware setup.
 
+Use the [macOS smoke test checklist](docs/macos-acceptance.en.md) to verify Finder, live playback, Siri, and first launch from a browser-downloaded DMG.
+
 ## Alpha download
 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1) is an earlier test release, not the current source build. The DMG is not notarized by Apple and Gatekeeper may block the app. Do not treat it as a normally installable release.

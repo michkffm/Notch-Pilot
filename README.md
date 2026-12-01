@@ -92,6 +92,9 @@ nicht um eine signierte Distribution.
 [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) baut und
 prüft die veröffentlichte Version auf einem gehosteten macOS-Runner.
 
+Für Finder, Wiedergabe, Siri und den Erststart einer heruntergeladenen DMG
+gibt es eine [macOS-Testcheckliste](docs/macos-acceptance.md).
+
 ## Apple Music und Spotify
 
 Der Player lässt sich zwischen Apple Music und der Spotify-Desktop-App
