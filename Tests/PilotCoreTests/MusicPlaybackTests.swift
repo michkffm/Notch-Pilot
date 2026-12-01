@@ -36,6 +36,41 @@ final class MusicPlaybackTests: XCTestCase {
     }
 
     @MainActor
+    func testAlreadyCancelledPlaybackDoesNotTouchEitherPlayer() async {
+        for running in [nil, Int32(42)] {
+            let stub = MusicStub(running: running)
+            let task = Task { @MainActor in
+                withUnsafeCurrentTask { $0?.cancel() }
+                return try await stub.playback.perform(.playPause)
+            }
+            do {
+                _ = try await task.value
+                XCTFail("Expected cancellation")
+            } catch {
+                XCTAssertTrue(error is CancellationError)
+            }
+            XCTAssertEqual(stub.calls, [])
+        }
+    }
+
+    @MainActor
+    func testInvalidProcessIdentifiersCannotReceivePlaybackEvents() async {
+        let running = MusicStub(running: 0)
+        let launching = MusicStub(running: nil)
+        launching.launchedPID = -1
+        for (stub, expected) in [(running, MusicPlaybackError.commandFailed), (launching, .launchFailed)] {
+            do {
+                _ = try await stub.playback.perform(.playPause)
+                XCTFail("Expected invalid process identifier to be rejected")
+            } catch {
+                XCTAssertEqual(error as? MusicPlaybackError, expected)
+            }
+        }
+        XCTAssertEqual(running.calls, [.read])
+        XCTAssertEqual(launching.calls, [.read, .launch])
+    }
+
+    @MainActor
     func testLaunchFailureDoesNotSend() async {
         let stub = MusicStub(running: nil)
         stub.launchError = .notInstalled
@@ -71,6 +106,7 @@ private final class MusicStub {
     private let running: Int32?
     private(set) var calls: [Call] = []
     var launchError: MusicPlaybackError?
+    var launchedPID: Int32 = 42
     var sendError: MusicPlaybackError?
 
     init(running: Int32?) { self.running = running }
@@ -84,7 +120,7 @@ private final class MusicStub {
             launch: {
                 self.calls.append(.launch)
                 if let error = self.launchError { throw error }
-                return 42
+                return self.launchedPID
             },
             send: { command, process in
                 self.calls.append(.send(command, process))
