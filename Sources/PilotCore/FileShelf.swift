@@ -27,6 +27,22 @@ public struct FileShelf: Sendable {
         return true
     }
 
+    public struct Intake: Equatable, Sendable {
+        public let added: Int
+        public let skipped: Int
+    }
+
+    /// Bound work per intake and report every reference that was not accepted.
+    public mutating func addBatch(_ candidates: [URL]) -> Intake {
+        let before = items.count
+        for candidate in candidates.prefix(Self.capacity) {
+            guard items.count < Self.capacity else { break }
+            add(candidate)
+        }
+        let added = items.count - before
+        return Intake(added: added, skipped: candidates.count - added)
+    }
+
     /// Duplicate names need a path hint; never query Finder or directory metadata.
     public var repeatedFileNames: Set<String> {
         var seen = Set<String>()

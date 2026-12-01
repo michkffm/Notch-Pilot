@@ -4291,6 +4291,28 @@
         }
       }
     },
+    "Hinzugefügt: %lld · Nicht übernommen: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added: %lld · Skipped: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutés : %lld · Ignorés : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadidos: %lld · Omitidos: %lld"
+          }
+        }
+      }
+    },
     "Die Ablage ist voll.": {
       "localizations": {
         "en": {
