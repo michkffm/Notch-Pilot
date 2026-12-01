@@ -195,7 +195,7 @@ struct MusicControls: View {
     @State private var volumeReading: MusicVolumeReading?
     @State private var draftVolume = 0.0
     @State private var volumeMessage: LocalizedStringKey?
-    @State private var previousVolumes: [MusicSource: MusicVolumeReading] = [:]
+    @State private var muteMemory = MusicMuteMemory()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -266,18 +266,18 @@ struct MusicControls: View {
     private var volumeControls: some View {
         VStack(alignment: .leading, spacing: 5) {
             if let volumeReading {
+                let restore = muteMemory.restoreLevel(for: source, current: volumeReading)
                 HStack(spacing: 6) {
                     Button {
-                        let target = volumeReading.level == 0
-                            ? previousVolumes[source]?.level ?? 0 : 0
-                        if target != volumeReading.level { performVolume(target) }
+                        if volumeReading.level > 0 { performVolume(0) }
+                        else if let restore { performVolume(restore) }
                     } label: {
                         Image(systemName: volumeReading.level == 0 ? "speaker.slash.fill" : "speaker.fill")
                             .frame(width: 21)
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(Text(volumeReading.level == 0 ? LocalizedStringKey("Ton wieder einschalten") : LocalizedStringKey("Stummschalten")))
-                    .disabled(volumeReading.level == 0 && previousVolumes[source]?.processID != volumeReading.processID)
+                    .disabled(volumeReading.level == 0 && restore == nil)
                     Slider(value: $draftVolume, in: 0...100, step: 1) {
                         Text("Player-Lautstärke")
                     }
@@ -336,23 +336,26 @@ struct MusicControls: View {
                 }
                 guard selected == source, volumeOpen else { return }
                 if let result {
-                    if !externallyChanged, let before, target == 0, before.level > 0, result.level == 0 {
-                        previousVolumes[selected] = before
+                    if externallyChanged {
+                        muteMemory.invalidate(selected)
+                    } else {
+                        muteMemory.observe(result, for: selected, mutedFrom: target == 0 ? before : nil)
                     }
                     volumeReading = result
                     draftVolume = Double(result.level)
                     if externallyChanged {
-                        previousVolumes.removeValue(forKey: selected)
                         volumeMessage = "Die Player-Lautstärke wurde geändert. Bitte wählen Sie den Pegel erneut."
                     } else if let target, target != result.level {
                         volumeMessage = "Der Player hat einen anderen Wert zurückgegeben."
                     }
                 } else {
+                    muteMemory.invalidate(selected)
                     volumeReading = nil
                     volumeMessage = "Öffnen Sie den ausgewählten Player und prüfen Sie die Lautstärke erneut."
                 }
             } catch {
                 guard selected == source, volumeOpen else { return }
+                muteMemory.invalidate(selected)
                 volumeReading = nil // Do not keep a possibly stale value after a failed read or write.
                 if let failure = error as? MusicPlaybackError, failure == .notAuthorized {
                     volumeMessage = message(for: failure)

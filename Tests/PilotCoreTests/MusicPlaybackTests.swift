@@ -203,3 +203,42 @@ private final class VolumeStub {
         )
     }
 }
+
+final class MusicMuteMemoryTests: XCTestCase {
+    func testRestoreIsConsumerSpecificAndRequiresAConfirmedMute() throws {
+        let audible = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+        let muted = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 0))
+        var memory = MusicMuteMemory()
+        memory.observe(muted, for: .appleMusic)
+        XCTAssertNil(memory.restoreLevel(for: .appleMusic, current: muted))
+        memory.observe(muted, for: .appleMusic, mutedFrom: audible)
+        memory.observe(muted, for: .appleMusic)
+        XCTAssertEqual(memory.restoreLevel(for: .appleMusic, current: muted), 38)
+        XCTAssertNil(memory.restoreLevel(for: .spotify, current: muted))
+        memory.invalidate(.appleMusic)
+        XCTAssertNil(memory.restoreLevel(for: .appleMusic, current: muted))
+    }
+
+    func testPositiveReadingClearsOldRestoreBeforeAnotherExternalMute() throws {
+        let audible = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+        let manuallyAdjusted = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 17))
+        let muted = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 0))
+        var memory = MusicMuteMemory()
+        memory.observe(muted, for: .appleMusic, mutedFrom: audible)
+        memory.observe(manuallyAdjusted, for: .appleMusic)
+        memory.observe(muted, for: .appleMusic)
+        XCTAssertNil(memory.restoreLevel(for: .appleMusic, current: muted))
+    }
+
+    func testDifferentProcessNeverInheritsOldVolume() throws {
+        let audible = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+        let muted = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 0))
+        let newMuted = try XCTUnwrap(MusicVolumeReading(processID: 13, level: 0))
+        var memory = MusicMuteMemory()
+        memory.observe(muted, for: .appleMusic, mutedFrom: audible)
+        XCTAssertNil(memory.restoreLevel(for: .appleMusic, current: newMuted))
+        memory.observe(newMuted, for: .appleMusic, mutedFrom: audible)
+        XCTAssertNil(memory.restoreLevel(for: .appleMusic, current: newMuted))
+        XCTAssertNil(memory.restoreLevel(for: .appleMusic, current: muted))
+    }
+}
