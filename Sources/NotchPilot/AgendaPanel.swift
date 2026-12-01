@@ -16,7 +16,7 @@ struct AgendaPanel: View {
 
     private enum Status {
         case loading, needsPermission, unavailable, failed
-        case loaded(today: [AgendaEvent], tomorrow: [AgendaEvent], window: AgendaWindow)
+        case loaded(today: AgendaDayPreview, tomorrow: AgendaDayPreview, window: AgendaWindow)
     }
 
     var body: some View {
@@ -92,7 +92,7 @@ struct AgendaPanel: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func day(_ title: LocalizedStringKey, date: Date, items: [AgendaEvent],
+    private func day(_ title: LocalizedStringKey, date: Date, items: AgendaDayPreview,
                      until nextDay: Date, now: Date, icon: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 7) {
@@ -108,14 +108,22 @@ struct AgendaPanel: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
 
-            if items.isEmpty {
+            if items.events.isEmpty {
                 Text("Keine Termine")
                     .font(.caption).foregroundStyle(.secondary)
                     .padding(10)
             }
-            ForEach(Array(items.enumerated()), id: \.offset) { index, event in
+            ForEach(Array(items.events.enumerated()), id: \.offset) { index, event in
                 if index > 0 { Divider().padding(.horizontal, 10) }
                 eventRow(event, timing: AgendaRowTiming(event: event, day: date, nextDay: nextDay, now: now))
+            }
+            if items.remainingCount > 0 {
+                Divider().padding(.horizontal, 10)
+                Text("Weitere Termine: \(items.remainingCount)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -228,7 +236,7 @@ struct AgendaPanel: View {
                 return AgendaEvent(title: record.title ?? "", start: start, end: end, allDay: record.isAllDay,
                                    calendarName: calendar?.title ?? "", tint: tint)
             }
-            return (window.currentEvents(events), window.nextEvents(events))
+            return (window.todayPreview(events), window.tomorrowPreview(events))
         }.value
         guard !Task.isCancelled else { return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }

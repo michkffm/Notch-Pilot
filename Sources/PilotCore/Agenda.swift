@@ -60,6 +60,17 @@ public struct AgendaRowTiming: Equatable, Sendable {
     }
 }
 
+/// A short day list and the number of qualifying events beyond its cap.
+public struct AgendaDayPreview: Equatable, Sendable {
+    public let events: [AgendaEvent]
+    public let remainingCount: Int
+
+    fileprivate init(orderedEvents: [AgendaEvent]) {
+        events = Array(orderedEvents.prefix(12))
+        remainingCount = orderedEvents.count - events.count
+    }
+}
+
 public struct AgendaWindow: Equatable, Sendable {
     public let now: Date
     public let today: Date
@@ -76,14 +87,14 @@ public struct AgendaWindow: Equatable, Sendable {
         self.end = end
     }
 
-    public func currentEvents(_ events: [AgendaEvent]) -> [AgendaEvent] {
+    public func todayPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { event in
             overlaps(event, from: today, until: tomorrow) &&
                 (event.allDay || event.end > now || event.start >= now)
         })
     }
 
-    public func nextEvents(_ events: [AgendaEvent]) -> [AgendaEvent] {
+    public func tomorrowPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { overlaps($0, from: tomorrow, until: end) })
     }
 
@@ -92,11 +103,11 @@ public struct AgendaWindow: Equatable, Sendable {
         return event.start == event.end ? event.start >= start : event.end > start
     }
 
-    private func ordered(_ events: [AgendaEvent]) -> [AgendaEvent] {
-        Array(events.sorted {
+    private func ordered(_ events: [AgendaEvent]) -> AgendaDayPreview {
+        AgendaDayPreview(orderedEvents: events.sorted {
             if $0.allDay != $1.allDay { return $0.allDay }
             if $0.start != $1.start { return $0.start < $1.start }
             return $0.title < $1.title
-        }.prefix(12))
+        })
     }
 }

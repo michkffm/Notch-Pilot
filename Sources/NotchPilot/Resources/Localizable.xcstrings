@@ -89,6 +89,28 @@
         }
       }
     },
+    "Weitere Termine: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More events: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres événements : %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más eventos: %lld"
+          }
+        }
+      }
+    },
     "Auswahl aufheben": {
       "localizations": {
         "en": {
