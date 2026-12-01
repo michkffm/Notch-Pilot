@@ -1,0 +1,48 @@
+name: Verify current macOS test image without upload
+
+'on':
+  push:
+    branches: [ci/dmg-verification-59b2222]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-dmg-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run Swift tests
+        run: swift test
+      - name: Build, ad-hoc sign and verify a test image
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project NotchPilot.xcodeproj -scheme Notch-Pilot \
+            -configuration Release -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath "$RUNNER_TEMP/notch-pilot-release" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/notch-pilot-release/Build/Products/Release/Notch-Pilot.app"
+          /usr/bin/codesign --force --sign - --options runtime \
+            --entitlements Sources/NotchPilot/NotchPilot.entitlements "$app"
+          dist="$RUNNER_TEMP/notch-pilot-test-image"
+          mkdir -p "$dist"
+          bash scripts/package-test-dmg.sh "$app" "$dist/Notch-Pilot-test.dmg"
+          (cd "$dist" && /usr/bin/shasum -a 256 Notch-Pilot-test.dmg > SHA256SUMS.txt)
+      - name: Check the final image at its output path
+        shell: bash
+        run: |
+          set -euo pipefail
+          dist="$RUNNER_TEMP/notch-pilot-test-image"
+          cd "$dist"
+          /usr/bin/shasum -a 256 -c SHA256SUMS.txt
+          /usr/bin/hdiutil imageinfo -plist Notch-Pilot-test.dmg | /usr/bin/plutil -lint -
+          printf 'Verified test image locally on the runner; no upload or release.\n'
