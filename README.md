@@ -171,6 +171,17 @@ Außerhalb des hinterlegten Zeitraums (Januar 2026 bis Mai 2028) zeigt die
 App eine gekennzeichnete Schätzung. Es gibt dafür weder eine Netzabfrage noch
 eine Standortfreigabe.
 
+Das Kalenderwetter ist beim Öffnen aus. Nach Einschalten wird einmalig die
+Vorhersage für **Frankfurt am Main (Flughafen)** abgerufen. Es gibt keine
+automatischen Hintergrundabrufe und keinen GPS-Zugriff; der DWD erhält dabei
+die IP-Adresse der Verbindung. Ist kein vollständiger Temperaturbereich
+verfügbar, zeigt die App keinen geschätzten Bereich an.
+
+Datenbasis: [Deutscher Wetterdienst (DWD), MOSMIX-L](https://www.dwd.de/DE/leistungen/met_verfahren_mosmix/met_verfahren_mosmix.html),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Stundenwerte werden
+zu Temperaturspannen zusammengefasst. Es handelt sich um Vorhersagen, nicht um
+Messwerte oder Wetterwarnungen.
+
 ## Dateiablage
 
 Im Zahnradmenü unter **Dateiablage** Dateien auswählen. Die Ablage hält bis zu

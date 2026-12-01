@@ -34,6 +34,7 @@ struct AgendaPanel: View {
                     moonBadge("Morgen", date: moonWindow.tomorrow)
                 }
             }
+            OptInAgendaWeather()
             switch state {
             case .loading:
                 ProgressView("Termine werden geladen …")
@@ -232,6 +233,84 @@ struct AgendaPanel: View {
         guard !Task.isCancelled else { return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
         state = .loaded(today: result.0, tomorrow: result.1, window: window)
+    }
+}
+
+@MainActor
+private struct OptInAgendaWeather: View {
+    @Environment(\.locale) private var locale
+    @State private var enabled = false
+    @State private var retry = 0
+    @State private var loading = true
+    @State private var snapshot: AgendaWeatherSnapshot?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("Wetter für Frankfurt Flughafen", isOn: $enabled)
+            Text("Beim Abruf erhält der Deutsche Wetterdienst Ihre IP-Adresse. Es wird kein GPS-Standort gesendet.")
+                .font(.caption2).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if enabled {
+                Group {
+                    if let snapshot, snapshot.expires > Date() {
+                        let now = Date()
+                        HStack(alignment: .top, spacing: 8) {
+                            weatherRange("Rest des Tages", offset: 0, weather: snapshot.forecast, now: now)
+                            weatherRange("Morgen", offset: 1, weather: snapshot.forecast, now: now)
+                        }
+                    } else if loading {
+                        ProgressView("Wetter wird geladen …").font(.caption)
+                    } else {
+                        Text("Wetter gerade nicht verfügbar.").font(.caption)
+                        Button("Erneut prüfen") { retry &+= 1 }
+                    }
+                    Link("Datenbasis: Deutscher Wetterdienst (DWD) · CC BY 4.0 · Stundenwerte zu Temperaturspannen zusammengefasst",
+                         destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
+                        .font(.caption2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .task(id: retry) { await load() }
+            }
+        }
+        .onChange(of: enabled) { _, isEnabled in
+            if !isEnabled { snapshot = nil; loading = true }
+        }
+    }
+
+    private func load() async {
+        loading = true
+        snapshot = nil
+        let result = await FrankfurtWeather.store.visibleForecast()
+        guard !Task.isCancelled else { return }
+        snapshot = result
+        loading = false
+        if let result {
+            // Clear expired data without refreshing or polling.
+            try? await Task.sleep(for: .seconds(max(0, result.expires.timeIntervalSinceNow)))
+            guard !Task.isCancelled else { return }
+            snapshot = nil
+        }
+    }
+
+    private func weatherRange(_ title: LocalizedStringKey, offset: Int,
+                              weather: DWDStationForecast, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption.weight(.semibold))
+            if let range = weather.localDay(offset: offset, now: now, remainingOnly: offset == 0)?.range {
+                let low = range.lowerBound.formatted(.number.precision(.fractionLength(1)).locale(locale))
+                let high = range.upperBound.formatted(.number.precision(.fractionLength(1)).locale(locale))
+                Label {
+                    Text(verbatim: low + "–" + high + " °C")
+                        .font(.caption.monospacedDigit())
+                } icon: { Image(systemName: "thermometer").accessibilityHidden(true) }
+            } else {
+                Text("Keine vollständige Vorhersage.").font(.caption2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .combine)
     }
 }
 
