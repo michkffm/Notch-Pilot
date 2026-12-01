@@ -125,6 +125,8 @@ Ab macOS 15 öffnet **Einstellungen → Schnellübersetzung** ein separates
 Fenster. Text selbst eingeben oder mit ⌘V einfügen, Ausgangs- und Zielsprache
 auswählen und dann **Übersetzen** drücken. Deutsch, Englisch, Französisch und
 Spanisch stehen als Auswahl bereit; macOS prüft die gewählte Kombination.
+Notch-Pilot merkt sich nur die beiden gewählten Sprachen. Wählen Sie auf
+einer Seite die Sprache der anderen, tauschen die Sprachen ihre Plätze.
 Apple Translation verarbeitet den Text auf dem Gerät. Fehlende Sprachmodelle
 kann macOS nach Rückfrage herunterladen; Notch-Pilot nutzt keinen eigenen
 Übersetzungsdienst und fragt die Zwischenablage nicht von sich aus ab. Das

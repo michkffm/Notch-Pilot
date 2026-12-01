@@ -3,6 +3,31 @@ import XCTest
 @testable import PilotCore
 
 final class QuickTranslationInputTests: XCTestCase {
+    func testDirectionStoresOnlyLanguageCodesAndRejectsInvalidPreferences() {
+        for source in QuickTranslationLanguage.allCases {
+            for target in QuickTranslationLanguage.allCases where source != target {
+                let direction = QuickTranslationDirection(rawValue: "\(source.rawValue):\(target.rawValue)")
+                XCTAssertEqual(direction?.source, source)
+                XCTAssertEqual(direction?.target, target)
+                XCTAssertEqual(direction?.rawValue, "\(source.rawValue):\(target.rawValue)")
+            }
+        }
+        XCTAssertEqual(QuickTranslationDirection.initial.rawValue, "de:en")
+        for invalid in ["de:de", "de:it", "de:en:fr", "de", ":en", " de:en"] {
+            XCTAssertNil(QuickTranslationDirection(rawValue: invalid))
+        }
+    }
+
+    func testDirectionSwapsRatherThanSelectingSameLanguage() {
+        let direction = QuickTranslationDirection.initial
+        XCTAssertEqual(direction.selectingSource(.english), direction.reversed)
+        XCTAssertEqual(direction.selectingTarget(.german), direction.reversed)
+        XCTAssertEqual(direction.reversed.reversed, direction)
+        XCTAssertEqual(direction.selectingSource(.french).rawValue, "fr:en")
+        XCTAssertEqual(direction.selectingTarget(.spanish).rawValue, "de:es")
+        XCTAssertEqual(direction.selectingTarget(.english), direction)
+    }
+
     func testRequestKeepsParagraphsAndChosenLanguages() throws {
         let request = try QuickTranslationRequest(text: "  Guten Morgen.\n\nBis bald.  ", source: .german, target: .spanish)
         XCTAssertEqual(request.text, "Guten Morgen.\n\nBis bald.")
