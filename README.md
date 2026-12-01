@@ -229,9 +229,11 @@ Bestätigung, dass die Sprachbefehle schon zuverlässig ausgelöst werden.
 - [Apple: App-Aktionen für macOS](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts)
 - [Apple: Kurzbefehle mit Siri ausführen](https://support.apple.com/en-mide/guide/shortcuts-mac/apd07c25bb38/mac)
 
-Das Projekt verwendet keine Fremdabhängigkeiten und übernimmt keinen Code
-anderer Notch-Apps. Der App-Code nutzt keine eigenen Netzwerkdienste oder
-Zugangsdaten.
+Das Projekt übernimmt keinen Code anderer Notch-Apps. Für das Entpacken
+der DWD-Wetterarchive verwendet es ZIPFoundation als fest versioniertes
+Swift-Paket. Der [MIT-Lizenztext](Sources/NotchPilot/Resources/ZIPFoundation-LICENSE.txt) liegt im Quellcode
+und wird der App beigelegt. Die App betreibt keinen eigenen Netzwerkdienst
+und benötigt keine Zugangsdaten.
 
 ## Bedienideen und Abgrenzung
 

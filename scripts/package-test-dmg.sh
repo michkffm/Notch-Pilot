@@ -16,6 +16,8 @@ fi
 
 app_name="Notch-Pilot.app"
 bundle_id="com.michkffm.notchpilot"
+root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
+notice="ZIPFoundation-LICENSE.txt"
 [[ "${1%/}" == */"$app_name" || "${1%/}" == "$app_name" ]] || usage
 app="$(cd -- "${1%/}" && pwd -P)"
 output_directory="$(cd -- "$(dirname -- "$2")" && pwd -P)"
@@ -31,6 +33,10 @@ verify_app() {
   [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" == "$bundle_id" ]]
   [[ -x "$target/Contents/MacOS/Notch-Pilot" ]]
   [[ -d "$target/Contents/Resources/Metadata.appintents" ]]
+  if ! cmp -s "$root/Sources/NotchPilot/Resources/$notice" "$target/Contents/Resources/$notice"; then
+    printf 'Missing or mismatched third-party notice: %s\n' "$notice" >&2
+    return 1
+  fi
   /usr/bin/codesign --verify --strict --deep "$target"
 }
 verify_app "$app"

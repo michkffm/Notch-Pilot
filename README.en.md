@@ -66,6 +66,12 @@ bash scripts/build-local-app.sh --dmg "$HOME/Downloads"
 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1) is an earlier test release, not the current source build. The DMG is not notarized by Apple and Gatekeeper may block the app. Do not treat it as a normally installable release.
 
+## Third-party notice
+
+ZIPFoundation is pinned to a specific revision and decompresses DWD forecast
+archives. Its [MIT license](Sources/NotchPilot/Resources/ZIPFoundation-LICENSE.txt) is kept with the source
+and bundled with the app.
+
 ## Author
 
 Michael Koch · [GitHub](https://github.com/michkffm)
