@@ -2,7 +2,7 @@ name: macOS test DMG
 
 'on':
   push:
-    branches: [ci/test-dmg]
+    branches: [ci/test-dmg-bf52076]
   workflow_dispatch:
 
 permissions:
