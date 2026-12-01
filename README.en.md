@@ -19,6 +19,10 @@ The real macOS app with a paused five-minute timer and demo data. The battery st
 - Separate volume controls for system output, Apple Music, and the Spotify desktop app. The browser-specific volume control is not part of this build.
 - Calendar, file shelf with Finder drag and drop and a Show in Finder action, translation, and a shortcut to the macOS screenshot toolbar. See the [full German documentation](README.md) for setup, permissions, and limitations.
 
+Quick Translation on macOS 15 and later remembers only the two language
+choices, never the input or output text. Choosing the other side's language
+swaps the direction.
+
 The calendar weather toggle starts off. Turning it on requests a forecast for
 **Frankfurt am Main Airport**; it does not request GPS location or fetch in the
 background. The provider receives the connection's IP address. The app does not

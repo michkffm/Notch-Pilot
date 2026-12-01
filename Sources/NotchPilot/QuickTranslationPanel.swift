@@ -10,8 +10,7 @@ import PilotCore
 @available(macOS 15, *)
 @MainActor
 struct QuickTranslationPanel: View {
-    @State private var source: QuickTranslationLanguage = .german
-    @State private var target: QuickTranslationLanguage = .english
+    @AppStorage("quickTranslationDirection") private var direction = QuickTranslationDirection.initial
     @State private var sourceText = ""
     @State private var output: String?
     @State private var job: QuickTranslationRequest?
@@ -20,17 +19,15 @@ struct QuickTranslationPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Picker("Ausgangssprache", selection: $source) { languages }
+                Picker("Ausgangssprache", selection: sourceSelection) { languages }
                 Button {
-                    let previousSource = source
-                    source = target
-                    target = previousSource
+                    direction = direction.reversed
                 } label: {
                     Image(systemName: "arrow.left.arrow.right")
                 }
                 .accessibilityLabel("Sprachen tauschen")
                 .help("Sprachen tauschen")
-                Picker("Zielsprache", selection: $target) { languages }
+                Picker("Zielsprache", selection: targetSelection) { languages }
             }
             .disabled(job != nil)
 
@@ -83,9 +80,16 @@ struct QuickTranslationPanel: View {
             }
         }
         .onChange(of: sourceText) { _, _ in discardResult() }
-        .onChange(of: source) { _, _ in discardResult() }
-        .onChange(of: target) { _, _ in discardResult() }
+        .onChange(of: direction) { _, _ in discardResult() }
         .onDisappear { clear() }
+    }
+
+    private var sourceSelection: Binding<QuickTranslationLanguage> {
+        Binding(get: { direction.source }, set: { direction = direction.selectingSource($0) })
+    }
+
+    private var targetSelection: Binding<QuickTranslationLanguage> {
+        Binding(get: { direction.target }, set: { direction = direction.selectingTarget($0) })
     }
 
     private var languages: some View {
@@ -98,7 +102,7 @@ struct QuickTranslationPanel: View {
         guard job == nil else { return }
         discardResult()
         do {
-            job = try QuickTranslationRequest(text: sourceText, source: source, target: target)
+            job = try QuickTranslationRequest(text: sourceText, source: direction.source, target: direction.target)
         } catch let problem as QuickTranslationInputError {
             switch problem {
             case .empty: notice = "Geben Sie zuerst einen Text ein."
