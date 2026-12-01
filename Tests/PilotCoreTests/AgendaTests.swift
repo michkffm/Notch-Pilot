@@ -16,8 +16,8 @@ final class AgendaTests: XCTestCase {
             item("Instant", "2026-11-29T12:00:00+01:00", "2026-11-29T12:00:00+01:00"),
             item("Later", "2026-12-01T00:00:00+01:00", "2026-12-01T01:00:00+01:00")
         ]
-        XCTAssertEqual(window.currentEvents(items).map(\.title), ["All day", "Ongoing", "Instant"])
-        XCTAssertEqual(window.nextEvents(items).map(\.title), ["Midnight"])
+        XCTAssertEqual(window.todayPreview(items).events.map(\.title), ["All day", "Ongoing", "Instant"])
+        XCTAssertEqual(window.tomorrowPreview(items).events.map(\.title), ["Midnight"])
     }
 
     func testCivilDaysNotFixedHoursAcrossDaylightSavingChange() throws {
@@ -29,7 +29,24 @@ final class AgendaTests: XCTestCase {
         let window = try makeWindow("2026-11-29T12:00:00+01:00")
         let item = AgendaEvent(title: " " + String(repeating: "é", count: 240), start: window.now, end: window.tomorrow, allDay: false)
         XCTAssertEqual(item.title.count, 200)
-        XCTAssertEqual(window.currentEvents(Array(repeating: item, count: 30)).count, 12)
+        let preview = window.todayPreview(Array(repeating: item, count: 30))
+        XCTAssertEqual(preview.events.count, 12)
+        XCTAssertEqual(preview.remainingCount, 18)
+    }
+
+    func testHiddenCountIsCalculatedSeparatelyAfterFilteringEachDay() throws {
+        let w = try makeWindow("2026-11-29T12:00:00+01:00")
+        let past = AgendaEvent(title: "Past", start: w.today, end: w.now, allDay: false)
+        let live = AgendaEvent(title: "Live", start: w.now, end: w.tomorrow, allDay: false)
+        let next = AgendaEvent(title: "Tomorrow", start: w.tomorrow, end: w.end, allDay: false)
+        let items = Array(repeating: past, count: 20) + Array(repeating: live, count: 3)
+            + Array(repeating: next, count: 13)
+        let today = w.todayPreview(items)
+        XCTAssertEqual(today.events, Array(repeating: live, count: 3))
+        XCTAssertEqual(today.remainingCount, 0)
+        let tomorrow = w.tomorrowPreview(items)
+        XCTAssertEqual(tomorrow.events, Array(repeating: next, count: 12))
+        XCTAssertEqual(tomorrow.remainingCount, 1)
     }
 
     func testCalendarColorsAndNamesUseSafeDisplayValues() throws {

@@ -161,7 +161,9 @@ wählen Sie in macOS. [Apple: Bildschirmfoto verwenden](https://support.apple.co
 ## Kalender
 
 **Zahnrad → Kalender** zeigt heutige laufende und kommende Termine sowie die
-Termine für morgen. Farben und Kalendername helfen bei der Zuordnung. Erst
+Termine für morgen. Pro Tag werden bis zu zwölf Termine gezeigt. Die Zahl
+weiterer Termine steht unter der Liste, falls es mehr sind. Farben und
+Kalendername helfen bei der Zuordnung. Erst
 nach Ihrer Freigabe liest die App über Apples Kalender-Schnittstelle; macOS
 bezeichnet die dafür nötige Freigabe als Vollzugriff. Die App bearbeitet keine
 Termine, speichert keine Kalenderdaten und überträgt nichts. Sie fragt nicht im
