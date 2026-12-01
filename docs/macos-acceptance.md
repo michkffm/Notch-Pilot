@@ -41,7 +41,16 @@ Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
    nochmals hinein: Es sollte kein doppelter Eintrag entstehen. Ein leerer
    Ordner sollte nicht übernommen werden. Prüfe die Dateiauswahl separat;
    eine funktionierende Auswahl ersetzt den Zieh-Test nicht.
-3. Prüfe **Im Finder anzeigen** für beide Zeilen. Die passende Originaldatei
+3. Öffne im Finder einen leeren Test-Zielordner auf demselben Volume wie die
+   Quelldateien. Ziehe in der Ablage **am Dateinamen** in dieses Fenster,
+   zunächst ohne Zusatztasten. Es soll genau eine Kopie mit dem richtigen
+   Beispielinhalt entstehen; Original, zweites Original und beide Verweise
+   bleiben erhalten. Prüfe Original und Kopie bei Bedarf mit SHA-256.
+   Brich einen zweiten Ziehvorgang mit Escape ab: Es darf keine weitere
+   Kopie entstehen und keine Zeile verschwinden. Wenn Finder die Datei nicht
+   annimmt, markiere **Herausziehen** separat als fehlgeschlagen; der
+   gehostete AppKit-Payload-Test ersetzt diesen Praxistest nicht.
+4. Prüfe **Im Finder anzeigen** für beide Zeilen. Die passende Originaldatei
    soll ausgewählt, aber nicht geöffnet werden. Entferne einen Verweis; der
    Ordnerhinweis für die verbleibende Datei soll verschwinden. Leere die
    Ablage und prüfe, dass beide Originaldateien unverändert am ursprünglichen

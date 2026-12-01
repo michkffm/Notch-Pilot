@@ -37,7 +37,15 @@ does not pass the browser-download check.
    folder hints. Add one file again: no duplicate reference should appear. Try
    the empty folder: no reference should be added. Use the file chooser as a
    separate check; a successful chooser does not pass the drag test.
-3. Use **Show in Finder** on each row. The matching original should be selected
+3. Open an empty destination folder in Finder on the same volume as the
+   source files. In the shelf, drag **the filename** into that Finder window
+   without modifier keys. Exactly one copy should appear with the correct
+   synthetic contents. Both originals and both shelf entries should remain.
+   If helpful, compare the source and copy using SHA-256. Cancel a second
+   drag with Escape: there should be no new copy or lost shelf entry. If
+   Finder refuses the drop, record **drag-out** as a separate failure. The
+   hosted AppKit payload test does not replace this check.
+4. Use **Show in Finder** on each row. The matching original should be selected
    without opening it. Remove one reference and confirm the remaining row no
    longer needs a hint. Clear the shelf and check that both original files
    are still in place with their original contents.
