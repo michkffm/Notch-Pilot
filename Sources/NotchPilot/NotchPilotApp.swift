@@ -25,7 +25,10 @@ import SwiftUI
                     .frame(minWidth: 330)
                     .environment(\.locale, Locale(identifier: language))
             }
-            .defaultLaunchBehavior(.suppressed)
+            // Keep the normal menu-bar launch windowless.
+            .defaultLaunchBehavior(
+                ProcessInfo.processInfo.arguments.dropFirst().contains("--file-shelf") ? .presented : .suppressed
+            )
             .restorationBehavior(.disabled)
         }
         #if canImport(Translation)

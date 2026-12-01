@@ -1,0 +1,104 @@
+name: File shelf launch native checks
+
+'on':
+  push:
+    branches: [ci/shelf-launch-bf52076]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shelf-direct-launch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify German, English, French, and Spanish localization coverage
+        run: python3 scripts/check-localizations.py
+      - name: Test the timer, battery, and music command flow
+        run: swift test
+      - name: Test the documented local build without Developer ID
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d "$RUNNER_TEMP/notch-pilot local.XXXXXXXX")"
+          trap 'rm -r -- "$output"' EXIT
+          bash scripts/build-local-app.sh "$output"
+          set -- "$output"/Notch-Pilot-local.*/Notch-Pilot.app
+          test "$#" -eq 1
+          app="$1"
+          test "$(/usr/bin/lipo -archs "$app/Contents/MacOS/Notch-Pilot")" = arm64
+          /usr/bin/codesign --verify --strict --deep "$app"
+          metadata="$app/Contents/Resources/Metadata.appintents"
+          test -d "$metadata"
+          test -n "$(/usr/libexec/PlistBuddy -c 'Print :NSAppleEventsUsageDescription' "$app/Contents/Info.plist")"
+          /usr/bin/codesign --display --entitlements - --xml "$app" | /usr/bin/plutil -convert xml1 -o "$output/entitlements.plist" -
+          python3 - "$output/entitlements.plist" <<'PY'
+          import plistlib
+          import sys
+          from pathlib import Path
+          actual = plistlib.loads(Path(sys.argv[1]).read_bytes())
+          expected = plistlib.loads(Path('Sources/NotchPilot/NotchPilot.entitlements').read_bytes())
+          if actual != expected:
+              raise SystemExit('Unexpected local build entitlements')
+          PY
+          for intent in StartPilotTimerIntent CancelPilotTimerIntent StartPilotStopwatchIntent \
+            StopPilotStopwatchIntent RecordPilotLapIntent PilotTimerRemainingIntent \
+            PausePilotTimerIntent ResumePilotTimerIntent; do
+            grep -Raq -- "$intent" "$metadata" || { printf 'Missing App Intent: %s\n' "$intent" >&2; exit 1; }
+          done
+          cat > "$output/CheckWindow.swift" <<'SWIFT'
+          import CoreGraphics
+          import Foundation
+          let pid = Int(CommandLine.arguments[1])!
+          guard let info = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else {
+              exit(2)
+          }
+          let visible = info.contains { window in
+              guard window[kCGWindowOwnerPID as String] as? Int == pid,
+                    window[kCGWindowLayer as String] as? Int == 0,
+                    let bounds = window[kCGWindowBounds as String] as? [String: Double]
+              else { return false }
+              return (bounds["Width"] ?? 0) >= 330 && (bounds["Height"] ?? 0) >= 75
+          }
+          exit(visible ? 0 : 1)
+          SWIFT
+          swiftc "$output/CheckWindow.swift" -o "$output/check-window"
+          pilot_pid=
+          cleanup() {
+            if [[ -n "$pilot_pid" ]]; then kill -TERM "$pilot_pid" 2>/dev/null || true; wait "$pilot_pid" || true; fi
+            rm -r -- "$output"
+          }
+          trap cleanup EXIT
+          "$app/Contents/MacOS/Notch-Pilot" >"$output/pilot.log" 2>&1 &
+          pilot_pid=$!
+          sleep 5
+          kill -0 "$pilot_pid"
+          status=0
+          "$output/check-window" "$pilot_pid" || status=$?
+          test "$status" -eq 1
+          kill -TERM "$pilot_pid"
+          wait "$pilot_pid" || true
+          pilot_pid=
+          echo "Normal launch stayed menu-bar only."
+          "$app/Contents/MacOS/Notch-Pilot" --file-shelf >"$output/pilot.log" 2>&1 &
+          pilot_pid=$!
+          for step in $(seq 1 20); do
+            kill -0 "$pilot_pid" || { cat "$output/pilot.log"; exit 1; }
+            status=0
+            "$output/check-window" "$pilot_pid" || status=$?
+            if [[ "$status" == 0 ]]; then echo "Explicit launch presented a visible shelf-sized window."; exit 0; fi
+            test "$status" -eq 1
+            sleep 1
+          done
+          cat "$output/pilot.log"
+          echo "No visible shelf-sized window on explicit launch." >&2
+          exit 1
