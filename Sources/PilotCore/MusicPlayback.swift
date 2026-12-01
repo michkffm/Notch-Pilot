@@ -136,3 +136,32 @@ public struct MusicVolumeAccess {
         return reading
     }
 }
+
+/// Offers one-step unmute only for a mute Notch-Pilot confirmed on this player.
+public struct MusicMuteMemory: Sendable {
+    private var levels: [MusicSource: MusicVolumeReading] = [:]
+
+    public init() {}
+
+    public func restoreLevel(for source: MusicSource, current: MusicVolumeReading) -> Int? {
+        guard current.level == 0, let previous = levels[source],
+              previous.processID == current.processID else { return nil }
+        return previous.level
+    }
+
+    public mutating func observe(
+        _ current: MusicVolumeReading, for source: MusicSource,
+        mutedFrom previous: MusicVolumeReading? = nil
+    ) {
+        guard current.level == 0 else { invalidate(source); return }
+        if let previous, previous.processID == current.processID, previous.level > 0 {
+            levels[source] = previous
+        } else if levels[source]?.processID != current.processID {
+            invalidate(source)
+        }
+    }
+
+    public mutating func invalidate(_ source: MusicSource) {
+        levels.removeValue(forKey: source)
+    }
+}
