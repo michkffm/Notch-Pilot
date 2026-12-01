@@ -37,7 +37,17 @@ enum CheckFileShelfDrop {
         try check(ShelfDropPayload.operation(enabled: true, pasteboard: board,
             available: [.link, .copy]).isEmpty, "Non-file URLs and text should not be accepted")
         try check(ShelfDropPayload.fileURLs(in: board).isEmpty, "Non-file fixtures must not produce shelf references")
-        print("AppKit file drop payload passed: isolated pasteboard, link/copy, move rejection, URLs, duplicates")
+        board.clearContents()
+        guard let outgoing = ShelfDragPayload.pasteboardItem(for: first) else {
+            throw Failure(errorDescription: "Could not build a native drag item")
+        }
+        try check(outgoing.types == [.fileURL], "Outgoing drag must advertise only a native file URL")
+        try check(board.writeObjects([outgoing]), "Could not write the outgoing fixture")
+        try check(ShelfDropPayload.fileURLs(in: board) == [first], "Drag must point to the exact stored reference")
+        try check(ShelfDragPayload.pasteboardItem(for: web) == nil, "A web URL must not be advertised")
+        try check(ShelfDragPayload.operation(for: .outsideApplication) == .copy, "Outgoing drag must be copy only")
+        try check(ShelfDragPayload.operation(for: .withinApplication).isEmpty, "Internal drag should not be accepted")
+        print("AppKit shelf payload passed: isolated native drag, drop, reference round-trip and copy-only export")
     }
 
     private struct Failure: LocalizedError {

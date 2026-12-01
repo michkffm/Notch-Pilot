@@ -125,6 +125,64 @@ private struct ShelfDropReceiver: NSViewRepresentable {
     }
 }
 
+/// Starts a native drag only after the user moves the mouse on a file row.
+@MainActor
+enum ShelfDragPayload {
+    static func pasteboardItem(for url: URL) -> NSPasteboardItem? {
+        guard url.isFileURL else { return nil }
+        let item = NSPasteboardItem()
+        return item.setString(url.absoluteString, forType: .fileURL) ? item : nil
+    }
+
+    static func operation(for context: NSDraggingContext) -> NSDragOperation {
+        context == .outsideApplication ? .copy : []
+    }
+}
+
+private struct ShelfDragSource: NSViewRepresentable {
+    let url: URL
+
+    func makeNSView(context: Context) -> DragView { DragView(frame: .zero) }
+
+    func updateNSView(_ view: DragView, context: Context) {
+        view.url = url
+    }
+
+    final class DragView: NSView, NSDraggingSource {
+        var url: URL?
+        private var startEvent: NSEvent?
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            startEvent = event
+        }
+
+        override func mouseUp(with event: NSEvent) {
+            startEvent = nil
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            guard let start = startEvent else { return }
+            let origin = start.locationInWindow
+            let pointer = event.locationInWindow
+            guard hypot(pointer.x - origin.x, pointer.y - origin.y) >= 4 else { return }
+            startEvent = nil
+            guard let url, let writer = ShelfDragPayload.pasteboardItem(for: url),
+                  let image = NSImage(systemSymbolName: "doc", accessibilityDescription: nil) else { return }
+            let point = convert(origin, from: nil)
+            let item = NSDraggingItem(pasteboardWriter: writer)
+            item.setDraggingFrame(NSRect(x: point.x - 10, y: point.y - 12, width: 20, height: 24), contents: image)
+            beginDraggingSession(with: [item], event: start, source: self)
+        }
+
+        func draggingSession(_ session: NSDraggingSession,
+                             sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
+            ShelfDragPayload.operation(for: context)
+        }
+    }
+}
+
 @MainActor
 struct FileShelfPanel: View {
     @State private var model = ShelfSession.shared
@@ -192,6 +250,7 @@ struct FileShelfPanel: View {
                                     }
                                 }
                                 .accessibilityElement(children: .combine)
+                                .overlay { ShelfDragSource(url: url).accessibilityHidden(true) }
                                 Spacer(minLength: 0)
                                 Button {
                                     NSWorkspace.shared.activateFileViewerSelecting([url])
