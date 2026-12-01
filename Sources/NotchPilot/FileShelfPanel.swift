@@ -50,6 +50,22 @@ private final class ShelfSession {
     }
 }
 
+/// The native drop contract, separate from the AppKit drag event lifecycle.
+@MainActor
+enum ShelfDropPayload {
+    static func operation(enabled: Bool, pasteboard: NSPasteboard, available: NSDragOperation) -> NSDragOperation {
+        guard enabled, pasteboard.types?.contains(.fileURL) == true else { return [] }
+        if available.contains(.link) { return .link }
+        return available.contains(.copy) ? .copy : []
+    }
+
+    static func fileURLs(in pasteboard: NSPasteboard) -> [URL] {
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+        let objects = pasteboard.readObjects(forClasses: [NSURL.self], options: options) ?? []
+        return objects.compactMap { $0 as? URL }
+    }
+}
+
 /// Reads only the file URLs on the *dragging* pasteboard. No file promises,
 /// temporary Transferable copies, general clipboard reads, or file I/O.
 private struct ShelfDropReceiver: NSViewRepresentable {
@@ -79,10 +95,8 @@ private struct ShelfDropReceiver: NSViewRepresentable {
         required init?(coder: NSCoder) { return nil }
 
         private func operation(_ sender: any NSDraggingInfo) -> NSDragOperation {
-            guard enabled, sender.draggingPasteboard.types?.contains(.fileURL) == true else { return [] }
-            let available = sender.draggingSourceOperationMask
-            if available.contains(.link) { return .link }
-            return available.contains(.copy) ? .copy : []
+            ShelfDropPayload.operation(enabled: enabled, pasteboard: sender.draggingPasteboard,
+                                       available: sender.draggingSourceOperationMask)
         }
 
         override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
@@ -106,10 +120,7 @@ private struct ShelfDropReceiver: NSViewRepresentable {
         override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
             defer { targeted(false) }
             guard !operation(sender).isEmpty else { return false }
-            let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
-            let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: options) ?? []
-            let localURLs = urls.compactMap { $0 as? URL }
-            return accept(localURLs)
+            return accept(ShelfDropPayload.fileURLs(in: sender.draggingPasteboard))
         }
     }
 }

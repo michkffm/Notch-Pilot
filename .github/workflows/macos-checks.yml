@@ -25,6 +25,16 @@ jobs:
         run: python3 scripts/check-localizations.py
       - name: Test the timer, battery, and music command flow
         run: swift test
+      - name: Check the native file shelf drop payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d "$RUNNER_TEMP/notch-drop.XXXXXXXX")"
+          trap 'rm -r -- "$temp"' EXIT
+          xcrun swiftc -parse-as-library Sources/PilotCore/FileShelf.swift \
+            Sources/NotchPilot/FileShelfPanel.swift scripts/check-file-shelf-drop.swift \
+            -o "$temp/check-file-shelf-drop"
+          "$temp/check-file-shelf-drop"
       - name: Test the documented local build without Developer ID
         shell: bash
         run: |
