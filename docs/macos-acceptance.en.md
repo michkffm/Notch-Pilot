@@ -28,7 +28,11 @@ does not pass the browser-download check.
 1. Use two disposable files with identical names, for example `One/Note.txt`
    and `Two/Note.txt`, and one empty folder. Give the files different synthetic
    contents. Open **File Shelf**; on macOS 15 and later, open its separate window
-   before switching to Finder.
+   before switching to Finder. Without the menu bar icon: quit any running instance,
+   then launch the test build with
+   `open -a "/path/to/Notch-Pilot.app" --args --file-shelf`. On macOS 15
+   or later, the shelf window should open directly. Without the argument,
+   the app should still start in the menu bar only.
 2. Drag the two files from Finder. Both references should appear, with different
    folder hints. Add one file again: no duplicate reference should appear. Try
    the empty folder: no reference should be added. Use the file chooser as a

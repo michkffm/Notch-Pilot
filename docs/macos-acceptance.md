@@ -31,7 +31,11 @@ Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
 1. Verwende zwei eigens angelegte Dateien gleichen Namens, etwa
    `Eins/Notiz.txt` und `Zwei/Notiz.txt`, mit unterschiedlichen Beispielinhalten
    sowie einen leeren Testordner. Öffne die **Dateiablage**. Ab macOS 15 öffne
-   vor dem Wechsel zum Finder das separate Ablagefenster.
+   vor dem Wechsel zum Finder das separate Ablagefenster. Ohne Menüleistensymbol: Beende
+   eine laufende Instanz und starte den Testbuild mit
+   `open -a "/Pfad/zu/Notch-Pilot.app" --args --file-shelf`. Ab macOS 15
+   soll das Ablagefenster direkt erscheinen. Ohne den Parameter soll der
+   Start unverändert nur das Menüleistensymbol anzeigen.
 2. Ziehe beide Dateien aus dem Finder auf die Ablage. Beide Verweise sollten
    mit unterschiedlichen Ordnerhinweisen erscheinen. Ziehe eine Datei
    nochmals hinein: Es sollte kein doppelter Eintrag entstehen. Ein leerer
