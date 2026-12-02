@@ -13,6 +13,9 @@ private final class ShelfSession {
 
     private(set) var shelf = FileShelf()
     private(set) var lastIntake: FileShelf.Intake?
+    private(set) var unavailableReference: URL?
+    private(set) var checkingReference = false
+    @ObservationIgnored private var revealCandidate: URL?
     @ObservationIgnored private var picker: NSOpenPanel?
     var hasRoom: Bool { shelf.items.count < FileShelf.capacity }
 
@@ -25,12 +28,40 @@ private final class ShelfSession {
 
     func remove(_ url: URL) {
         shelf.remove(url)
+        if unavailableReference == url { unavailableReference = nil }
+        if revealCandidate == url { revealCandidate = nil }
         lastIntake = nil
     }
 
     func clear() {
         shelf.clear()
+        unavailableReference = nil
+        revealCandidate = nil
         lastIntake = nil
+    }
+
+    func reveal(_ url: URL) {
+        guard !checkingReference, shelf.items.contains(url) else { return }
+        checkingReference = true
+        revealCandidate = url
+        unavailableReference = nil
+        Task { [weak self] in
+            let exists = await Task.detached(priority: .userInitiated) {
+                ShelfReferenceAvailability.canReveal(url)
+            }.value
+            guard let self else { return }
+            defer {
+                self.checkingReference = false
+                self.revealCandidate = nil
+            }
+            // Do not reveal an entry that was removed while the check was in flight.
+            guard self.revealCandidate == url, self.shelf.items.contains(url) else { return }
+            if exists {
+                NSWorkspace.shared.activateFileViewerSelecting([url])
+            } else {
+                self.unavailableReference = url
+            }
+        }
     }
 
     func chooseFiles() {
@@ -47,6 +78,15 @@ private final class ShelfSession {
             guard answer == .OK else { return }
             _ = self.accept(active.urls)
         }
+    }
+}
+
+/// Inspect metadata only, and only on a user's explicit Finder action.
+enum ShelfReferenceAvailability {
+    static func canReveal(_ reference: URL) -> Bool {
+        guard reference.isFileURL else { return false }
+        var directory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: reference.path, isDirectory: &directory) && !directory.boolValue
     }
 }
 
@@ -240,6 +280,11 @@ struct FileShelfPanel: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: url.lastPathComponent)
                                         .lineLimit(1).truncationMode(.middle)
+                                    if model.unavailableReference == url {
+                                        Text("Datei am gespeicherten Ort nicht erreichbar")
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                    }
                                     if repeatedNames.contains(url.lastPathComponent) {
                                         let folder = (url.path as NSString).deletingLastPathComponent
                                         Text(verbatim: folder)
@@ -253,13 +298,14 @@ struct FileShelfPanel: View {
                                 .overlay { ShelfDragSource(url: url).accessibilityHidden(true) }
                                 Spacer(minLength: 0)
                                 Button {
-                                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                                    model.reveal(url)
                                 } label: {
                                     Label("Im Finder anzeigen", systemImage: "folder")
                                         .labelStyle(.iconOnly)
                                 }
                                 .buttonStyle(.borderless)
                                 .help("Im Finder anzeigen")
+                                .disabled(model.checkingReference)
                                 Button { model.remove(url) } label: {
                                     Image(systemName: "xmark.circle").accessibilityLabel("Aus Ablage entfernen")
                                 }

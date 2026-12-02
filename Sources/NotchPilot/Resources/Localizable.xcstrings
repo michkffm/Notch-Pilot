@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Datei am gespeicherten Ort nicht erreichbar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File unavailable at its saved location"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier inaccessible à son emplacement enregistré"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El archivo no está disponible en la ubicación guardada"
+          }
+        }
+      }
+    },
     "Dashboard als Fenster öffnen": {
       "localizations": {
         "en": {
