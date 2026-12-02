@@ -59,7 +59,8 @@ struct BatterySnapshot: Equatable {
     }
 }
 
-private final class PowerEventContext: Sendable {
+@MainActor
+private final class PowerEventContext {
     let update: @MainActor () -> Void
 
     init(_ update: @escaping @MainActor () -> Void) {
