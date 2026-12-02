@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 /// Geometry in global AppKit screen coordinates (points, y increasing upward).
 public enum NotchGeometry {
