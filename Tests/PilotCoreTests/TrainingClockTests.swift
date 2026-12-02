@@ -21,6 +21,41 @@ final class TrainingClockTests: XCTestCase {
         XCTAssertEqual(plan.phases.reduce(0) { $0 + $1.seconds }, 115 * 60)
     }
 
+    func testFocusWakeUsesOriginalPhaseBoundariesAndFinishesWithoutAnotherBreak() throws {
+        let phases = try XCTUnwrap(TrainingPlan.focusPreset).phases
+        XCTAssertNil(TrainingPlan.nextPhase(in: phases, after: 0, deadline: .seconds(1500), at: .seconds(1499)))
+        let firstBreak = try XCTUnwrap(TrainingPlan.nextPhase(in: phases, after: 0,
+                                                            deadline: .seconds(1500), at: .seconds(1500)))
+        XCTAssertEqual(phases[firstBreak.index].kind, .rest)
+        XCTAssertEqual(firstBreak.startedAt, .seconds(1500))
+        let afterSleep = try XCTUnwrap(TrainingPlan.nextPhase(in: phases, after: 0,
+                                                            deadline: .seconds(1500), at: .seconds(1840)))
+        XCTAssertEqual(phases[afterSleep.index].round, 2)
+        XCTAssertEqual(phases[afterSleep.index].kind, .work)
+        XCTAssertEqual(afterSleep.startedAt, .seconds(1800))
+        XCTAssertNil(TrainingPlan.nextPhase(in: phases, after: 0, deadline: .seconds(1500), at: .seconds(6900)))
+        XCTAssertNil(TrainingPlan.nextPhase(in: phases, after: 6, deadline: .seconds(6900), at: .seconds(6900)))
+    }
+
+    func testFocusBreakAnchorsToTheResumedTimerAndCancelledDeadlinesStayInvalid() throws {
+        let phases = try XCTUnwrap(TrainingPlan.focusPreset).phases
+        var controls = TimeControls()
+        XCTAssertTrue(controls.startTimer(seconds: phases[0].seconds, at: .zero))
+        XCTAssertTrue(controls.pauseTimer(at: .seconds(600)))
+        XCTAssertTrue(controls.resumeTimer(at: .seconds(9000)))
+        XCTAssertFalse(controls.finishTimer(expectedDeadline: .seconds(1500), at: .seconds(9001)))
+        let nextDeadline = try XCTUnwrap(controls.countdown.deadline)
+        XCTAssertEqual(nextDeadline, .seconds(9900))
+        XCTAssertTrue(controls.finishTimer(expectedDeadline: nextDeadline, at: nextDeadline))
+        let next = try XCTUnwrap(TrainingPlan.nextPhase(in: phases, after: 0, deadline: nextDeadline, at: nextDeadline))
+        XCTAssertEqual(phases[next.index].kind, .rest)
+        XCTAssertTrue(controls.startTimer(seconds: phases[next.index].seconds, at: next.startedAt))
+        let breakDeadline = try XCTUnwrap(controls.countdown.deadline)
+        XCTAssertEqual(breakDeadline, .seconds(10200))
+        XCTAssertTrue(controls.cancelTimer(at: .seconds(9910)))
+        XCTAssertFalse(controls.finishTimer(expectedDeadline: breakDeadline, at: breakDeadline))
+    }
+
     func testPlansAcceptWorkWithoutRestAndRejectInvalidInputs() throws {
         let plan = try XCTUnwrap(TrainingPlan(work: 50, rest: 0, rounds: 3))
         XCTAssertEqual(plan.phases.map(\.seconds), [50, 50, 50])
