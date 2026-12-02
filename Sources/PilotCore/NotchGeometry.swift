@@ -29,6 +29,23 @@ public enum NotchGeometry {
         return CGRect(x: left.maxX, y: bottom, width: width, height: topInset)
     }
 
+    /// A compact preview below the measured camera housing, never over the menu bar.
+    /// Pass the current visible frame (not a cached one): Dock and menu bar settings can change it.
+    public static func compactPreviewFrame(housing: CGRect, visibleFrame: CGRect) -> CGRect? {
+        guard valid(housing), valid(visibleFrame) else { return nil }
+
+        let height: CGFloat = 36
+        let sidePadding: CGFloat = 10
+        let gap: CGFloat = 4
+        let top = min(housing.minY, visibleFrame.maxY) - gap
+        let frame = CGRect(x: housing.minX - sidePadding, y: top - height,
+                           width: housing.width + 2 * sidePadding, height: height)
+        guard valid(frame), frame.maxY < housing.minY,
+              frame.minX >= visibleFrame.minX, frame.maxX <= visibleFrame.maxX,
+              frame.minY >= visibleFrame.minY, frame.maxY <= visibleFrame.maxY else { return nil }
+        return frame
+    }
+
     private static func valid(_ rect: CGRect) -> Bool {
         rect.origin.x.isFinite && rect.origin.y.isFinite &&
         rect.size.width.isFinite && rect.size.height.isFinite &&

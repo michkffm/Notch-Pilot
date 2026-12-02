@@ -28,6 +28,37 @@ final class NotchGeometryTests: XCTestCase {
                                            topLeft: nil, topRight: right))
     }
 
+    func testCompactPreviewFollowsAsymmetricHardwareNotScreenCenter() {
+        let housing = CGRect(x: -862, y: 1064, width: 202, height: 38)
+        let visible = CGRect(x: -1470, y: 148, width: 1470, height: 916)
+
+        let frame = NotchGeometry.compactPreviewFrame(housing: housing, visibleFrame: visible)
+        XCTAssertEqual(frame, CGRect(x: -872, y: 1024, width: 222, height: 36))
+        XCTAssertEqual(frame?.midX, housing.midX)
+    }
+
+    func testCompactPreviewStaysBelowMenuBarEvenWhenVisibleFrameIsTaller() {
+        let housing = CGRect(x: 600, y: 870, width: 240, height: 30)
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        XCTAssertEqual(NotchGeometry.compactPreviewFrame(housing: housing, visibleFrame: screen)?.maxY, 866)
+
+        let lowerVisible = CGRect(x: 0, y: 0, width: 1440, height: 852)
+        XCTAssertEqual(NotchGeometry.compactPreviewFrame(housing: housing, visibleFrame: lowerVisible)?.maxY, 848)
+    }
+
+    func testCompactPreviewDoesNotShiftAwayFromHousingOrClip() {
+        let housing = CGRect(x: 600, y: 870, width: 240, height: 30)
+        for visible in [
+            CGRect(x: 595, y: 0, width: 500, height: 870),
+            CGRect(x: 0, y: 835, width: 1440, height: 35),
+            CGRect(x: -1440, y: 0, width: 1440, height: 870),
+            CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 870),
+        ] {
+            XCTAssertNil(NotchGeometry.compactPreviewFrame(housing: housing, visibleFrame: visible))
+        }
+        XCTAssertNil(NotchGeometry.compactPreviewFrame(housing: .zero, visibleFrame: .zero))
+    }
+
     func testMalformedAreaDoesNotProduceAnOverlayAnchor() {
         let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
         let validRight = CGRect(x: 840, y: 870, width: 600, height: 30)
