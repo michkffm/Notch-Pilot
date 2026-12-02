@@ -2,6 +2,7 @@
 import CoreFoundation
 import Foundation
 import IOKit.ps
+import Observation
 #if SWIFT_PACKAGE
 import PilotCore
 #endif
@@ -38,52 +39,70 @@ struct BatterySnapshot: Equatable {
         return nil
     }
 
-    /// A run-loop event source, active only while a panel is observing it.
+    /// Subscribes on the main run loop. The returned action removes the source synchronously.
     @MainActor
-    static func changes() -> AsyncStream<Void> {
-        let (events, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        let box = Unmanaged.passRetained(PowerEventContext(continuation))
-        let pointer = box.toOpaque()
+    static func observe(_ update: @escaping @MainActor () -> Void) -> (@MainActor () -> Void)? {
+        let context = Unmanaged.passRetained(PowerEventContext(update))
         guard let source = IOPSNotificationCreateRunLoopSource({ rawContext in
-            if let rawContext {
-                Unmanaged<PowerEventContext>.fromOpaque(rawContext)
-                    .takeUnretainedValue().continuation.yield()
-            }
-        }, pointer)?.takeRetainedValue() else {
-            box.release()
-            continuation.finish()
-            return events
+            guard let rawContext else { return }
+            let box = Unmanaged<PowerEventContext>.fromOpaque(rawContext).takeUnretainedValue()
+            MainActor.assumeIsolated { box.update() }
+        }, context.toOpaque())?.takeRetainedValue() else {
+            context.release()
+            return nil
         }
-        let observer = PowerEventObserver(source: source, context: box)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, CFRunLoopMode.defaultMode)
-        continuation.onTermination = { _ in
-            Task { @MainActor in observer.invalidate() }
+        return {
+            CFRunLoopSourceInvalidate(source)
+            context.release()
         }
-        return events
     }
 }
 
-private final class PowerEventContext {
-    let continuation: AsyncStream<Void>.Continuation
+private final class PowerEventContext: Sendable {
+    let update: @MainActor () -> Void
 
-    init(_ continuation: AsyncStream<Void>.Continuation) {
-        self.continuation = continuation
+    init(_ update: @escaping @MainActor () -> Void) {
+        self.update = update
     }
 }
 
 @MainActor
-private final class PowerEventObserver {
-    private let source: CFRunLoopSource
-    private let context: Unmanaged<PowerEventContext>
+@Observable
+final class BatteryMonitor {
+    static let shared = BatteryMonitor()
+    private(set) var snapshot: BatterySnapshot?
+    @ObservationIgnored private var panels: Set<UUID> = []
+    @ObservationIgnored private var stop: (@MainActor () -> Void)?
+    private let read: @MainActor () -> BatterySnapshot?
+    private let observe: @MainActor (@escaping @MainActor () -> Void) -> (@MainActor () -> Void)?
 
-    init(source: CFRunLoopSource, context: Unmanaged<PowerEventContext>) {
-        self.source = source
-        self.context = context
+    init(
+        read: @escaping @MainActor () -> BatterySnapshot? = { BatterySnapshot.read() },
+        observe: @escaping @MainActor (@escaping @MainActor () -> Void) -> (@MainActor () -> Void)? =
+            { BatterySnapshot.observe($0) }
+    ) {
+        self.read = read
+        self.observe = observe
     }
 
-    func invalidate() {
-        CFRunLoopSourceInvalidate(source)
-        context.release()
+    func attach(_ panel: UUID) {
+        guard panels.insert(panel).inserted, panels.count == 1 else { return }
+        stop = observe { [weak self] in self?.refresh() }
+        refresh()
+    }
+
+    func detach(_ panel: UUID) {
+        guard panels.remove(panel) != nil, panels.isEmpty else { return }
+        stop?()
+        stop = nil
+        snapshot = nil
+    }
+
+    private func refresh() {
+        guard !panels.isEmpty else { return }
+        let next = read()
+        if next != snapshot { snapshot = next }
     }
 }
 #endif

@@ -238,7 +238,9 @@ struct PilotPanel: View {
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("lastTimerSeconds") private var lastTimerSeconds = 300
     @State private var page = Page.timer
-    @State private var battery: BatterySnapshot?
+    @State private var batteryPanelID = UUID()
+    private let batteryMonitor = BatteryMonitor.shared
+    private var battery: BatterySnapshot? { batteryMonitor.snapshot }
     @State private var customTime = false
     @State private var minutes = ""
     @State private var seconds = ""
@@ -299,12 +301,8 @@ struct PilotPanel: View {
             if before != nil && after != nil && blinkBattery { startPulse(isPower: true) }
         }
         .task(id: pulse) { await pulseAttention() }
-        .task {
-            battery = BatterySnapshot.read()
-            for await _ in BatterySnapshot.changes() {
-                battery = BatterySnapshot.read()
-            }
-        }
+        .onAppear { batteryMonitor.attach(batteryPanelID) }
+        .onDisappear { batteryMonitor.detach(batteryPanelID) }
     }
 
     @MainActor

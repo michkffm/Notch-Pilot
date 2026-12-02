@@ -25,6 +25,16 @@ jobs:
         run: python3 scripts/check-localizations.py
       - name: Test the timer, battery, and music command flow
         run: swift test
+      - name: Verify one shared battery observer across panels
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d "$RUNNER_TEMP/notch-battery.XXXXXXXX")"
+          trap 'rm -r -- "$temp"' EXIT
+          xcrun swiftc -parse-as-library Sources/PilotCore/BatteryLevel.swift \
+            Sources/NotchPilot/BatterySnapshot.swift scripts/check-shared-battery.swift \
+            -o "$temp/check-shared-battery"
+          "$temp/check-shared-battery"
       - name: Check the native file shelf drop payload
         shell: bash
         run: |
