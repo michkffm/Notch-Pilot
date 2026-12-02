@@ -43,7 +43,7 @@ private enum DesktopMusic {
                 guard let player = NSRunningApplication(processIdentifier: processID),
                       player.bundleIdentifier == bundleID, !player.isTerminated else { return false }
                 if player.isFinishedLaunching { return true }
-                guard ContinuousClock.now < deadline else { throw MusicPlaybackError.timedOut }
+                guard ContinuousClock.now < deadline else { throw MusicPlaybackError.startupTimedOut }
                 // Only during this explicit action while the player is starting.
                 try await Task.sleep(for: .milliseconds(100))
             }
@@ -445,6 +445,7 @@ struct MusicControls: View {
         case .notInstalled: "Der gewählte Player ist nicht installiert."
         case .launchFailed: "Der gewählte Player konnte nicht geöffnet werden."
         case .notAuthorized: "Erlauben Sie die Steuerung des Players in Systemeinstellungen → Datenschutz & Sicherheit → Automation."
+        case .startupTimedOut: "Der Player war noch nicht bereit. Öffnen Sie ihn und versuchen Sie es erneut."
         case .timedOut: "Der Player hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut."
         case .commandFailed: "Der Player konnte den Befehl nicht ausführen. Prüfen Sie die Warteschlange."
         }

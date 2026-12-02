@@ -1739,6 +1739,28 @@
         }
       }
     },
+    "Der Player war noch nicht bereit. Öffnen Sie ihn und versuchen Sie es erneut.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The player was not ready yet. Open it and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reproductor aún no estaba listo. Ábralo e inténtelo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lecteur n’était pas encore prêt. Ouvrez-le et réessayez."
+          }
+        }
+      }
+    },
     "Der Player konnte den Befehl nicht ausführen. Prüfen Sie die Warteschlange.": {
       "localizations": {
         "en": {
