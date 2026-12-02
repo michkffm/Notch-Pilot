@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [ci/shelf-stale-row-8d89c64]
   workflow_dispatch:
 
 permissions:

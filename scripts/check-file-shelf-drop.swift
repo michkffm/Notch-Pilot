@@ -38,13 +38,15 @@ enum CheckFileShelfDrop {
             available: [.link, .copy]).isEmpty, "Non-file URLs and text should not be accepted")
         try check(ShelfDropPayload.fileURLs(in: board).isEmpty, "Non-file fixtures must not produce shelf references")
         board.clearContents()
-        guard let outgoing = ShelfDragPayload.pasteboardItem(for: first) else {
+        guard let outgoing = ShelfDragPayload.pasteboardItem(for: first, pressedURL: first) else {
             throw Failure(errorDescription: "Could not build a native drag item")
         }
         try check(outgoing.types == [.fileURL], "Outgoing drag must advertise only a native file URL")
         try check(board.writeObjects([outgoing]), "Could not write the outgoing fixture")
         try check(ShelfDropPayload.fileURLs(in: board) == [first], "Drag must point to the exact stored reference")
-        try check(ShelfDragPayload.pasteboardItem(for: web) == nil, "A web URL must not be advertised")
+        try check(ShelfDragPayload.pasteboardItem(for: second, pressedURL: first) == nil,
+            "An updated row must not drag a different file from the one pressed")
+        try check(ShelfDragPayload.pasteboardItem(for: web, pressedURL: web) == nil, "A web URL must not be advertised")
         try check(ShelfDragPayload.operation(for: .outsideApplication) == .copy, "Outgoing drag must be copy only")
         try check(ShelfDragPayload.operation(for: .withinApplication).isEmpty, "Internal drag should not be accepted")
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
