@@ -28,6 +28,7 @@ final class PilotTimeModel {
     private init() {}
 
     private var now: Duration { epoch.duration(to: .now) }
+    var timerStatus: TimeControls.TimerStatus { controls.timerStatus }
     var timerDeadline: Duration? { controls.countdown.deadline }
     var timerFinished: Bool { controls.timerFinished }
     var timerRemainingSeconds: Int { controls.remainingWholeSeconds(at: now) }
