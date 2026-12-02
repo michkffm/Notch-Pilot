@@ -111,3 +111,7 @@ On macOS 15 or later, you can also start the same dashboard in a regular
 window with `open -a "/path/to/Notch-Pilot.app" --args --dashboard`. Quit the
 app first. This tests the settings menu without clicking the menu bar icon.
 A regular launch does not open the dashboard window.
+
+On macOS 15 or later, the menu bar panel also offers **Settings → Open
+dashboard in a window**. Choose it twice: it should bring the existing
+dashboard to the front, without creating a duplicate window or timer.

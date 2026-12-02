@@ -6,6 +6,10 @@ import PilotCore
 import AppKit
 import SwiftUI
 
+private enum PilotWindow {
+    static let dashboard = "pilot.dashboard"
+}
+
 @main struct NotchPilotApp: App {
     @AppStorage("pilotLanguage") private var language = "de"
     private let launchDestination = LaunchDestination(arguments: ProcessInfo.processInfo.arguments.dropFirst())
@@ -21,8 +25,8 @@ import SwiftUI
         }
         .menuBarExtraStyle(.window)
         if #available(macOS 15, *) {
-            Window("Notch-Pilot", id: "pilot.dashboard") {
-                PilotPanel(time: time)
+            Window("Notch-Pilot", id: PilotWindow.dashboard) {
+                PilotPanel(time: time, inDashboardWindow: true)
                     .environment(\.locale, Locale(identifier: language))
             }
             .windowResizability(.contentSize)
@@ -246,6 +250,13 @@ struct PilotPanel: View {
     @State private var seconds = ""
     let time: PilotTimeModel
 
+    private let inDashboardWindow: Bool
+
+    init(time: PilotTimeModel, inDashboardWindow: Bool = false) {
+        self.time = time
+        self.inDashboardWindow = inDashboardWindow
+    }
+
     private var scheme: ColorScheme? {
         appearance == "dark" ? .dark : appearance == "light" ? .light : nil
     }
@@ -450,6 +461,14 @@ struct PilotPanel: View {
                     Text("System").tag("system")
                     Text("Hell").tag("light")
                     Text("Dunkel").tag("dark")
+                }
+                if #available(macOS 15, *), !inDashboardWindow {
+                    Button {
+                        openWindow(id: PilotWindow.dashboard)
+                        NSApp.activate()
+                    } label: {
+                        Label("Dashboard als Fenster öffnen", systemImage: "macwindow")
+                    }
                 }
                 Button {
                     notchPreviewUnavailable = !CompactNotchPreview.shared.show(time: time, locale: locale)
