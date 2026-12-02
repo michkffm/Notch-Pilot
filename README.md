@@ -232,11 +232,12 @@ pausieren, fortsetzen oder abbrechen, Restzeit abfragen, Stoppuhr starten oder s
 speichern. Menüleiste und Aktionen im App-Prozess verwenden denselben Zustand.
 Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
 
-Auf macOS ist der vorgesehene Ablauf, mit der jeweiligen Notch-Pilot-Aktion
-einen eigenen Kurzbefehl anzulegen. Dann lässt sich der gewählte Name mit Siri
-aufrufen. Ein eigener Name wie **Notch-Pilot Fünf-Minuten-Timer** vermeidet
-Verwechslungen mit Apples Uhr. Die Beispiele sind bis zum Gerätetest keine
-Bestätigung, dass die Sprachbefehle schon zuverlässig ausgelöst werden.
+Der aktuelle Build bringt vorkonfigurierte Timer-Kurzbefehle mit. In der
+Kurzbefehle-App erscheinen sie unter **Notch-Pilot**. Beispiele für Siri:
+„Timer mit Notch-Pilot starten“ oder „Restzeit in Notch-Pilot abfragen“.
+Die Erkennung gesprochener Befehle ist am Gerät noch nicht bestätigt.
+Für andere Aktionen kann ein eigener Kurzbefehl angelegt und mit seinem
+Namen aufgerufen werden.
 
 Für den Fokus-Timer: Öffne die aus dem aktuellen Quellcode gebaute App.
 Erstelle in **Kurzbefehle** einen neuen Kurzbefehl, füge die Notch-Pilot-Aktion

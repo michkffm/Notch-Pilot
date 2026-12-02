@@ -70,6 +70,27 @@ def check(path, languages):
     return len(rows), errors
 
 
+
+def check_shortcut_phrases(path, source):
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    rows = data["strings"]
+    app_name = "${applicationName}"
+    literals = re.findall(r'phrases: \["([^"]+)"\]', source.read_text(encoding="utf-8"))
+    expected = [phrase.replace(r"\(.applicationName)", app_name) for phrase in literals]
+    if data.get("sourceLanguage") != "de" or not expected or len(set(expected)) != len(expected) or set(rows) != set(expected):
+        raise ValueError("App Shortcuts catalog does not match the timer provider")
+    for phrase, row in rows.items():
+        if phrase.count(app_name) != 1:
+            raise ValueError(f"expected one app name in {phrase!r}")
+        for language in ("de", "en", "fr", "es"):
+            entry = row.get("localizations", {}).get(language, {}).get("stringSet", {})
+            values = entry.get("values")
+            if (entry.get("state") != "translated" or not isinstance(values, list) or not values
+                    or any(not isinstance(text, str) or text.count(app_name) != 1 for text in values)
+                    or (language == "de" and values != [phrase])):
+                raise ValueError(f"missing or invalid {language} shortcut for {phrase!r}")
+    return len(rows)
+
 def main():
     root = Path(__file__).resolve().parents[1] / "Sources" / "NotchPilot" / "Resources"
     catalogs = {
@@ -88,6 +109,13 @@ def main():
                 print(f"{name}: {error}", file=sys.stderr)
         else:
             print(f"{name}: {count} complete entries ({', '.join(languages)})")
+    try:
+        count = check_shortcut_phrases(root / "AppShortcuts.xcstrings", root.parent / "TimeIntents.swift")
+    except (OSError, AttributeError, KeyError, ValueError) as exc:
+        print(f"AppShortcuts.xcstrings: {exc}", file=sys.stderr)
+        failed = True
+    else:
+        print(f"AppShortcuts.xcstrings: {count} phrases (de, en, fr, es)")
     return int(failed)
 
 
