@@ -47,6 +47,20 @@ enum CheckFileShelfDrop {
         try check(ShelfDragPayload.pasteboardItem(for: web) == nil, "A web URL must not be advertised")
         try check(ShelfDragPayload.operation(for: .outsideApplication) == .copy, "Outgoing drag must be copy only")
         try check(ShelfDragPayload.operation(for: .withinApplication).isEmpty, "Internal drag should not be accepted")
+        let scratch = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        let original = scratch.appendingPathComponent("reference.txt")
+        let moved = scratch.appendingPathComponent("moved.txt")
+        try Data("fixture".utf8).write(to: original)
+        try check(ShelfReferenceAvailability.canReveal(original), "A present file should be revealable")
+        try FileManager.default.moveItem(at: original, to: moved)
+        try check(!ShelfReferenceAvailability.canReveal(original), "A moved file should be reported unavailable")
+        try check(!ShelfReferenceAvailability.canReveal(scratch), "A directory replacing a file is not a shelf file")
+        try FileManager.default.moveItem(at: moved, to: original)
+        try check(ShelfReferenceAvailability.canReveal(original), "A file returned to its original path should be revealable again")
+        try check(!ShelfReferenceAvailability.canReveal(web), "Never inspect a non-file URL")
+        print("Shelf reference availability passed: present, moved, directory, restored and non-file")
         print("AppKit shelf payload passed: isolated native drag, drop, reference round-trip and copy-only export")
     }
 
