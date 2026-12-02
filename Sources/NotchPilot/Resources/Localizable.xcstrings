@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Dashboard als Fenster öffnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open dashboard in a window"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le tableau de bord dans une fenêtre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el panel en una ventana"
+          }
+        }
+      }
+    },
     "Notch-Vorschau anzeigen": {
       "localizations": {
         "en": {

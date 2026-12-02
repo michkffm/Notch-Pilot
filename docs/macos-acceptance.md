@@ -123,3 +123,8 @@ Alternativ kannst du ab macOS 15 das unveränderte Dashboard per
 `open -a "/Pfad/zu/Notch-Pilot.app" --args --dashboard` als normales Fenster
 starten. Die App muss vorher beendet sein. Das prüft das Zahnradmenü ohne den
 Klick auf das Menüleistensymbol. Der normale Start öffnet kein Dashboard-Fenster.
+
+Das Dashboard lässt sich ab macOS 15 aus dem Menüleistenfenster auch über
+**Zahnrad → Dashboard als Fenster öffnen** öffnen. Den Punkt zweimal
+aufrufen: Das vorhandene Fenster soll nach vorn kommen, ohne eine zweite
+Kopie oder einen zweiten Timer zu erzeugen.
