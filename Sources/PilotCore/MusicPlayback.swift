@@ -77,6 +77,8 @@ public struct MusicPlayback {
         try Task.checkCancellation()
         let result = try await send(outbound, target)
         try Task.checkCancellation()
+        // A late reply must not describe a player that has since exited or restarted.
+        guard runningProcessID() == target else { return .notRunning }
         return result
     }
 }
