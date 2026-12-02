@@ -118,4 +118,39 @@ struct ResumePilotTimerIntent: AppIntent {
         return .result(dialog: "Es ist kein Notch-Pilot-Timer pausiert.")
     }
 }
+
+struct PilotTimerShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: StartPilotTimerIntent(),
+            phrases: ["Timer mit \(.applicationName) starten"],
+            shortTitle: "Timer starten",
+            systemImageName: "timer"
+        )
+        AppShortcut(
+            intent: PausePilotTimerIntent(),
+            phrases: ["Timer in \(.applicationName) pausieren"],
+            shortTitle: "Pause",
+            systemImageName: "pause.fill"
+        )
+        AppShortcut(
+            intent: ResumePilotTimerIntent(),
+            phrases: ["Timer in \(.applicationName) fortsetzen"],
+            shortTitle: "Fortsetzen",
+            systemImageName: "play.fill"
+        )
+        AppShortcut(
+            intent: CancelPilotTimerIntent(),
+            phrases: ["Timer in \(.applicationName) abbrechen"],
+            shortTitle: "Abbrechen",
+            systemImageName: "xmark.circle"
+        )
+        AppShortcut(
+            intent: PilotTimerRemainingIntent(),
+            phrases: ["Restzeit in \(.applicationName) abfragen"],
+            shortTitle: "Restzeit",
+            systemImageName: "hourglass"
+        )
+    }
+}
 #endif
