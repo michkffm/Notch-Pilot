@@ -1,0 +1,81 @@
+name: Battery actor candidate
+
+'on':
+  push:
+    branches: [ci/battery-actor-97801bf]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify German, English, French, and Spanish localization coverage
+        run: python3 scripts/check-localizations.py
+      - name: Test the timer, battery, and music command flow
+        run: swift test
+      - name: Verify one shared battery observer across panels
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d "$RUNNER_TEMP/notch-battery.XXXXXXXX")"
+          trap 'rm -r -- "$temp"' EXIT
+          xcrun swiftc -swift-version 6 -warnings-as-errors -parse-as-library Sources/PilotCore/BatteryLevel.swift \
+            Sources/NotchPilot/BatterySnapshot.swift scripts/check-shared-battery.swift \
+            -o "$temp/check-shared-battery"
+          "$temp/check-shared-battery"
+      - name: Check the native file shelf drop payload
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d "$RUNNER_TEMP/notch-drop.XXXXXXXX")"
+          trap 'rm -r -- "$temp"' EXIT
+          xcrun swiftc -parse-as-library Sources/PilotCore/FileShelf.swift \
+            Sources/NotchPilot/FileShelfPanel.swift scripts/check-file-shelf-drop.swift \
+            -o "$temp/check-file-shelf-drop"
+          "$temp/check-file-shelf-drop"
+      - name: Test the documented local build without Developer ID
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$(mktemp -d "$RUNNER_TEMP/notch-pilot local.XXXXXXXX")"
+          trap 'rm -r -- "$output"' EXIT
+          bash scripts/build-local-app.sh "$output"
+          set -- "$output"/Notch-Pilot-local.*/Notch-Pilot.app
+          test "$#" -eq 1
+          app="$1"
+          test "$(/usr/bin/lipo -archs "$app/Contents/MacOS/Notch-Pilot")" = arm64
+          /usr/bin/codesign --verify --strict --deep "$app"
+          metadata="$app/Contents/Resources/Metadata.appintents"
+          test -d "$metadata"
+          test -n "$(/usr/libexec/PlistBuddy -c 'Print :NSAppleEventsUsageDescription' "$app/Contents/Info.plist")"
+          /usr/bin/codesign --display --entitlements - --xml "$app" | /usr/bin/plutil -convert xml1 -o "$output/entitlements.plist" -
+          python3 - "$output/entitlements.plist" <<'PY'
+          import plistlib
+          import sys
+          from pathlib import Path
+          actual = plistlib.loads(Path(sys.argv[1]).read_bytes())
+          expected = plistlib.loads(Path('Sources/NotchPilot/NotchPilot.entitlements').read_bytes())
+          if actual != expected:
+              raise SystemExit('Unexpected local build entitlements')
+          PY
+          for intent in StartPilotTimerIntent CancelPilotTimerIntent StartPilotStopwatchIntent \
+            StopPilotStopwatchIntent RecordPilotLapIntent PilotTimerRemainingIntent \
+            PausePilotTimerIntent ResumePilotTimerIntent StartPilotFocusIntent; do
+            grep -Raq -- "$intent" "$metadata" || { printf 'Missing App Intent: %s\n' "$intent" >&2; exit 1; }
+          done
+          printf 'Compiled App Shortcuts assets:\n'
+          assets="$(find "$app/Contents/Resources" -iname '*appshortcuts*' -print)"
+          printf '%s\n' "$assets"
+          test -n "$assets"
