@@ -21,7 +21,10 @@ final class PilotTimeModel {
     private var trainingPhases: [TrainingPlan.Phase] = []
     private var trainingIndex = 0
     private(set) var trainingFinished = false
-    private(set) var trainingIsTabata = false
+    private enum IntervalMode { case hiit, tabata, focus }
+    private var intervalMode: IntervalMode?
+    var trainingIsTabata: Bool { intervalMode == .tabata }
+    var trainingIsFocus: Bool { intervalMode == .focus }
     private init() {}
 
     private var now: Duration { epoch.duration(to: .now) }
@@ -44,16 +47,26 @@ final class PilotTimeModel {
     }
 
     func beginTraining(_ plan: TrainingPlan, tabata: Bool) -> Bool {
+        beginIntervals(plan, mode: tabata ? .tabata : .hiit)
+    }
+
+    @discardableResult
+    func beginFocus() -> Bool {
+        guard let plan = TrainingPlan.focusPreset else { return false }
+        return beginIntervals(plan, mode: .focus)
+    }
+
+    private func beginIntervals(_ plan: TrainingPlan, mode: IntervalMode) -> Bool {
         let phases = plan.phases
-        guard let first = phases.first else { return false }
-        trainingIsTabata = tabata
+        guard controls.countdown.deadline == nil, !timerPaused,
+              let first = phases.first, controls.startTimer(seconds: first.seconds, at: now) else { return false }
+        intervalMode = mode
         trainingPhases = phases
         trainingIndex = 0
         trainingFinished = false
         PilotAudio.shared.silence()
-        guard controls.startTimer(seconds: first.seconds, at: now) else { return false }
         scheduleTimer()
-        speakPhase(first)
+        if mode != .focus { speakPhase(first) }
         return true
     }
 
@@ -67,6 +80,7 @@ final class PilotTimeModel {
     func startTimer(seconds: Int) -> Bool {
         guard controls.startTimer(seconds: seconds, at: now) else { return false }
         trainingPhases = []
+        intervalMode = nil
         trainingFinished = false
         PilotAudio.shared.silence()
         scheduleTimer()
@@ -126,15 +140,19 @@ final class PilotTimeModel {
                 if end > current {
                     _ = controls.startTimer(seconds: phase.seconds, at: start)
                     scheduleTimer()
-                    speakPhase(phase)
+                    if trainingIsFocus { chimeIfEnabled() } else { speakPhase(phase) }
                     return
                 }
                 start = end
                 trainingIndex += 1
             }
             trainingFinished = true
-            speakPhase(nil)
+            if !trainingIsFocus { speakPhase(nil) }
         }
+        chimeIfEnabled()
+    }
+
+    private func chimeIfEnabled() {
         if UserDefaults.standard.object(forKey: Self.completionSoundKey) as? Bool ?? true {
             PilotAudio.shared.chime()
         }
@@ -183,6 +201,7 @@ final class PilotTimeModel {
         cueWake?.cancel()
         cueWake = nil
         trainingPhases = []
+        intervalMode = nil
         trainingFinished = false
         PilotAudio.shared.silence()
         return controls.cancelTimer(at: now)

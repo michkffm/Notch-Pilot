@@ -415,6 +415,16 @@ struct PilotPanel: View {
 
     private var timerCard: some View {
         VStack(spacing: 11) {
+            if time.trainingIsFocus, let phase = time.trainingPhase {
+                VStack(spacing: 2) {
+                    Label(phase.kind == .work ? "Fokusphase" : "Kurze Pause",
+                          systemImage: phase.kind == .work ? "scope" : "cup.and.saucer")
+                        .font(.headline)
+                    Text("Block \(phase.round) von \(phase.rounds)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
             if time.timerDeadline != nil {
                 TimelineView(.periodic(from: .now, by: animateTicks ? 0.5 : 1)) { context in
                     timerDial(time.timerRemaining, total: time.timerTotal, status: "Restzeit",
@@ -423,7 +433,8 @@ struct PilotPanel: View {
             } else if time.timerPaused {
                 timerDial(time.timerRemaining, total: time.timerTotal, status: "Pausiert")
             } else if time.timerFinished {
-                timerDial(.zero, total: time.timerTotal, status: "Zeit abgelaufen")
+                timerDial(.zero, total: time.timerTotal,
+                          status: time.trainingIsFocus ? "Fokus beendet" : "Zeit abgelaufen")
             } else {
                 let saved = Duration.seconds(lastTimerSeconds)
                 timerDial(saved, total: saved, status: "Bereit")
@@ -486,6 +497,15 @@ struct PilotPanel: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(timerAccent)
+
+                    Button {
+                        if time.beginFocus() { customTime = false }
+                    } label: {
+                        Label("Fokus 25/5 starten", systemImage: "scope")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .help("Vier Fokusblöcke mit je 25 Minuten und 5 Minuten Pause dazwischen.")
                 }
             }
         }
@@ -607,7 +627,7 @@ private struct TrainingPanel: View {
 
     var body: some View {
         VStack(spacing: 9) {
-            if let phase = time.trainingPhase {
+            if let phase = time.trainingPhase, !time.trainingIsFocus {
                 HStack {
                     Label(phaseText(phase.kind), systemImage: phase.kind == .work ? "flame" : "clock")
                         .font(.headline)
@@ -641,7 +661,7 @@ private struct TrainingPanel: View {
                     .tint(palette.color(.header))
                 }
             } else {
-                if time.trainingFinished {
+                if time.trainingFinished, !time.trainingIsFocus {
                     Label("Training beendet", systemImage: "checkmark.circle")
                         .foregroundStyle(.secondary)
                 }
