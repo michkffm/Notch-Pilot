@@ -29,6 +29,7 @@ final class PilotTimeModel {
 
     private var now: Duration { epoch.duration(to: .now) }
     var timerStatus: TimeControls.TimerStatus { controls.timerStatus }
+    var canStartNewTimer: Bool { controls.canStartNewTimer }
     var timerDeadline: Duration? { controls.countdown.deadline }
     var timerFinished: Bool { controls.timerFinished }
     var timerRemainingSeconds: Int { controls.remainingWholeSeconds(at: now) }
@@ -59,8 +60,8 @@ final class PilotTimeModel {
 
     private func beginIntervals(_ plan: TrainingPlan, mode: IntervalMode) -> Bool {
         let phases = plan.phases
-        guard controls.countdown.deadline == nil, !timerPaused,
-              let first = phases.first, controls.startTimer(seconds: first.seconds, at: now) else { return false }
+        guard let first = phases.first,
+              controls.startNewTimer(seconds: first.seconds, at: now) else { return false }
         intervalMode = mode
         trainingPhases = phases
         trainingIndex = 0
@@ -79,7 +80,7 @@ final class PilotTimeModel {
 
     @discardableResult
     func startTimer(seconds: Int) -> Bool {
-        guard controls.startTimer(seconds: seconds, at: now) else { return false }
+        guard controls.startNewTimer(seconds: seconds, at: now) else { return false }
         trainingPhases = []
         intervalMode = nil
         trainingFinished = false

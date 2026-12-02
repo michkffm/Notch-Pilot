@@ -19,6 +19,24 @@ final class TimeControlsTests: XCTestCase {
         XCTAssertEqual(time.timerStatus, .idle)
     }
 
+    func testNewTimerCannotOverwriteRunningOrPausedSession() {
+        var time = TimeControls()
+        XCTAssertTrue(time.canStartNewTimer)
+        XCTAssertTrue(time.startNewTimer(seconds: 30, at: .zero))
+        XCTAssertFalse(time.canStartNewTimer)
+        XCTAssertFalse(time.startNewTimer(seconds: 60, at: .seconds(2)))
+        XCTAssertEqual(time.countdown.deadline, .seconds(30))
+        XCTAssertTrue(time.pauseTimer(at: .seconds(5)))
+        XCTAssertFalse(time.canStartNewTimer)
+        XCTAssertFalse(time.startNewTimer(seconds: 60, at: .seconds(10)))
+        XCTAssertEqual(time.remaining(at: .seconds(10)), .seconds(25))
+        XCTAssertTrue(time.resumeTimer(at: .seconds(10)))
+        XCTAssertTrue(time.finishTimer(expectedDeadline: .seconds(35), at: .seconds(35)))
+        XCTAssertTrue(time.canStartNewTimer)
+        XCTAssertTrue(time.startNewTimer(seconds: 60, at: .seconds(36)))
+        XCTAssertEqual(time.countdown.deadline, .seconds(96))
+    }
+
     func testInvalidDurationDoesNotReplaceRunningTimer() {
         var time = TimeControls()
         XCTAssertTrue(time.startTimer(minutes: 5, at: .seconds(10)))
