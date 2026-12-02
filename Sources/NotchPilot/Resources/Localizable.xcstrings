@@ -1,6 +1,50 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Fokus 25/5 gestartet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus 25/5 started."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session de concentration 25/5 lancée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión de concentración 25/5 iniciada."
+          }
+        }
+      }
+    },
+    "Beenden Sie zuerst den laufenden oder pausierten Notch-Pilot-Timer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the active or paused Notch-Pilot timer first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêtez d’abord le minuteur Notch-Pilot en cours ou en pause."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detén primero el temporizador de Notch-Pilot que está activo o en pausa."
+          }
+        }
+      }
+    },
     "Fokusphase": {
       "localizations": {
         "en": {

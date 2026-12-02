@@ -20,6 +20,17 @@ struct StartPilotTimerIntent: AppIntent {
     }
 }
 
+struct StartPilotFocusIntent: AppIntent {
+    static let title: LocalizedStringResource = "Fokus 25/5 starten"
+    static let description: IntentDescription? = IntentDescription("Vier Fokusblöcke mit je 25 Minuten und 5 Minuten Pause dazwischen.")
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        if PilotTimeModel.shared.beginFocus() { return .result(dialog: "Fokus 25/5 gestartet.") }
+        return .result(dialog: "Beenden Sie zuerst den laufenden oder pausierten Notch-Pilot-Timer.")
+    }
+}
+
 struct CancelPilotTimerIntent: AppIntent {
     static let title: LocalizedStringResource = "Notch-Pilot-Timer abbrechen"
 
