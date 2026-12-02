@@ -1,6 +1,17 @@
 /// Shared commands for uses such as the menu bar and Shortcuts.
 /// The caller supplies monotonic time, so views and actions agree.
 public struct TimeControls {
+    public enum TimerStatus: Equatable {
+        case idle, running, paused, finished
+    }
+
+    /// Command state only: no time sampling or second-by-second updates.
+    public var timerStatus: TimerStatus {
+        if pausedRemaining != nil { return .paused }
+        if countdown.deadline != nil { return .running }
+        return timerFinished ? .finished : .idle
+    }
+
     public private(set) var countdown = Countdown()
     public private(set) var stopwatch = Stopwatch()
     public private(set) var timerFinished = false

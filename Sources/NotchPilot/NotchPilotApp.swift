@@ -77,7 +77,7 @@ private final class CompactNotchPreview: NSObject {
     private var panel: NSPanel?
     private var dismissal: Task<Void, Never>?
 
-    func show(timerSymbol: String) -> Bool {
+    func show(time: PilotTimeModel, locale: Locale) -> Bool {
         hide()
         // Do not reach onto another screen when the primary display has no housing.
         guard let screen = NSScreen.screens.first,
@@ -97,18 +97,13 @@ private final class CompactNotchPreview: NSObject {
         preview.collectionBehavior = [.transient, .ignoresCycle]
         preview.animationBehavior = .none
         preview.contentView = NSHostingView(rootView:
-            HStack(spacing: 8) {
-                Image(systemName: timerSymbol)
-                    .foregroundStyle(.orange)
-                    .accessibilityHidden(true)
-                Text(verbatim: "Notch-Pilot")
-                    .lineLimit(1)
-            }
-            .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .frame(width: frame.width, height: frame.height)
-            .background(.black, in: RoundedRectangle(cornerRadius: 13))
+            CompactNotchTimerStatus(time: time)
+                .environment(\.locale, locale)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .frame(width: frame.width, height: frame.height)
+                .background(.black, in: RoundedRectangle(cornerRadius: 13))
         )
         preview.setFrame(frame, display: false)
         panel = preview
@@ -140,6 +135,39 @@ private final class CompactNotchPreview: NSObject {
         NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
         NSWorkspace.shared.notificationCenter.removeObserver(self, name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         panel.orderOut(nil)
+    }
+}
+
+private struct CompactNotchTimerStatus: View {
+    let time: PilotTimeModel
+
+    private var symbol: String {
+        switch time.timerStatus {
+        case .idle, .running: "timer"
+        case .paused: "pause.circle"
+        case .finished: "checkmark.circle"
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            if time.timerStatus == .idle {
+                Text(verbatim: "Notch-Pilot")
+            } else {
+                Text("Timer")
+                switch time.timerStatus {
+                case .idle: EmptyView()
+                case .running: Text("Läuft")
+                case .paused: Text("Pausiert")
+                case .finished: Text("Fertig")
+                }
+            }
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -418,8 +446,7 @@ struct PilotPanel: View {
                     Text("Dunkel").tag("dark")
                 }
                 Button {
-                    let symbol = time.timerPaused ? "pause.circle" : time.timerFinished ? "checkmark.circle" : "timer"
-                    notchPreviewUnavailable = !CompactNotchPreview.shared.show(timerSymbol: symbol)
+                    notchPreviewUnavailable = !CompactNotchPreview.shared.show(time: time, locale: locale)
                 } label: {
                     Label("Notch-Vorschau anzeigen", systemImage: "macbook")
                 }

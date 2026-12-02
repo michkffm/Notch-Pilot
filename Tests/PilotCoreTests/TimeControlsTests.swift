@@ -2,6 +2,23 @@ import XCTest
 @testable import PilotCore
 
 final class TimeControlsTests: XCTestCase {
+    func testTimerStatusTracksStartPauseResumeFinishAndCancellation() {
+        var time = TimeControls()
+        XCTAssertEqual(time.timerStatus, .idle)
+        XCTAssertTrue(time.startTimer(seconds: 10, at: .zero))
+        XCTAssertEqual(time.timerStatus, .running)
+        XCTAssertTrue(time.pauseTimer(at: .seconds(4)))
+        XCTAssertEqual(time.timerStatus, .paused)
+        XCTAssertTrue(time.resumeTimer(at: .seconds(20)))
+        XCTAssertEqual(time.timerStatus, .running)
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(10), at: .seconds(25)))
+        XCTAssertEqual(time.timerStatus, .running)
+        XCTAssertTrue(time.finishTimer(expectedDeadline: .seconds(26), at: .seconds(26)))
+        XCTAssertEqual(time.timerStatus, .finished)
+        XCTAssertFalse(time.cancelTimer(at: .seconds(26)))
+        XCTAssertEqual(time.timerStatus, .idle)
+    }
+
     func testInvalidDurationDoesNotReplaceRunningTimer() {
         var time = TimeControls()
         XCTAssertTrue(time.startTimer(minutes: 5, at: .seconds(10)))
