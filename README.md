@@ -41,8 +41,9 @@ Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
 enthält die auf Apple Silicon geprüfte Test-DMG und Hinweise auf Deutsch
 und Englisch. Die DMG ist **nicht von Apple notarisiert**. Gatekeeper kann
-die daraus installierte App deshalb beim Start blockieren. Für die reguläre
-Nutzung bitte auf eine signierte und notarisierte Version warten.
+die daraus installierte App deshalb beim Start blockieren. Teste die aktuelle Version am besten mit dem lokalen Xcode-Build
+unten. Wenn macOS den Download blockiert, lass die Sicherheitseinstellungen
+unverändert.
 
 Der Quellcode auf `main` ist neuer als der Alpha-Download. Schnellübersetzung,
 Dateiablage, Kalender und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch
@@ -286,11 +287,13 @@ ersetzt weder einen Installationstest auf einem Mac noch die Notarisierung.
 Für eine lokal geprüfte Test-DMG ohne Developer ID denselben Befehl mit
 `--dmg` ausführen. Im neuen Ausgabeordner stehen zusätzlich
 `Notch-Pilot-test.dmg` und `SHA256SUMS.txt`. Es wird nichts installiert,
-geöffnet oder hochgeladen. Ein Test der DMG ersetzt weder die Notarisierung
-noch den Erststart nach einem Browser-Download.
+geöffnet oder hochgeladen. Die Prüfsumme und die Ad-hoc-Signatur bestätigen
+die Integrität, nicht die Freigabe durch Gatekeeper. Nach einem Browser-Download
+kann macOS dieselbe App anders beurteilen. Verteile die Test-DMG daher
+nicht als regulären Installer.
 
 ```sh
-bash scripts/build-local-app.sh --dmg "$HOME/Downloads"
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash scripts/build-local-app.sh --dmg "$HOME/Downloads"
 ```
 
 `scripts/package-test-dmg.sh` übernimmt ein bereits gebautes und signiertes
