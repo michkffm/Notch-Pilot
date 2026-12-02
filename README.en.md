@@ -15,6 +15,7 @@ The real macOS app with a paused five-minute timer and demo data. The battery st
 ## Current source features
 
 - Countdown presets and custom durations, pause/resume, and a separate remaining-time display while a timer is active.
+- **Start Focus 25/5** in the Timer tab runs four 25-minute focus blocks with three five-minute breaks and no break at the end. An active or paused timer must be ended first. The regular pause, resume, and cancel controls apply to the focus session.
 - Stopwatch with laps and lap comparison, interval training, appearance settings, and battery/charging status.
 - Separate volume controls for system output, Apple Music, and the Spotify desktop app. The browser-specific volume control is not part of this build.
 - Calendar, file shelf with Finder drop-in, copy-only drag-out, and Show in Finder, translation, and a shortcut to the macOS screenshot toolbar. See the [full German documentation](README.md) for setup, permissions, and limitations.

@@ -19,6 +19,12 @@ solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
 Stoppuhr-Anzeigeupdates. Die App sitzt derzeit in der Menüleiste; eine eigene
 Notch-Einblendung gibt es noch nicht.
 
+Im **Timer**-Tab startet **Fokus 25/5 starten** vier Fokusphasen von je
+25 Minuten mit drei Pausen von je 5 Minuten. Nach der vierten Fokusphase
+endet die Runde ohne weitere Pause. Ein laufender oder pausierter Timer
+muss zuerst beendet werden. Pause, Fortsetzen und Abbrechen steuern die
+aktuelle Sitzung über dieselben Bedienelemente.
+
 ## Screenshots
 
 Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. Die Akkuanzeige zeigt einen simulierten Ladestand.

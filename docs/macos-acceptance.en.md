@@ -66,5 +66,17 @@ to use it is available. Don't change privacy settings just to pass a test.
   Test a spoken Siri invocation separately only if Siri is already enabled;
   an action running in Shortcuts does not prove speech recognition works.
 
+## 4. Focus timer
+
+1. Open **Timer** with the custom-duration editor closed. Choose **Start Focus
+   25/5**. Check the focus label, the initial **25:00** countdown and block 1
+   of 4. Close and reopen the menu; the countdown should keep running.
+2. Pause, wait a few seconds, and verify the remaining time stays unchanged.
+   Resume and then cancel. Starting another session should return to block 1.
+3. If time permits, run a fresh full session. After 25 minutes, check the
+   five-minute break, then the start of the second focus block. After block 4,
+   check that focus ends without another break. Record transitions you did
+   not observe as **Not run**.
+
 After testing, quit only the test app, eject its disk image, and remove only
 the disposable files and folders created for the test.

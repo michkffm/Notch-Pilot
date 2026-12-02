@@ -73,5 +73,18 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
   in der App. Teste gesprochene Befehle nur, wenn Siri bereits aktiviert ist.
   Ein erfolgreicher Kurzbefehl ersetzt keinen Sprachtest.
 
+## 4. Fokus-Timer
+
+1. Öffne **Timer**, ohne das Feld für eine eigene Dauer aufzuklappen. Starte
+   **Fokus 25/5 starten**. Prüfe **Fokusphase**, die Anzeige **25:00** beim
+   Start und Block 1 von 4. Schließe und öffne das Menü: Die Zeit läuft weiter.
+2. Pausiere, warte ein paar Sekunden und prüfe, dass dieselbe Restzeit stehen
+   bleibt. Setze fort und brich anschließend ab. Ein neuer Fokusstart muss
+   wieder bei Block 1 beginnen.
+3. Wenn Zeit für einen vollständigen Test ist, starte eine neue Sitzung und
+   prüfe nach 25 Minuten die fünfminütige Pause und danach den zweiten
+   Fokusblock. Nach Block 4 muss **Fokus beendet** ohne weitere Pause
+   erscheinen. Nicht beobachtete Übergänge als **nicht getestet** notieren.
+
 Beende nur die Test-App, wirf das Test-Image aus und entferne nur die für den
 Test neu angelegten Dateien und Ordner.
