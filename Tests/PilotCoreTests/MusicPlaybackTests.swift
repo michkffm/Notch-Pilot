@@ -13,7 +13,7 @@ final class MusicPlaybackTests: XCTestCase {
         let stub = MusicStub(running: nil)
         let result = try await stub.playback.perform(.playPause)
         XCTAssertEqual(result, .playing)
-        XCTAssertEqual(stub.calls, [.read, .launch, .send(.play, 42)])
+        XCTAssertEqual(stub.calls, [.read, .launch, .send(.play, 42), .read])
     }
 
     @MainActor
@@ -22,7 +22,21 @@ final class MusicPlaybackTests: XCTestCase {
         for command in [MusicCommand.playPause, .next, .previous] {
             _ = try await stub.playback.perform(command)
         }
-        XCTAssertEqual(stub.calls, [.read, .send(.playPause, 88), .read, .send(.next, 88), .read, .send(.previous, 88)])
+        XCTAssertEqual(stub.calls, [.read, .send(.playPause, 88), .read,
+                                    .read, .send(.next, 88), .read,
+                                    .read, .send(.previous, 88), .read])
+    }
+
+    @MainActor
+    func testReplyFromExitedOrRestartedPlayerDoesNotReportPlaying() async throws {
+        for replacement in [nil, Int32(99)] {
+            let stub = MusicStub(running: 88)
+            stub.onSend = { stub.running = replacement }
+            defer { stub.onSend = nil }
+            let result = try await stub.playback.perform(.playPause)
+            XCTAssertEqual(result, .notRunning)
+            XCTAssertEqual(stub.calls, [.read, .send(.playPause, 88), .read])
+        }
     }
 
     @MainActor
@@ -103,11 +117,12 @@ private final class MusicStub {
         case read, launch, send(MusicCommand, Int32)
     }
 
-    private let running: Int32?
+    var running: Int32?
     private(set) var calls: [Call] = []
     var launchError: MusicPlaybackError?
     var launchedPID: Int32 = 42
     var sendError: MusicPlaybackError?
+    var onSend: (() -> Void)?
 
     init(running: Int32?) { self.running = running }
 
@@ -120,10 +135,12 @@ private final class MusicStub {
             launch: {
                 self.calls.append(.launch)
                 if let error = self.launchError { throw error }
+                self.running = self.launchedPID
                 return self.launchedPID
             },
             send: { command, process in
                 self.calls.append(.send(command, process))
+                self.onSend?()
                 if let error = self.sendError { throw error }
                 return .playing
             }
