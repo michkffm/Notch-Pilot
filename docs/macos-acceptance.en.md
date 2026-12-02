@@ -61,6 +61,11 @@ to use it is available. Don't change privacy settings just to pass a test.
   unavailable, look for a helpful message and record live playback as **Not
   run**, not passed. If testing volume, record starting values, test at a low
   level, verify only the selected control changes, and restore the values.
+  Record opening the player, receiving a command reply, and actual playback
+  separately. Automation consent belongs to the Notch-Pilot app bundle
+  under test, not a separate test program. If new consent is needed and
+  settings must remain unchanged, stop before sending the first playback
+  command and do not grant consent.
 - **Shortcuts / Siri:** confirm the Notch-Pilot timer action appears in Shortcuts.
   Start a short timer from Shortcuts and confirm it is visible in the app.
   Test a spoken Siri invocation separately only if Siri is already enabled;

@@ -68,6 +68,11 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
   und markiere die Wiedergabe als **nicht getestet**. Beim Lautstärketest:
   Ausgangswerte notieren, auf niedrigem Pegel testen, nur den gewählten Regler
   ändern und die ursprünglichen Werte wiederherstellen.
+  Halte getrennt fest, ob sich der Player öffnet, auf den Befehl antwortet
+  und tatsächlich abspielt. Die Freigabe gilt für das getestete Notch-Pilot-
+  App-Paket, nicht für ein separates Testprogramm. Wird eine neue Freigabe
+  benötigt und dürfen Einstellungen nicht geändert werden, brich den
+  Wiedergabetest vor dem ersten Befehl ab und bestätige keine Freigabe.
 - **Kurzbefehle / Siri:** Die Timeraktion von Notch-Pilot soll in Kurzbefehle
   erscheinen. Starte einen kurzen Timer über die Aktion und prüfe die Anzeige
   in der App. Teste gesprochene Befehle nur, wenn Siri bereits aktiviert ist.
