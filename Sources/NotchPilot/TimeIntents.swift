@@ -12,7 +12,11 @@ struct StartPilotTimerIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard PilotTimeModel.shared.startTimer(minutes: minutes) else {
+        let model = PilotTimeModel.shared
+        guard model.canStartNewTimer else {
+            return .result(dialog: "Beenden Sie zuerst den laufenden oder pausierten Notch-Pilot-Timer.")
+        }
+        guard model.startTimer(minutes: minutes) else {
             return .result(dialog: "Bitte wählen Sie eine Dauer zwischen 1 und 1440 Minuten.")
         }
         if minutes == 1 { return .result(dialog: "Notch-Pilot-Timer für eine Minute gestartet.") }

@@ -12,6 +12,17 @@ public struct TimeControls {
         return timerFinished ? .finished : .idle
     }
 
+    /// User starts must not silently replace a running or paused session.
+    public var canStartNewTimer: Bool {
+        timerStatus == .idle || timerStatus == .finished
+    }
+
+    @discardableResult
+    public mutating func startNewTimer(seconds: Int, at now: Duration) -> Bool {
+        guard canStartNewTimer else { return false }
+        return startTimer(seconds: seconds, at: now)
+    }
+
     public private(set) var countdown = Countdown()
     public private(set) var stopwatch = Stopwatch()
     public private(set) var timerFinished = false
