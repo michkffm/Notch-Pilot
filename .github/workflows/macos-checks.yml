@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [ci/music-timeout-native-541b913]
   workflow_dispatch:
 
 permissions:
