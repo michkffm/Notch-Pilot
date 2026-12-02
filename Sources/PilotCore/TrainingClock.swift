@@ -21,6 +21,8 @@ public struct TrainingPlan: Equatable, Sendable {
         self.preparation = preparation
     }
 
+    public static let focusPreset = TrainingPlan(work: 25 * 60, rest: 5 * 60, rounds: 4)
+
     public var phases: [Phase] {
         let ready = preparation > 0
             ? [Phase(kind: .preparation, round: 1, rounds: rounds, seconds: preparation)] : []

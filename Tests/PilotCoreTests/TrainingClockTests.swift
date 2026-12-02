@@ -13,6 +13,14 @@ final class TrainingClockTests: XCTestCase {
         XCTAssertEqual(plan.phases.reduce(0) { $0 + $1.seconds }, 233)
     }
 
+    func testFocusPresetContainsFourWorkBlocksAndNoTrailingBreak() throws {
+        let plan = try XCTUnwrap(TrainingPlan.focusPreset)
+        XCTAssertEqual(plan.phases.map(\.seconds), [1500, 300, 1500, 300, 1500, 300, 1500])
+        XCTAssertEqual(plan.phases.map(\.round), [1, 1, 2, 2, 3, 3, 4])
+        XCTAssertEqual(plan.phases.map(\.kind), [.work, .rest, .work, .rest, .work, .rest, .work])
+        XCTAssertEqual(plan.phases.reduce(0) { $0 + $1.seconds }, 115 * 60)
+    }
+
     func testPlansAcceptWorkWithoutRestAndRejectInvalidInputs() throws {
         let plan = try XCTUnwrap(TrainingPlan(work: 50, rest: 0, rounds: 3))
         XCTAssertEqual(plan.phases.map(\.seconds), [50, 50, 50])
