@@ -30,6 +30,7 @@ public enum MusicPlaybackError: Error, Equatable, Sendable {
     case notInstalled
     case launchFailed
     case notAuthorized
+    case startupTimedOut
     case timedOut
     case commandFailed
 }

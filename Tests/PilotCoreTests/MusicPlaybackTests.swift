@@ -96,14 +96,27 @@ final class MusicPlaybackTests: XCTestCase {
     @MainActor
     func testStartupTimeoutDoesNotRetryOrSendPlayback() async throws {
         let stub = MusicStub(running: 88)
-        stub.readinessError = .timedOut
+        stub.readinessError = .startupTimedOut
         do {
             _ = try await stub.playback.perform(.playPause)
             XCTFail("Expected startup timeout")
         } catch {
-            XCTAssertEqual(error as? MusicPlaybackError, .timedOut)
+            XCTAssertEqual(error as? MusicPlaybackError, .startupTimedOut)
         }
         XCTAssertEqual(stub.calls, [.read, .ready(88)])
+    }
+
+    @MainActor
+    func testUnansweredPlaybackCommandIsNotReportedAsStartupTimeout() async {
+        let stub = MusicStub(running: 88)
+        stub.sendError = .timedOut
+        do {
+            _ = try await stub.playback.perform(.playPause)
+            XCTFail("Expected command reply timeout")
+        } catch {
+            XCTAssertEqual(error as? MusicPlaybackError, .timedOut)
+        }
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .send(.playPause, 88)])
     }
 
     @MainActor
