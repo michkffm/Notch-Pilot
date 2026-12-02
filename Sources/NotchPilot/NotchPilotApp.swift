@@ -8,6 +8,8 @@ import SwiftUI
 
 @main struct NotchPilotApp: App {
     @AppStorage("pilotLanguage") private var language = "de"
+    private let launchDestination = LaunchDestination(arguments: ProcessInfo.processInfo.arguments.dropFirst())
+
     var body: some Scene {
         let time = PilotTimeModel.shared
         MenuBarExtra {
@@ -19,6 +21,14 @@ import SwiftUI
         }
         .menuBarExtraStyle(.window)
         if #available(macOS 15, *) {
+            Window("Notch-Pilot", id: "pilot.dashboard") {
+                PilotPanel(time: time)
+                    .environment(\.locale, Locale(identifier: language))
+            }
+            .windowResizability(.contentSize)
+            .defaultLaunchBehavior(launchDestination == .dashboard ? .presented : .suppressed)
+            .restorationBehavior(.disabled)
+
             Window("Dateiablage", id: "pilot.file-shelf") {
                 FileShelfPanel(standalone: true, close: {})
                     .padding(14)
@@ -26,9 +36,7 @@ import SwiftUI
                     .environment(\.locale, Locale(identifier: language))
             }
             // Keep the normal menu-bar launch windowless.
-            .defaultLaunchBehavior(
-                ProcessInfo.processInfo.arguments.dropFirst().contains("--file-shelf") ? .presented : .suppressed
-            )
+            .defaultLaunchBehavior(launchDestination == .fileShelf ? .presented : .suppressed)
             .restorationBehavior(.disabled)
         }
         #if canImport(Translation)
@@ -230,7 +238,9 @@ struct PilotPanel: View {
     @AppStorage("appearance") private var appearance = "system"
     @AppStorage("lastTimerSeconds") private var lastTimerSeconds = 300
     @State private var page = Page.timer
-    @State private var battery: BatterySnapshot?
+    @State private var batteryPanelID = UUID()
+    private let batteryMonitor = BatteryMonitor.shared
+    private var battery: BatterySnapshot? { batteryMonitor.snapshot }
     @State private var customTime = false
     @State private var minutes = ""
     @State private var seconds = ""
@@ -291,12 +301,8 @@ struct PilotPanel: View {
             if before != nil && after != nil && blinkBattery { startPulse(isPower: true) }
         }
         .task(id: pulse) { await pulseAttention() }
-        .task {
-            battery = BatterySnapshot.read()
-            for await _ in BatterySnapshot.changes() {
-                battery = BatterySnapshot.read()
-            }
-        }
+        .onAppear { batteryMonitor.attach(batteryPanelID) }
+        .onDisappear { batteryMonitor.detach(batteryPanelID) }
     }
 
     @MainActor

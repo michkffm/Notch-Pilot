@@ -91,3 +91,23 @@ to use it is available. Don't change privacy settings just to pass a test.
 
 After testing, quit only the test app, eject its disk image, and remove only
 the disposable files and folders created for the test.
+
+## 6. Compact notch preview
+
+Use a local build that contains the menu command; the published alpha may
+predate it. No screen recording or Accessibility permission is needed, and
+display settings do not need to change.
+
+1. Open Notch-Pilot on a Mac with a notch on the primary display. No preview should appear at launch.
+2. Select **Settings → Show notch preview**. It should be centered just below the camera housing without covering it or the menu bar.
+3. While the preview is up, click inside an empty test window beneath it. The test window should receive the click; the preview must not take focus.
+4. The preview should disappear about six seconds after opening. If a second Space already exists, reopen the preview and switch before it expires. When you switch back, the old preview should not reappear.
+5. If a primary display without a notch is already available, try the same command there. Expect an inline message and no window on another display. Do not change display settings just for this check.
+
+Placement and timed dismissal can be tested separately. The gear-menu route
+is verified only once step 2 passes in the complete app.
+
+On macOS 15 or later, you can also start the same dashboard in a regular
+window with `open -a "/path/to/Notch-Pilot.app" --args --dashboard`. Quit the
+app first. This tests the settings menu without clicking the menu bar icon.
+A regular launch does not open the dashboard window.
