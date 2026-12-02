@@ -37,6 +37,17 @@ Data source: [Deutscher Wetterdienst (DWD), MOSMIX-L](https://www.dwd.de/DE/leis
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly forecasts are
 summarized into temperature ranges, not observations or warnings.
 
+## Start Focus from Shortcuts
+
+Open a build from current source. In **Shortcuts**, create a new shortcut,
+add Notch-Pilot's **Start Focus 25/5** action, and give it a distinct name,
+such as **Start Notch-Pilot Focus**. Test it in Shortcuts first. If Siri is
+already set up, you can then try saying that name. An active or paused timer
+will not be replaced. The remaining-time action reports the current phase,
+not the entire session. The older alpha DMG does not include this action.
+
+[Apple: Create a custom shortcut on Mac](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
+
 ## Build and test locally
 
 The source targets macOS 14 or later. For the Apple Silicon app build, use full Xcode:

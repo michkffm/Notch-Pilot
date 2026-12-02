@@ -234,6 +234,16 @@ aufrufen. Ein eigener Name wie **Notch-Pilot Fünf-Minuten-Timer** vermeidet
 Verwechslungen mit Apples Uhr. Die Beispiele sind bis zum Gerätetest keine
 Bestätigung, dass die Sprachbefehle schon zuverlässig ausgelöst werden.
 
+Für den Fokus-Timer: Öffne die aus dem aktuellen Quellcode gebaute App.
+Erstelle in **Kurzbefehle** einen neuen Kurzbefehl, füge die Notch-Pilot-Aktion
+**Fokus 25/5 starten** hinzu und gib ihm einen eindeutigen Namen, z. B.
+**Notch-Pilot Fokus starten**. Teste ihn zuerst in Kurzbefehle. Wenn Siri
+bereits eingerichtet ist, kannst du danach den gewählten Namen sagen.
+Ein laufender oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion
+meldet die Zeit der aktuellen Phase, nicht die ganze Sitzung. Die Aktion ist
+nicht in der älteren Alpha-DMG enthalten.
+
+- [Apple: Einen Kurzbefehl erstellen](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
 - [Apple: App-Aktionen für macOS](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts)
 - [Apple: Kurzbefehle mit Siri ausführen](https://support.apple.com/en-mide/guide/shortcuts-mac/apd07c25bb38/mac)
 

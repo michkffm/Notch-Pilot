@@ -78,5 +78,16 @@ to use it is available. Don't change privacy settings just to pass a test.
    check that focus ends without another break. Record transitions you did
    not observe as **Not run**.
 
+## 5. Focus from Shortcuts and Siri
+
+1. Add **Start Focus 25/5** to a temporary shortcut. Run it with the Notch-Pilot
+   menu closed, then reopen the menu and check that block 1 is running.
+2. Run the shortcut again with focus running, and once more with it paused.
+   Both attempts should decline to start. The running countdown must not
+   restart, and the paused time must not change. Then cancel the session.
+3. Test spoken Siri separately only if Siri is already set up. Use the name
+   of the shortcut. Record discovery, launch from Shortcuts, and spoken Siri
+   separately. Remove only the temporary test shortcut afterward.
+
 After testing, quit only the test app, eject its disk image, and remove only
 the disposable files and folders created for the test.

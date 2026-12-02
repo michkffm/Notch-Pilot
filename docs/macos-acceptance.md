@@ -86,5 +86,19 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
    Fokusblock. Nach Block 4 muss **Fokus beendet** ohne weitere Pause
    erscheinen. Nicht beobachtete Übergänge als **nicht getestet** notieren.
 
+## 5. Fokus über Kurzbefehle und Siri
+
+1. Füge in einem temporären Kurzbefehl die Aktion **Fokus 25/5 starten** hinzu.
+   Starte sie bei geschlossenem Notch-Pilot-Menü und prüfe beim Öffnen, ob
+   Block 1 läuft.
+2. Führe dieselbe Aktion erneut aus, einmal bei laufendem und einmal bei
+   pausiertem Fokus-Timer. Beide Aufrufe sollen den Start ablehnen. Der
+   laufende Countdown darf nicht neu beginnen; der pausierte Wert muss
+   unverändert bleiben. Brich die Sitzung anschließend ab.
+3. Teste Siri getrennt und nur, wenn Siri bereits eingerichtet ist. Verwende
+   den Namen des Kurzbefehls. Notiere getrennt, ob die Aktion sichtbar war,
+   in Kurzbefehle lief und per Sprache ausgelöst werden konnte. Entferne
+   anschließend nur den temporären Test-Kurzbefehl.
+
 Beende nur die Test-App, wirf das Test-Image aus und entferne nur die für den
 Test neu angelegten Dateien und Ordner.
