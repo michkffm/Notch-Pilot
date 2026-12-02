@@ -7,6 +7,24 @@ public struct TrainingPlan: Equatable, Sendable {
         public let seconds: Int
     }
 
+    public struct Transition: Equatable, Sendable {
+        public let index: Int
+        public let startedAt: Duration
+    }
+
+    /// Skip expired phases on delayed wake without shifting the remaining schedule.
+    public static func nextPhase(in phases: [Phase], after index: Int,
+                                 deadline: Duration, at now: Duration) -> Transition? {
+        guard phases.indices.contains(index), now >= deadline else { return nil }
+        var start = deadline
+        for next in phases.indices.dropFirst(index + 1) {
+            let end = start + .seconds(phases[next].seconds)
+            if end > now { return Transition(index: next, startedAt: start) }
+            start = end
+        }
+        return nil
+    }
+
     public let work: Int
     public let rest: Int
     public let rounds: Int

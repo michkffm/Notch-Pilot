@@ -131,21 +131,16 @@ final class PilotTimeModel {
         cueWake = nil
         let wasTraining = trainingPhase != nil
         if wasTraining {
-            let current = now
-            var start = expectedDeadline
-            trainingIndex += 1
-            // On wake, advance over already elapsed phases without replaying their cues.
-            while let phase = trainingPhase {
-                let end = start + .seconds(phase.seconds)
-                if end > current {
-                    _ = controls.startTimer(seconds: phase.seconds, at: start)
-                    scheduleTimer()
-                    if trainingIsFocus { chimeIfEnabled() } else { speakPhase(phase) }
-                    return
-                }
-                start = end
-                trainingIndex += 1
+            if let next = TrainingPlan.nextPhase(in: trainingPhases, after: trainingIndex,
+                                                   deadline: expectedDeadline, at: now) {
+                trainingIndex = next.index
+                let phase = trainingPhases[next.index]
+                _ = controls.startTimer(seconds: phase.seconds, at: next.startedAt)
+                scheduleTimer()
+                if trainingIsFocus { chimeIfEnabled() } else { speakPhase(phase) }
+                return
             }
+            trainingIndex = trainingPhases.count
             trainingFinished = true
             if !trainingIsFocus { speakPhase(nil) }
         }
