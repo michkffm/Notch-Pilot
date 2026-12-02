@@ -168,8 +168,8 @@ private struct ShelfDropReceiver: NSViewRepresentable {
 /// Starts a native drag only after the user moves the mouse on a file row.
 @MainActor
 enum ShelfDragPayload {
-    static func pasteboardItem(for url: URL) -> NSPasteboardItem? {
-        guard url.isFileURL else { return nil }
+    static func pasteboardItem(for url: URL, pressedURL: URL) -> NSPasteboardItem? {
+        guard url == pressedURL, url.isFileURL else { return nil }
         let item = NSPasteboardItem()
         return item.setString(url.absoluteString, forType: .fileURL) ? item : nil
     }
@@ -189,31 +189,36 @@ private struct ShelfDragSource: NSViewRepresentable {
     }
 
     final class DragView: NSView, NSDraggingSource {
-        var url: URL?
-        private var startEvent: NSEvent?
+        var url: URL? {
+            didSet {
+                // SwiftUI can update a row while a mouse gesture is in flight.
+                if oldValue != url { start = nil }
+            }
+        }
+        private var start: (event: NSEvent, url: URL)?
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {
-            startEvent = event
+            start = url.map { (event, $0) }
         }
 
         override func mouseUp(with event: NSEvent) {
-            startEvent = nil
+            start = nil
         }
 
         override func mouseDragged(with event: NSEvent) {
-            guard let start = startEvent else { return }
-            let origin = start.locationInWindow
+            guard let pressed = start else { return }
+            let origin = pressed.event.locationInWindow
             let pointer = event.locationInWindow
             guard hypot(pointer.x - origin.x, pointer.y - origin.y) >= 4 else { return }
-            startEvent = nil
-            guard let url, let writer = ShelfDragPayload.pasteboardItem(for: url),
+            start = nil
+            guard let url, let writer = ShelfDragPayload.pasteboardItem(for: url, pressedURL: pressed.url),
                   let image = NSImage(systemSymbolName: "doc", accessibilityDescription: nil) else { return }
             let point = convert(origin, from: nil)
             let item = NSDraggingItem(pasteboardWriter: writer)
             item.setDraggingFrame(NSRect(x: point.x - 10, y: point.y - 12, width: 20, height: 24), contents: image)
-            beginDraggingSession(with: [item], event: start, source: self)
+            beginDraggingSession(with: [item], event: pressed.event, source: self)
         }
 
         func draggingSession(_ session: NSDraggingSession,
