@@ -102,3 +102,24 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
 
 Beende nur die Test-App, wirf das Test-Image aus und entferne nur die für den
 Test neu angelegten Dateien und Ordner.
+
+## 6. Kompakte Notch-Vorschau
+
+Mit einem lokalen Testbuild prüfen, der den Menüpunkt enthält. Die veröffentlichte
+Alpha kann älter sein. Keine Bildschirmfreigabe, Bedienungshilfen-Freigabe oder
+Änderung der Displayeinstellungen ist für diesen Test nötig.
+
+1. Auf einem Mac mit Notch am Hauptbildschirm Notch-Pilot öffnen. Das Menüleistenfenster soll beim Start keine Vorschau zeigen.
+2. Im Zahnradmenü **Notch-Vorschau anzeigen** auswählen. Die Vorschau soll mittig unter dem Kameragehäuse erscheinen, ohne Kamera oder Menüleiste zu verdecken.
+3. Nach dem Öffnen in einem leeren Testfenster unter der Vorschau klicken. Der Klick soll beim Testfenster ankommen; die Vorschau darf nicht aktiv werden.
+4. Die Vorschau soll etwa sechs Sekunden nach dem Öffnen verschwinden. Ist bereits ein zweiter Schreibtisch vorhanden, Vorschau erneut öffnen und vor Ablauf wechseln. Beim Zurückwechseln darf die alte Vorschau nicht wieder erscheinen.
+5. Falls bereits ein Hauptbildschirm ohne Notch verfügbar ist, denselben Menüpunkt dort testen. Erwartet: kurzer Hinweis im Menü, kein Fenster auf einem anderen Bildschirm. Displays nicht eigens für den Test umstellen.
+
+Die Platzierung und das automatische Schließen lassen sich separat prüfen.
+Erst wenn Schritt 2 in der vollständigen App gelingt, ist auch der Weg über
+das Zahnradmenü abgenommen.
+
+Alternativ kannst du ab macOS 15 das unveränderte Dashboard per
+`open -a "/Pfad/zu/Notch-Pilot.app" --args --dashboard` als normales Fenster
+starten. Die App muss vorher beendet sein. Das prüft das Zahnradmenü ohne den
+Klick auf das Menüleistensymbol. Der normale Start öffnet kein Dashboard-Fenster.
