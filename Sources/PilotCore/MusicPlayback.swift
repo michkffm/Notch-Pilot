@@ -47,15 +47,18 @@ public enum MusicOutcome: Equatable, Sendable {
 public struct MusicPlayback {
     private let runningProcessID: @MainActor () -> Int32?
     private let launch: @MainActor () async throws -> Int32
+    private let waitUntilReady: @MainActor (Int32) async throws -> Bool
     private let send: @MainActor (MusicCommand, Int32) async throws -> MusicOutcome
 
     public init(
         runningProcessID: @escaping @MainActor () -> Int32?,
         launch: @escaping @MainActor () async throws -> Int32,
+        waitUntilReady: @escaping @MainActor (Int32) async throws -> Bool,
         send: @escaping @MainActor (MusicCommand, Int32) async throws -> MusicOutcome
     ) {
         self.runningProcessID = runningProcessID
         self.launch = launch
+        self.waitUntilReady = waitUntilReady
         self.send = send
     }
 
@@ -74,6 +77,8 @@ public struct MusicPlayback {
             // A cold start is explicit Play, not a toggle against an unknown state.
             outbound = .play
         }
+        try Task.checkCancellation()
+        guard try await waitUntilReady(target) else { return .notRunning }
         try Task.checkCancellation()
         let result = try await send(outbound, target)
         try Task.checkCancellation()

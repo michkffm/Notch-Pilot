@@ -36,6 +36,18 @@ private enum DesktopMusic {
             }
             return application.processIdentifier
         },
+        waitUntilReady: { processID in
+            let deadline = ContinuousClock.now + .seconds(4)
+            while true {
+                try Task.checkCancellation()
+                guard let player = NSRunningApplication(processIdentifier: processID),
+                      player.bundleIdentifier == bundleID, !player.isTerminated else { return false }
+                if player.isFinishedLaunching { return true }
+                guard ContinuousClock.now < deadline else { throw MusicPlaybackError.timedOut }
+                // Only during this explicit action while the player is starting.
+                try await Task.sleep(for: .milliseconds(100))
+            }
+        },
         send: { command, processID in
             guard let running = NSRunningApplication(processIdentifier: processID),
                   running.bundleIdentifier == bundleID, !running.isTerminated else {
