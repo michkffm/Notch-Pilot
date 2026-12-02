@@ -16,8 +16,11 @@ Restzeit separat an; im Leerlauf bleibt sie bei einem einzelnen Symbol.
 
 Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
 solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
-Stoppuhr-Anzeigeupdates. Die App sitzt derzeit in der Menüleiste; eine eigene
-Notch-Einblendung gibt es noch nicht.
+Stoppuhr-Anzeigeupdates. Die App startet in der Menüleiste. Auf einem
+Hauptbildschirm mit erkannter Notch zeigt **Zahnrad → Notch-Vorschau anzeigen**
+eine kompakte Vorschau direkt darunter. Sie fängt keine Mausklicks ab und
+schließt sich nach sechs Sekunden oder bei einem Bildschirm- oder
+Schreibtischwechsel. Es gibt noch keine Aktivierung per Mauszeiger.
 
 Im **Timer**-Tab startet **Fokus 25/5 starten** vier Fokusphasen von je
 25 Minuten mit drei Pausen von je 5 Minuten. Nach der vierten Fokusphase

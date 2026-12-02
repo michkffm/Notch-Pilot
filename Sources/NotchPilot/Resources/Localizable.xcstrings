@@ -1,6 +1,50 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Notch-Vorschau anzeigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show notch preview"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l’aperçu de l’encoche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar vista previa de la muesca"
+          }
+        }
+      }
+    },
+    "Auf dem Hauptbildschirm steht keine Notch-Vorschau zur Verfügung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch preview is unavailable on the primary display."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aperçu de l’encoche n’est pas disponible sur l’écran principal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vista previa de la muesca no está disponible en la pantalla principal."
+          }
+        }
+      }
+    },
     "Fokus 25/5 gestartet.": {
       "localizations": {
         "en": {

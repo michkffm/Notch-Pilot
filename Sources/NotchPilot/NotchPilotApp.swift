@@ -70,6 +70,79 @@ private struct TimerMenuLabel: View {
     }
 }
 
+/// A short, passive preview. Only created from an explicit menu action.
+@MainActor
+private final class CompactNotchPreview: NSObject {
+    static let shared = CompactNotchPreview()
+    private var panel: NSPanel?
+    private var dismissal: Task<Void, Never>?
+
+    func show(timerSymbol: String) -> Bool {
+        hide()
+        // Do not reach onto another screen when the primary display has no housing.
+        guard let screen = NSScreen.screens.first,
+              let housing = NotchGeometry.housing(screen: screen.frame, topInset: screen.safeAreaInsets.top,
+                                                   topLeft: screen.auxiliaryTopLeftArea,
+                                                   topRight: screen.auxiliaryTopRightArea),
+              let frame = NotchGeometry.compactPreviewFrame(housing: housing, visibleFrame: screen.visibleFrame)
+        else { return false }
+
+        let preview = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
+                              backing: .buffered, defer: false)
+        preview.isOpaque = false
+        preview.backgroundColor = .clear
+        preview.hasShadow = true
+        preview.ignoresMouseEvents = true
+        preview.level = .floating
+        preview.collectionBehavior = [.transient, .ignoresCycle]
+        preview.animationBehavior = .none
+        preview.contentView = NSHostingView(rootView:
+            HStack(spacing: 8) {
+                Image(systemName: timerSymbol)
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                Text(verbatim: "Notch-Pilot")
+                    .lineLimit(1)
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 10)
+            .frame(width: frame.width, height: frame.height)
+            .background(.black, in: RoundedRectangle(cornerRadius: 13))
+        )
+        preview.setFrame(frame, display: false)
+        panel = preview
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(displayContextChanged(_:)),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil
+        )
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(displayContextChanged(_:)),
+            name: NSWorkspace.activeSpaceDidChangeNotification, object: nil
+        )
+        preview.orderFrontRegardless()
+        dismissal = Task { @MainActor [weak self] in
+            do { try await Task.sleep(for: .seconds(6)) } catch { return }
+            self?.hide()
+        }
+        return true
+    }
+
+    @objc private func displayContextChanged(_ notification: Notification) {
+        hide()
+    }
+
+    private func hide() {
+        dismissal?.cancel()
+        dismissal = nil
+        guard let panel else { return }
+        self.panel = nil
+        NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.removeObserver(self, name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        panel.orderOut(nil)
+    }
+}
+
 struct PilotPanel: View {
     private enum Page: String, CaseIterable, Identifiable {
         case timer, stopwatch, clipboard, hiit, tabata
@@ -96,6 +169,7 @@ struct PilotPanel: View {
     @State private var showingFileShelf = false
     @AppStorage("pilotFileShelfPinned") private var shelfPinned = false
     @State private var screenshotUnavailable = false
+    @State private var notchPreviewUnavailable = false
     @State private var openingScreenshot = false
     @AppStorage("blinkDialSecond") private var blinkDialSecond = true
     private var animateTicks: Bool { blinkDialSecond && !reduceMotion }
@@ -149,6 +223,11 @@ struct PilotPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
+            if notchPreviewUnavailable {
+                Text("Auf dem Hauptbildschirm steht keine Notch-Vorschau zur Verfügung.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if showingSystemVolume {
                 SystemVolumePanel { showingSystemVolume = false }
             } else if showingAgenda {
@@ -337,6 +416,12 @@ struct PilotPanel: View {
                     Text("System").tag("system")
                     Text("Hell").tag("light")
                     Text("Dunkel").tag("dark")
+                }
+                Button {
+                    let symbol = time.timerPaused ? "pause.circle" : time.timerFinished ? "checkmark.circle" : "timer"
+                    notchPreviewUnavailable = !CompactNotchPreview.shared.show(timerSymbol: symbol)
+                } label: {
+                    Label("Notch-Vorschau anzeigen", systemImage: "macbook")
                 }
                 Button("Farben & Hinweise") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
                 Button("Töne & Ansagen") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }
