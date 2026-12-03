@@ -1,6 +1,270 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Stoppuhr starten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start stopwatch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer le chronomètre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar cronómetro"
+          }
+        }
+      }
+    },
+    "Stoppuhr stoppen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop stopwatch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le chronomètre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener cronómetro"
+          }
+        }
+      }
+    },
+    "Runde speichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record lap"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un tour"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar vuelta"
+          }
+        }
+      }
+    },
+    "Notch-Pilot-Stoppuhr starten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Notch-Pilot stopwatch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer le chronomètre de Notch-Pilot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar el cronómetro de Notch-Pilot"
+          }
+        }
+      }
+    },
+    "Notch-Pilot-Stoppuhr stoppen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Notch-Pilot stopwatch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le chronomètre de Notch-Pilot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener el cronómetro de Notch-Pilot"
+          }
+        }
+      }
+    },
+    "Notch-Pilot-Runde speichern": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record a Notch-Pilot lap"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer un tour dans Notch-Pilot"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar una vuelta en Notch-Pilot"
+          }
+        }
+      }
+    },
+    "Notch-Pilot-Stoppuhr läuft.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Notch-Pilot stopwatch is running."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chronomètre de Notch-Pilot est lancé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cronómetro de Notch-Pilot está en marcha."
+          }
+        }
+      }
+    },
+    "Die Notch-Pilot-Stoppuhr läuft bereits.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Notch-Pilot stopwatch is already running."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chronomètre de Notch-Pilot est déjà lancé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cronómetro de Notch-Pilot ya está en marcha."
+          }
+        }
+      }
+    },
+    "Notch-Pilot-Stoppuhr gestoppt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Notch-Pilot stopwatch has stopped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chronomètre de Notch-Pilot est arrêté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha detenido el cronómetro de Notch-Pilot."
+          }
+        }
+      }
+    },
+    "Die Notch-Pilot-Stoppuhr ist bereits angehalten.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Notch-Pilot stopwatch is already stopped."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chronomètre de Notch-Pilot est déjà arrêté."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cronómetro de Notch-Pilot ya está detenido."
+          }
+        }
+      }
+    },
+    "Runde gespeichert.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lap recorded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tour enregistré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelta registrada."
+          }
+        }
+      }
+    },
+    "Starten Sie zuerst die Notch-Pilot-Stoppuhr.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the Notch-Pilot stopwatch first."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrez d’abord le chronomètre de Notch-Pilot."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia primero el cronómetro de Notch-Pilot."
+          }
+        }
+      }
+    },
     "Datei am gespeicherten Ort nicht erreichbar": {
       "localizations": {
         "en": {

@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/stopwatch-shortcuts-0546094]
   workflow_dispatch:
 
 permissions:
