@@ -81,6 +81,8 @@ public struct MusicPlayback {
         try Task.checkCancellation()
         guard try await waitUntilReady(target) else { return .notRunning }
         try Task.checkCancellation()
+        // Readiness may suspend while the selected player closes or is replaced.
+        guard runningProcessID() == target else { return .notRunning }
         let result = try await send(outbound, target)
         try Task.checkCancellation()
         // A late reply must not describe a player that has since exited or restarted.
