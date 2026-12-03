@@ -4027,6 +4027,28 @@
         }
       }
     },
+    "Signalton testen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview alert sound"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écouter le son d’alerte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probar el sonido de aviso"
+          }
+        }
+      }
+    },
     "Ansageabstand": {
       "localizations": {
         "en": {

@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/tone-preview-30602f9]
   workflow_dispatch:
 
 permissions:
