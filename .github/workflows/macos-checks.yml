@@ -47,16 +47,19 @@ jobs:
             Sources/NotchPilot/FileShelfPanel.swift scripts/check-file-shelf-drop.swift \
             -o "$temp/check-file-shelf-drop"
           "$temp/check-file-shelf-drop"
-      - name: Test the documented local build without Developer ID
+      - name: Test the local build and DMG without Developer ID
         shell: bash
         run: |
           set -euo pipefail
           output="$(mktemp -d "$RUNNER_TEMP/notch-pilot local.XXXXXXXX")"
           trap 'rm -r -- "$output"' EXIT
-          bash scripts/build-local-app.sh "$output"
+          bash scripts/build-local-app.sh --dmg "$output"
           set -- "$output"/Notch-Pilot-local.*/Notch-Pilot.app
           test "$#" -eq 1
           app="$1"
+          dist="$(dirname -- "$app")"
+          test -f "$dist/Notch-Pilot-test.dmg"
+          (cd -- "$dist" && /usr/bin/shasum -a 256 -c SHA256SUMS.txt)
           test "$(/usr/bin/lipo -archs "$app/Contents/MacOS/Notch-Pilot")" = arm64
           /usr/bin/codesign --verify --strict --deep "$app"
           metadata="$app/Contents/Resources/Metadata.appintents"
