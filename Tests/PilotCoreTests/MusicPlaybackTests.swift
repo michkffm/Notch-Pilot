@@ -46,6 +46,44 @@ final class MusicPlaybackTests: XCTestCase {
     }
 
     @MainActor
+    func testReadinessTimeoutFromExitedOrRestartedPlayerIsDiscarded() async throws {
+        for initial in [nil, Int32(88)] {
+            for replacement in [nil, Int32(99)] {
+                let stub = MusicStub(running: initial)
+                stub.onReady = { stub.running = replacement }
+                defer { stub.onReady = nil }
+                stub.readinessError = .startupTimedOut
+
+                let result = try await stub.playback.perform(.playPause)
+
+                XCTAssertEqual(result, .notRunning)
+                XCTAssertEqual(stub.calls, initial == nil
+                    ? [.read, .launch, .ready(42), .read]
+                    : [.read, .ready(88), .read])
+            }
+        }
+    }
+
+    @MainActor
+    func testCancellationStillWinsOverReadinessTimeout() async {
+        let stub = MusicStub(running: 88)
+        stub.readinessError = .startupTimedOut
+        stub.onReady = { withUnsafeCurrentTask { $0?.cancel() } }
+        defer { stub.onReady = nil }
+
+        let task = Task { @MainActor in
+            try await stub.playback.perform(.playPause)
+        }
+        do {
+            _ = try await task.value
+            XCTFail("Expected cancellation rather than the late readiness error")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+        XCTAssertEqual(stub.calls, [.read, .ready(88)])
+    }
+
+    @MainActor
     func testReplyFromExitedOrRestartedPlayerDoesNotReportPlaying() async throws {
         for replacement in [nil, Int32(99)] {
             let stub = MusicStub(running: 88)
@@ -157,7 +195,7 @@ final class MusicPlaybackTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? MusicPlaybackError, .startupTimedOut)
         }
-        XCTAssertEqual(stub.calls, [.read, .ready(88)])
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read])
     }
 
     @MainActor
@@ -232,8 +270,8 @@ private final class MusicStub {
             },
             waitUntilReady: { process in
                 self.calls.append(.ready(process))
-                if let error = self.readinessError { throw error }
                 self.onReady?()
+                if let error = self.readinessError { throw error }
                 return self.ready
             },
             send: { command, process in

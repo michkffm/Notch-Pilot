@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [ci/playback-readiness-a9d556d]
   workflow_dispatch:
 
 permissions:

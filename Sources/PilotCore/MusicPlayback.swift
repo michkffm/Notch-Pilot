@@ -79,10 +79,18 @@ public struct MusicPlayback {
             outbound = .play
         }
         try Task.checkCancellation()
-        guard try await waitUntilReady(target) else { return .notRunning }
+        let readiness: Result<Bool, any Error>
+        do {
+            readiness = .success(try await waitUntilReady(target))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            readiness = .failure(error)
+        }
         try Task.checkCancellation()
-        // Readiness may suspend while the selected player closes or is replaced.
-        guard runningProcessID() == target else { return .notRunning }
+        if case .success(false) = readiness { return .notRunning }
+        // A late readiness result or error belongs only to the same player.
+        guard runningProcessID() == target, try readiness.get() else { return .notRunning }
         let reply: Result<MusicOutcome, any Error>
         do {
             reply = .success(try await send(outbound, target))
