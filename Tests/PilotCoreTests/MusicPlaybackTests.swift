@@ -13,7 +13,7 @@ final class MusicPlaybackTests: XCTestCase {
         let stub = MusicStub(running: nil)
         let result = try await stub.playback.perform(.playPause)
         XCTAssertEqual(result, .playing)
-        XCTAssertEqual(stub.calls, [.read, .launch, .ready(42), .send(.play, 42), .read])
+        XCTAssertEqual(stub.calls, [.read, .launch, .ready(42), .read, .send(.play, 42), .read])
     }
 
     @MainActor
@@ -22,9 +22,27 @@ final class MusicPlaybackTests: XCTestCase {
         for command in [MusicCommand.playPause, .next, .previous] {
             _ = try await stub.playback.perform(command)
         }
-        XCTAssertEqual(stub.calls, [.read, .ready(88), .send(.playPause, 88), .read,
-                                    .read, .ready(88), .send(.next, 88), .read,
-                                    .read, .ready(88), .send(.previous, 88), .read])
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88), .read,
+                                    .read, .ready(88), .read, .send(.next, 88), .read,
+                                    .read, .ready(88), .read, .send(.previous, 88), .read])
+    }
+
+    @MainActor
+    func testPlayerThatExitsOrChangesDuringReadinessReceivesNoCommand() async throws {
+        for initial in [nil, Int32(88)] {
+            for replacement in [nil, Int32(99)] {
+                let stub = MusicStub(running: initial)
+                stub.onReady = { stub.running = replacement }
+                defer { stub.onReady = nil }
+
+                let result = try await stub.playback.perform(.playPause)
+
+                XCTAssertEqual(result, .notRunning)
+                XCTAssertEqual(stub.calls, initial == nil
+                    ? [.read, .launch, .ready(42), .read]
+                    : [.read, .ready(88), .read])
+            }
+        }
     }
 
     @MainActor
@@ -35,7 +53,7 @@ final class MusicPlaybackTests: XCTestCase {
             defer { stub.onSend = nil }
             let result = try await stub.playback.perform(.playPause)
             XCTAssertEqual(result, .notRunning)
-            XCTAssertEqual(stub.calls, [.read, .ready(88), .send(.playPause, 88), .read])
+            XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88), .read])
         }
     }
 
@@ -116,7 +134,7 @@ final class MusicPlaybackTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? MusicPlaybackError, .timedOut)
         }
-        XCTAssertEqual(stub.calls, [.read, .ready(88), .send(.playPause, 88)])
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88)])
     }
 
     @MainActor
@@ -142,7 +160,7 @@ final class MusicPlaybackTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? MusicPlaybackError, .notAuthorized)
         }
-        XCTAssertEqual(stub.calls, [.read, .ready(88), .send(.play, 88)])
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.play, 88)])
     }
 }
 
@@ -159,6 +177,7 @@ private final class MusicStub {
     var readinessError: MusicPlaybackError?
     var launchedPID: Int32 = 42
     var sendError: MusicPlaybackError?
+    var onReady: (() -> Void)?
     var onSend: (() -> Void)?
 
     init(running: Int32?) { self.running = running }
@@ -178,6 +197,7 @@ private final class MusicStub {
             waitUntilReady: { process in
                 self.calls.append(.ready(process))
                 if let error = self.readinessError { throw error }
+                self.onReady?()
                 return self.ready
             },
             send: { command, process in
