@@ -25,8 +25,8 @@ public enum BatteryPowerMode: Equatable, Sendable {
 public enum BatterySignal: Equatable, Sendable {
     case normal, chargingOrFull, low, critical
 
-    public init(percentage: Int, mode: BatteryPowerMode) {
-        if mode == .charging || mode == .full { self = .chargingOrFull }
+    public init(percentage: Int, mode: BatteryPowerMode, actualFull: Bool = false) {
+        if mode == .charging || mode == .full || actualFull { self = .chargingOrFull }
         else if percentage <= 10 { self = .critical }
         else if percentage <= 20 { self = .low }
         else { self = .normal }

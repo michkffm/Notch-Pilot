@@ -1041,13 +1041,14 @@ private struct BatteryCard: View {
             Spacer(minLength: 0)
             Group {
                 if let snapshot {
-                    let signal = BatterySignal(percentage: snapshot.percentage, mode: snapshot.mode)
+                    let signal = BatterySignal(percentage: snapshot.percentage, mode: snapshot.mode,
+                                               actualFull: snapshot.actualFull)
                     HStack(spacing: 7) {
                         ZStack(alignment: .leading) {
                             RoundedRectangle(cornerRadius: 4)
                                 .strokeBorder(.secondary.opacity(0.58), lineWidth: 1.2)
                             RoundedRectangle(cornerRadius: 2)
-                                .fill(tint(snapshot))
+                                .fill(tint(signal, mode: snapshot.mode))
                                 .frame(width: CGFloat(snapshot.percentage) / 100 * 28, height: 8)
                                 .padding(.leading, 2)
                         }
@@ -1064,6 +1065,8 @@ private struct BatteryCard: View {
                             Label("Akku kritisch", systemImage: "exclamationmark.circle")
                         case .low:
                             Label("Akku niedrig", systemImage: "exclamationmark.circle")
+                        case .chargingOrFull where snapshot.mode == .battery:
+                            Label("Akku voll", systemImage: "checkmark.circle.fill")
                         default:
                             Label(modeLabel(snapshot.mode), systemImage: modeIcon(snapshot.mode))
                         }
@@ -1083,12 +1086,12 @@ private struct BatteryCard: View {
         }
     }
 
-    private func tint(_ snapshot: BatterySnapshot) -> Color {
-        switch BatterySignal(percentage: snapshot.percentage, mode: snapshot.mode) {
-        case .chargingOrFull: palette.color(snapshot.mode == .full ? .batteryFull : .batteryCharging)
+    private func tint(_ signal: BatterySignal, mode: BatteryPowerMode) -> Color {
+        switch signal {
+        case .chargingOrFull: palette.color(mode == .charging ? .batteryCharging : .batteryFull)
         case .low: palette.color(.batteryLow)
         case .critical: palette.color(.batteryCritical)
-        case .normal: palette.color(snapshot.mode == .pluggedIn ? .batteryPlugged : .batteryNormal)
+        case .normal: palette.color(mode == .pluggedIn ? .batteryPlugged : .batteryNormal)
         }
     }
 

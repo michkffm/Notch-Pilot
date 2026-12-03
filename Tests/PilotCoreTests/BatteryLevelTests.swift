@@ -20,6 +20,16 @@ final class BatteryLevelTests: XCTestCase {
         XCTAssertEqual(BatteryPowerMode(actualFull: true, isCharging: false, isPluggedIn: true), .full)
     }
 
+    func testActualFullBatteryKeepsFullColorAfterUnplugging() {
+        let unplugged = BatteryPowerMode(actualFull: true, isCharging: false, isPluggedIn: false)
+        XCTAssertEqual(unplugged, .battery)
+        XCTAssertEqual(BatterySignal(percentage: 100, mode: unplugged, actualFull: true), .chargingOrFull)
+        // The displayed percentage alone can round up while capacity is still below maximum.
+        XCTAssertEqual(BatteryLevel.percentage(current: 999, maximum: 1_000), 100)
+        XCTAssertEqual(BatterySignal(percentage: 100, mode: .battery), .normal)
+        XCTAssertEqual(BatterySignal(percentage: 100, mode: .pluggedIn), .normal)
+    }
+
     func testBatteryColorThresholdsAndChargingOverride() {
         XCTAssertEqual(BatterySignal(percentage: 21, mode: .battery), .normal)
         XCTAssertEqual(BatterySignal(percentage: 20, mode: .battery), .low)
