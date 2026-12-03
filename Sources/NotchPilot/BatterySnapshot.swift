@@ -9,6 +9,7 @@ import PilotCore
 
 struct BatterySnapshot: Equatable {
     let percentage: Int
+    let actualFull: Bool
     let mode: BatteryPowerMode
 
     /// Read the built-in battery on demand. An external UPS is not a laptop battery.
@@ -27,10 +28,12 @@ struct BatterySnapshot: Equatable {
                 let percentage = BatteryLevel.percentage(current: current, maximum: maximum)
             else { continue }
 
+            let actualFull = current >= maximum
             return Self(
                 percentage: percentage,
+                actualFull: actualFull,
                 mode: BatteryPowerMode(
-                    actualFull: current >= maximum,
+                    actualFull: actualFull,
                     isCharging: details[kIOPSIsChargingKey] as? Bool == true,
                     isPluggedIn: details[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue
                 )

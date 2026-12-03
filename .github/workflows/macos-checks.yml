@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/battery-full-fbdab8b]
   workflow_dispatch:
 
 permissions:
