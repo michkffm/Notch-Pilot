@@ -22,8 +22,10 @@ final class PilotAudio {
 
     func silence() { speaker?.stopSpeaking(at: .immediate) }
 
-    func chime() {
-        let name = UserDefaults.standard.string(forKey: AudioKeys.tone) ?? "system"
+    func chime(tone: String? = nil) {
+        let name = tone ?? UserDefaults.standard.string(forKey: AudioKeys.tone) ?? "system"
+        sound?.stop()
+        sound = nil
         if name != "system", let selected = NSSound(named: NSSound.Name(name)) {
             sound = selected
             selected.play()
@@ -121,6 +123,11 @@ struct AudioSettingsPanel: View {
                     Text(verbatim: name).tag(name)
                 }
             }
+            .disabled(!timerSound)
+            Button("Signalton testen") {
+                PilotAudio.shared.chime(tone: tone)
+            }
+            .controlSize(.small)
             .disabled(!timerSound)
             Picker("Ansageabstand", selection: $cadence) {
                 Text("Aus").tag(0)
