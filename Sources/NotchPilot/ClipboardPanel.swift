@@ -169,15 +169,15 @@ private final class ClipboardModel {
             MainActor.assumeIsolated {
                 guard result == .OK, let url = panel.url, let self else { return }
                 // Do not retain or export text removed while the dialog was open.
-                guard let chosen = history.exportSelection(ids, at: .now) else {
-                    notice = "Auswahl nicht mehr verfügbar. Bitte erneut auswählen."
+                guard let chosen = self.history.exportSelection(ids, at: .now) else {
+                    self.notice = "Auswahl nicht mehr verfügbar. Bitte erneut auswählen."
                     return
                 }
                 do {
                     try chosen.map(\.text).joined(separator: "\n\n").write(to: url, atomically: true, encoding: .utf8)
-                    notice = "Auswahl gespeichert"
+                    self.notice = "Auswahl gespeichert"
                 } catch {
-                    notice = "Die Auswahl konnte nicht gespeichert werden."
+                    self.notice = "Die Auswahl konnte nicht gespeichert werden."
                 }
             }
         }
