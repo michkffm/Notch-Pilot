@@ -157,6 +157,8 @@ public struct MusicVolumeAccess {
         }
         let latest = try validated(reading.processID, current)
         guard latest == reading else { return .changed(latest) }
+        // A confirmed unchanged level does not need a write to the player.
+        guard latest.level != level else { return .applied(latest) }
         guard let applied = try await currentLevel(for: processID, perform: { try await writeLevel(processID, level) }) else {
             return .unavailable
         }

@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/volume-noop-ea12756]
   workflow_dispatch:
 
 permissions:
