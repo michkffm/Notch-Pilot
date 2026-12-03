@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/clipboard-export-96f897a]
   workflow_dispatch:
 
 permissions:

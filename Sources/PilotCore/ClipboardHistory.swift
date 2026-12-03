@@ -80,6 +80,15 @@ public struct ClipboardHistory: Equatable, Sendable {
         clips.filter { ids.contains($0.id) }
     }
 
+    /// Revalidate the whole selection at confirmation, independent of cleanup timing.
+    public func exportSelection(_ ids: Set<UUID>, at now: Date) -> [ClipboardClip]? {
+        guard !ids.isEmpty else { return nil }
+        let cutoff = now.addingTimeInterval(-Self.retention)
+        let fresh = selected(ids).filter { $0.copiedAt > cutoff }
+        guard fresh.count == ids.count, Set(fresh.map(\.id)) == ids else { return nil }
+        return fresh
+    }
+
     private static func isStorable(_ text: String) -> Bool {
         text.utf8.count <= byteLimitPerClip && text.contains { !$0.isWhitespace }
     }

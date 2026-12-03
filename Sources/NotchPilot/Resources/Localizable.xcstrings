@@ -2179,6 +2179,28 @@
         }
       }
     },
+    "Auswahl nicht mehr verfügbar. Bitte erneut auswählen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selection no longer available. Please select the entries again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sélection n’est plus disponible. Sélectionnez à nouveau les éléments."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La selección ya no está disponible. Vuelve a seleccionar los elementos."
+          }
+        }
+      }
+    },
     "Die Auswahl konnte nicht gespeichert werden.": {
       "localizations": {
         "en": {
