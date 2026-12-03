@@ -119,7 +119,7 @@ struct ResumePilotTimerIntent: AppIntent {
     }
 }
 
-struct PilotTimerShortcuts: AppShortcutsProvider {
+struct PilotTimeShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartPilotTimerIntent(),
@@ -150,6 +150,24 @@ struct PilotTimerShortcuts: AppShortcutsProvider {
             phrases: ["Restzeit in \(.applicationName) abfragen"],
             shortTitle: "Restzeit",
             systemImageName: "hourglass"
+        )
+        AppShortcut(
+            intent: StartPilotStopwatchIntent(),
+            phrases: ["Stoppuhr in \(.applicationName) starten"],
+            shortTitle: "Stoppuhr starten",
+            systemImageName: "stopwatch"
+        )
+        AppShortcut(
+            intent: StopPilotStopwatchIntent(),
+            phrases: ["Stoppuhr in \(.applicationName) stoppen"],
+            shortTitle: "Stoppuhr stoppen",
+            systemImageName: "stop.fill"
+        )
+        AppShortcut(
+            intent: RecordPilotLapIntent(),
+            phrases: ["Runde in \(.applicationName) speichern"],
+            shortTitle: "Runde speichern",
+            systemImageName: "flag.fill"
         )
     }
 }

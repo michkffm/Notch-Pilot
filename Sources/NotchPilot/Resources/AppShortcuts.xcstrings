@@ -1,6 +1,114 @@
 {
   "sourceLanguage": "de",
   "strings": {
+    "Stoppuhr in ${applicationName} starten": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stoppuhr in ${applicationName} starten"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Start the stopwatch in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Démarre le chronomètre dans ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Inicia el cronómetro en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Stoppuhr in ${applicationName} stoppen": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stoppuhr in ${applicationName} stoppen"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Stop the stopwatch in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Arrête le chronomètre dans ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Detén el cronómetro en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Runde in ${applicationName} speichern": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Runde in ${applicationName} speichern"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Record a lap in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Enregistre un tour dans ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Registra una vuelta en ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
     "Timer mit ${applicationName} starten": {
       "localizations": {
         "de": {
