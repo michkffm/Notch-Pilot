@@ -314,6 +314,19 @@ final class MusicVolumeTests: XCTestCase {
     }
 
     @MainActor
+    func testConfirmedVolumeAlreadyAtRequestedLevelDoesNotSendAWrite() async throws {
+        for level in [0, 38, 100] {
+            let stub = VolumeStub()
+            stub.pid = 12
+            stub.nextRead = level
+            let reading = try XCTUnwrap(MusicVolumeReading(processID: 12, level: level))
+            let result = try await stub.access.set(level, using: reading)
+            XCTAssertEqual(result, .applied(reading))
+            XCTAssertEqual(stub.operations, [.read(12)])
+        }
+    }
+
+    @MainActor
     func testExternalVolumeChangeOnSamePlayerPreventsWrite() async throws {
         let stub = VolumeStub()
         stub.pid = 12
