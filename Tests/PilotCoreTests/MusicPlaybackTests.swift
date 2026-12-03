@@ -58,6 +58,42 @@ final class MusicPlaybackTests: XCTestCase {
     }
 
     @MainActor
+    func testFailedReplyFromExitedOrRestartedPlayerDoesNotReportError() async throws {
+        for failure in [MusicPlaybackError.timedOut, .notAuthorized] {
+            for replacement in [nil, Int32(99)] {
+                let stub = MusicStub(running: 88)
+                stub.onSend = { stub.running = replacement }
+                defer { stub.onSend = nil }
+                stub.sendError = failure
+
+                let result = try await stub.playback.perform(.playPause)
+
+                XCTAssertEqual(result, .notRunning)
+                XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88), .read])
+            }
+        }
+    }
+
+    @MainActor
+    func testCancellationStillWinsOverFailedReply() async {
+        let stub = MusicStub(running: 88)
+        stub.sendError = .timedOut
+        stub.onSend = {
+            withUnsafeCurrentTask { $0?.cancel() }
+        }
+        let task = Task { @MainActor in
+            try await stub.playback.perform(.playPause)
+        }
+        do {
+            _ = try await task.value
+            XCTFail("Expected cancellation rather than the late playback error")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88)])
+    }
+
+    @MainActor
     func testSkipsLeaveClosedMusicAlone() async throws {
         let stub = MusicStub(running: nil)
         let previous = try await stub.playback.perform(.previous)
@@ -134,7 +170,7 @@ final class MusicPlaybackTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? MusicPlaybackError, .timedOut)
         }
-        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88)])
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.playPause, 88), .read])
     }
 
     @MainActor
@@ -160,7 +196,7 @@ final class MusicPlaybackTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? MusicPlaybackError, .notAuthorized)
         }
-        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.play, 88)])
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.play, 88), .read])
     }
 }
 
