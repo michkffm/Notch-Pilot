@@ -134,26 +134,41 @@ public struct MusicVolumeAccess {
 
     public func read() async throws -> MusicVolumeReading? {
         guard let processID = runningProcessID(), processID > 0 else { return nil }
-        try Task.checkCancellation()
-        let level = try await readLevel(processID)
-        try Task.checkCancellation()
-        guard runningProcessID() == processID else { return nil }
+        guard let level = try await currentLevel(for: processID, perform: { try await readLevel(processID) }) else {
+            return nil
+        }
         return try validated(processID, level)
     }
 
     public func set(_ level: Int, using reading: MusicVolumeReading) async throws -> MusicVolumeUpdate {
         guard (0...100).contains(level) else { throw MusicPlaybackError.commandFailed }
         guard runningProcessID() == reading.processID else { return .unavailable }
-        try Task.checkCancellation()
-        let current = try await readLevel(reading.processID)
-        try Task.checkCancellation()
-        guard runningProcessID() == reading.processID else { return .unavailable }
+        let processID = reading.processID
+        guard let current = try await currentLevel(for: processID, perform: { try await readLevel(processID) }) else {
+            return .unavailable
+        }
         let latest = try validated(reading.processID, current)
         guard latest == reading else { return .changed(latest) }
-        let applied = try await writeLevel(reading.processID, level)
+        guard let applied = try await currentLevel(for: processID, perform: { try await writeLevel(processID, level) }) else {
+            return .unavailable
+        }
+        return .applied(try validated(processID, applied))
+    }
+
+    private func currentLevel(for processID: Int32, perform action: @MainActor () async throws -> Int) async throws -> Int? {
         try Task.checkCancellation()
-        guard runningProcessID() == reading.processID else { return .unavailable }
-        return .applied(try validated(reading.processID, applied))
+        let reply: Result<Int, any Error>
+        do {
+            reply = .success(try await action())
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            reply = .failure(error)
+        }
+        try Task.checkCancellation()
+        // Neither the value nor an error applies to an app that has since restarted.
+        guard runningProcessID() == processID else { return nil }
+        return try reply.get()
     }
 
     private func validated(_ processID: Int32, _ level: Int) throws -> MusicVolumeReading {

@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/music-volume-late-errors-c0194f7]
   workflow_dispatch:
 
 permissions:

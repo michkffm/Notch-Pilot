@@ -308,6 +308,51 @@ final class MusicVolumeTests: XCTestCase {
     }
 
     @MainActor
+    func testFailedVolumeReadFromExitedPlayerCannotBeShownOrTriggerWrite() async throws {
+        for settingVolume in [false, true] {
+            let stub = VolumeStub()
+            stub.pid = 12
+            stub.exitsDuringRead = true
+            stub.readError = .notAuthorized
+            let reading = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+            if settingVolume {
+                let value = try await stub.access.set(25, using: reading)
+                XCTAssertEqual(value, .unavailable)
+            } else {
+                let value = try await stub.access.read()
+                XCTAssertNil(value)
+            }
+            XCTAssertEqual(stub.operations, [.read(12)])
+        }
+    }
+
+    @MainActor
+    func testFailedVolumeWriteAfterRestartIsDiscardedWithoutRetry() async throws {
+        let stub = VolumeStub()
+        stub.pid = 12
+        stub.restartsDuringWrite = true
+        stub.writeError = .timedOut
+        let reading = try XCTUnwrap(MusicVolumeReading(processID: 12, level: 38))
+        let value = try await stub.access.set(25, using: reading)
+        XCTAssertEqual(value, .unavailable)
+        XCTAssertEqual(stub.operations, [.read(12), .write(12, 25)])
+    }
+
+    @MainActor
+    func testFailureFromCurrentVolumePlayerStillSurfaces() async {
+        let stub = VolumeStub()
+        stub.pid = 12
+        stub.readError = .notAuthorized
+        do {
+            _ = try await stub.access.read()
+            XCTFail("Expected permission error from current player")
+        } catch {
+            XCTAssertEqual(error as? MusicPlaybackError, .notAuthorized)
+        }
+        XCTAssertEqual(stub.operations, [.read(12)])
+    }
+
+    @MainActor
     func testInvalidLevelAndReadBackFailClosed() async throws {
         let stub = VolumeStub()
         stub.pid = 12
@@ -337,6 +382,9 @@ private final class VolumeStub {
     var pid: Int32?
     var nextRead = 38
     var exitsDuringRead = false
+    var restartsDuringWrite = false
+    var readError: MusicPlaybackError?
+    var writeError: MusicPlaybackError?
     private(set) var operations: [Operation] = []
 
     var access: MusicVolumeAccess {
@@ -345,10 +393,13 @@ private final class VolumeStub {
             readLevel: { pid in
                 self.operations.append(.read(pid))
                 if self.exitsDuringRead { self.pid = nil }
+                if let failure = self.readError { throw failure }
                 return self.nextRead
             },
             writeLevel: { pid, level in
                 self.operations.append(.write(pid, level))
+                if self.restartsDuringWrite { self.pid = pid + 1 }
+                if let failure = self.writeError { throw failure }
                 return 27
             }
         )
