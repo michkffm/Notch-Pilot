@@ -66,10 +66,16 @@ to use it is available. Don't change privacy settings just to pass a test.
   under test, not a separate test program. If new consent is needed and
   settings must remain unchanged, stop before sending the first playback
   command and do not grant consent.
-- **Shortcuts / Siri:** confirm the Notch-Pilot timer action appears in Shortcuts.
-  Start a short timer from Shortcuts and confirm it is visible in the app.
-  Test a spoken Siri invocation separately only if Siri is already enabled;
-  an action running in Shortcuts does not prove speech recognition works.
+- **Shortcuts / Siri:** check for the eight preconfigured shortcuts under
+  **Notch-Pilot** in Shortcuts. Start a short timer there and confirm it is
+  visible in the app, then cancel only the test timer. Test speech separately
+  and only if Siri is already set up. With no timer active in the app, say
+  “Check the time remaining in Notch-Pilot”. Siri should report there is no
+  Notch-Pilot timer without starting one. Then, in the separate test build,
+  try “Start the stopwatch in Notch-Pilot”, “Record a lap in Notch-Pilot”,
+  and “Stop the stopwatch in Notch-Pilot”. Confirm exactly one lap appears
+  and the time stops advancing. Record discovery, execution in Shortcuts,
+  and spoken invocation separately. Type to Siri does not pass the voice test.
 
 ## 4. Focus timer
 

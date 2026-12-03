@@ -232,9 +232,10 @@ pausieren, fortsetzen oder abbrechen, Restzeit abfragen, Stoppuhr starten oder s
 speichern. Menüleiste und Aktionen im App-Prozess verwenden denselben Zustand.
 Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
 
-Der aktuelle Build bringt vorkonfigurierte Timer-Kurzbefehle mit. In der
-Kurzbefehle-App erscheinen sie unter **Notch-Pilot**. Beispiele für Siri:
-„Timer mit Notch-Pilot starten“ oder „Restzeit in Notch-Pilot abfragen“.
+Der aktuelle Build bringt vorkonfigurierte Kurzbefehle für Timer und
+Stoppuhr mit. In der Kurzbefehle-App erscheinen sie unter **Notch-Pilot**.
+Beispiele für Siri: „Restzeit in Notch-Pilot abfragen“, „Stoppuhr in Notch-Pilot starten“,
+„Runde in Notch-Pilot speichern“ und „Stoppuhr in Notch-Pilot stoppen“.
 Die Erkennung gesprochener Befehle ist am Gerät noch nicht bestätigt.
 Für andere Aktionen kann ein eigener Kurzbefehl angelegt und mit seinem
 Namen aufgerufen werden.

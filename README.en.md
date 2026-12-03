@@ -37,12 +37,13 @@ Data source: [Deutscher Wetterdienst (DWD), MOSMIX-L](https://www.dwd.de/DE/leis
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Hourly forecasts are
 summarized into temperature ranges, not observations or warnings.
 
-## Timer shortcuts and Siri
+## Shortcuts and Siri
 
-The current source build provides preconfigured timer shortcuts. Find them
-under **Notch-Pilot** in Shortcuts. Example phrases include “Start a timer with
-Notch-Pilot” and “Check the time remaining in Notch-Pilot”. Spoken invocation
-has not yet been verified on a device.
+The current source build provides preconfigured timer and stopwatch shortcuts.
+Find them under **Notch-Pilot** in Shortcuts. Example phrases include
+“Check the time remaining in Notch-Pilot”, “Start the stopwatch in Notch-Pilot”,
+“Record a lap in Notch-Pilot”, and “Stop the stopwatch in Notch-Pilot”.
+Spoken invocation has not yet been verified on a device.
 
 ## Start Focus from Shortcuts
 

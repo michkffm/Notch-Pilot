@@ -73,10 +73,17 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
   App-Paket, nicht für ein separates Testprogramm. Wird eine neue Freigabe
   benötigt und dürfen Einstellungen nicht geändert werden, brich den
   Wiedergabetest vor dem ersten Befehl ab und bestätige keine Freigabe.
-- **Kurzbefehle / Siri:** Die Timeraktion von Notch-Pilot soll in Kurzbefehle
-  erscheinen. Starte einen kurzen Timer über die Aktion und prüfe die Anzeige
-  in der App. Teste gesprochene Befehle nur, wenn Siri bereits aktiviert ist.
-  Ein erfolgreicher Kurzbefehl ersetzt keinen Sprachtest.
+- **Kurzbefehle / Siri:** Prüfe die acht vorkonfigurierten Kurzbefehle unter
+  **Notch-Pilot** in Kurzbefehle. Starte dort einen kurzen Timer und prüfe die
+  Anzeige in der App. Brich danach nur den Testtimer ab. Der Sprachtest ist
+  separat und läuft nur mit bereits eingerichtetem Siri: Sage bei inaktivem
+  App-Timer „Restzeit in Notch-Pilot abfragen“. Siri soll melden, dass kein
+  Notch-Pilot-Timer läuft, ohne einen Timer zu starten. Prüfe danach im
+  separaten Testbuild „Stoppuhr in Notch-Pilot starten“, „Runde in Notch-Pilot speichern“
+  und „Stoppuhr in Notch-Pilot stoppen“. In der App soll genau eine Runde
+  erscheinen und die Zeit am Ende stehen bleiben. Notiere Auffindbarkeit,
+  Ausführung in Kurzbefehle und gesprochenen Aufruf getrennt. Getipptes Siri
+  zählt nicht als bestandener Sprachtest.
 
 ## 4. Fokus-Timer
 
