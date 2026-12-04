@@ -2,6 +2,23 @@ import XCTest
 @testable import PilotCore
 
 final class MusicPlaybackTests: XCTestCase {
+    @MainActor
+    func testSeparateControlsCannotOverlapPlayerRequestsOrReleaseNewerRequest() throws {
+        let menu = MusicRequestGate()
+        let dashboard = menu
+        let play = try XCTUnwrap(menu.begin())
+        XCTAssertTrue(dashboard.isBusy)
+        XCTAssertNil(dashboard.begin())
+        menu.end(play)
+        let volume = try XCTUnwrap(dashboard.begin())
+        XCTAssertNotEqual(volume, play)
+        menu.end(play)
+        XCTAssertTrue(menu.isBusy)
+        XCTAssertNil(menu.begin())
+        dashboard.end(volume)
+        XCTAssertFalse(menu.isBusy)
+    }
+
     func testAppleEventErrorsDistinguishConsentDenialAndTimeout() {
         XCTAssertEqual(MusicPlaybackError(appleEventStatusCode: -1744), .consentRequired)
         XCTAssertEqual(MusicPlaybackError(appleEventStatusCode: -1743), .notAuthorized)
