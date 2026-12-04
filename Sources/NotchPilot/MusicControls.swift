@@ -194,8 +194,10 @@ private enum DesktopMusic {
 
 }
 
+@MainActor
 struct MusicControls: View {
     @AppStorage("musicSource") private var source = MusicSource.appleMusic
+    @State private var requestGate = MusicRequestGate.shared
     @State private var pending = false
     @State private var outcome: MusicOutcome?
     @State private var error: MusicPlaybackError?
@@ -247,7 +249,7 @@ struct MusicControls: View {
                 .help("Player-Lautstärke")
                 .accessibilityAddTraits(volumeOpen ? .isSelected : [])
             }
-            .disabled(pending || volumePending)
+            .disabled(requestGate.isBusy)
 
             if volumeOpen { volumeControls }
 
@@ -298,7 +300,7 @@ struct MusicControls: View {
                     Button("Anwenden") { performVolume(Int(draftVolume)) }
                         .disabled(Int(draftVolume) == volumeReading.level)
                 }
-                .disabled(volumePending || pending)
+                .disabled(requestGate.isBusy)
             }
             if volumePending {
                 ProgressView().controlSize(.small)
@@ -309,21 +311,25 @@ struct MusicControls: View {
             if !volumePending && volumeReading == nil {
                 Button("Player-Lautstärke erneut prüfen") { performVolume() }
                     .controlSize(.small)
-                    .disabled(pending)
+                    .disabled(requestGate.isBusy)
             }
         }
         .padding(.vertical, 2)
     }
 
     private func performVolume(_ target: Int? = nil) {
-        guard !volumePending && !pending else { return }
+        guard let ticket = requestGate.begin() else { return }
         let selected = source
         let before = volumeReading
         volumePending = true
         volumeMessage = nil
         Task { @MainActor in
-            defer { volumePending = false }
+            defer {
+                volumePending = false
+                requestGate.end(ticket)
+            }
             do {
+                guard selected == source, volumeOpen else { return }
                 let access = DesktopMusic.volume(for: selected)
                 let result: MusicVolumeReading?
                 let externallyChanged: Bool
@@ -408,12 +414,15 @@ struct MusicControls: View {
     }
 
     private func perform(_ command: MusicCommand) {
-        guard !pending && !volumePending else { return }
+        guard let ticket = requestGate.begin() else { return }
         let selected = source
         pending = true
         error = nil
         Task { @MainActor in
-            defer { pending = false }
+            defer {
+                pending = false
+                requestGate.end(ticket)
+            }
             do {
                 guard selected == source else { return }
                 let next = try await DesktopMusic.playback(for: selected).perform(command)

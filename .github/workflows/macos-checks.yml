@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, 'ci/music-single-f181476']
   workflow_dispatch:
 
 permissions:

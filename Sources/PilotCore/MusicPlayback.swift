@@ -1,3 +1,6 @@
+import Foundation
+import Observation
+
 public enum MusicSource: String, CaseIterable, Sendable {
     case appleMusic = "music"
     case spotify
@@ -51,6 +54,28 @@ public enum MusicOutcome: Equatable, Sendable {
     case playing
     case paused
     case noTrack
+}
+
+/// Serializes user-initiated player actions across all visible panels.
+@MainActor
+@Observable
+public final class MusicRequestGate {
+    public static let shared = MusicRequestGate()
+    private var active: UUID?
+    public var isBusy: Bool { active != nil }
+
+    public init() {}
+
+    public func begin() -> UUID? {
+        guard active == nil else { return nil }
+        let ticket = UUID()
+        active = ticket
+        return ticket
+    }
+
+    public func end(_ ticket: UUID) {
+        if active == ticket { active = nil }
+    }
 }
 
 /// Only the central playback control may open Music. Nothing runs at idle.
