@@ -140,3 +140,44 @@ Das Dashboard lässt sich ab macOS 15 aus dem Menüleistenfenster auch über
 **Zahnrad → Dashboard als Fenster öffnen** öffnen. Den Punkt zweimal
 aufrufen: Das vorhandene Fenster soll nach vorn kommen, ohne eine zweite
 Kopie oder einen zweiten Timer zu erzeugen.
+
+## 7. Akkustand auf dem Gerät
+
+1. Öffne das Menü auf einem MacBook. Vergleiche Prozentwert und Zustand mit
+   der macOS-Akkuanzeige. Ein gerundeter Wert von 100 % genügt allein nicht
+   als Nachweis, dass der Akku voll ist.
+2. Schließe bei geöffnetem Menü das vorhandene Ladegerät an und ziehe es
+   wieder ab. Die Anzeige soll ohne erneutes Öffnen wechseln. Prüfe nur
+   tatsächlich beobachtete Zustände: **Wird geladen**, **Am Netz · lädt
+   nicht**, **Voll geladen · am Netz** und Akkubetrieb. War die Batterie
+   bereits voll, soll sie nach dem Abziehen weiterhin als voll erkennbar sein,
+   aber nicht mehr als am Netz.
+3. Notiere nicht beobachtete Zustände als **nicht getestet**. Entlade den
+   Akku nicht eigens und ändere keine Ladeeinstellungen. Auf einem Mac ohne
+   internen Akku sollte kein Akkustand eines externen Geräts erscheinen.
+
+## 8. Zwischenablage: Pause, Neustart und Export
+
+Nur in einer bereits verfügbaren, separaten macOS-Testumgebung mit
+synthetischem Inhalt prüfen, nicht mit dem Arbeitsverlauf. Die
+Zwischenablage ist systemweit. Keine neue macOS-Berechtigung erteilen oder
+private Inhalte kopieren, lesen oder exportieren. Wenn ein Dialog eine
+Berechtigung verlangt, diesen Teil als **nicht getestet** notieren.
+
+1. Bei ausgeschalteter Aufzeichnung `Probe vor Aktivierung` kopieren. Dann
+   in Notch-Pilot **Aktivieren**. Die alte Probe darf nicht im Verlauf
+   erscheinen.
+2. `Probe A` kopieren und warten, bis sie angezeigt wird. Danach `Probe B`
+   kopieren, ebenfalls den Eintrag abwarten und die Aufzeichnung pausieren.
+   `Probe bei Pause` kopieren: Sie darf auch nach erneutem Aktivieren nicht
+   erscheinen. Vor dem Beenden wieder pausieren.
+3. Die Test-App beenden und neu öffnen. A und B sollen erhalten sein. Die
+   Aufzeichnung soll aus bleiben; keine Probe aus der Pause nachtragen.
+4. Nur A auswählen und über **Speichern …** in einen lokalen Testordner
+   exportieren. Die Datei darf nur A enthalten. Einen zweiten Export
+   abbrechen: keine neue Datei. Danach nur A aus dem Verlauf löschen und
+   prüfen, dass B bleibt. Nur die eigens angelegten Testdateien entfernen.
+
+Der Neustart prüft die tatsächliche Wiederherstellung. Die Prüfung
+abgelaufener Auswahlen erfolgt separat in den automatischen Tests, ohne die
+Systemuhr oder die Aufbewahrungsfrist zu verändern.

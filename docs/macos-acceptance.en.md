@@ -126,3 +126,39 @@ A regular launch does not open the dashboard window.
 On macOS 15 or later, the menu bar panel also offers **Settings → Open
 dashboard in a window**. Choose it twice: it should bring the existing
 dashboard to the front, without creating a duplicate window or timer.
+
+## 7. Battery status on the device
+
+1. Open the menu on a MacBook. Compare the percentage and state with the
+   macOS battery indicator. A rounded 100% reading alone does not establish
+   that the battery is full.
+2. With the menu open, connect and disconnect the existing charger. The
+   display should update without reopening it. Check only states you
+   actually observe: **Charging**, **Plugged in · not charging**, **Fully
+   charged · plugged in**, and battery power. If the battery was already
+   full, it should still show as full after unplugging, but not as plugged in.
+3. Record unseen states as **Not run**. Don't drain the battery for the test
+   or change charging settings. A Mac without an internal battery should
+   not display an external device's battery level.
+
+## 8. Clipboard: pause, restart and export
+
+Use an existing, separate macOS test environment and synthetic text only,
+never someone's work history. The clipboard is system-wide. Don't grant a
+new macOS permission or copy, read, or export private content. If macOS asks
+for permission, record this part as **Not run**.
+
+1. With recording off, copy `Sample before recording`. Then choose
+   **Enable** in Notch-Pilot. The sample copied earlier should not appear.
+2. Copy `Sample A` and wait for it to appear. Copy `Sample B`, wait for it
+   to appear, then pause recording. Copy `Sample while paused`: it must not
+   appear, even after enabling recording again. Pause before quitting.
+3. Quit and reopen the test app. A and B should still be there. Recording
+   should remain off, and the sample copied while paused must not appear.
+4. Select only A and use **Save…** to export it to a local test folder. The
+   file should contain only A. Cancel a second export and check that no new
+   file was created. Delete only A from history and verify B remains.
+   Remove only the disposable test files you created.
+
+Restarting tests actual restoration. Automated tests cover expired
+selections separately without changing the system clock or retention period.
