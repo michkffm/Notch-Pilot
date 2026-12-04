@@ -288,6 +288,42 @@
           }
         }
       }
+    },
+    "Fokus in ${applicationName} starten": {
+      "localizations": {
+        "de": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Fokus in ${applicationName} starten"
+            ]
+          }
+        },
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Start a focus session in ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lance une session de concentration dans ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Inicia una sesión de concentración en ${applicationName}"
+            ]
+          }
+        }
+      }
     }
   },
   "version": "1.1"

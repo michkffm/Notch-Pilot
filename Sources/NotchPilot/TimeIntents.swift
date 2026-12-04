@@ -128,6 +128,12 @@ struct PilotTimeShortcuts: AppShortcutsProvider {
             systemImageName: "timer"
         )
         AppShortcut(
+            intent: StartPilotFocusIntent(),
+            phrases: ["Fokus in \(.applicationName) starten"],
+            shortTitle: "Fokus 25/5 starten",
+            systemImageName: "scope"
+        )
+        AppShortcut(
             intent: PausePilotTimerIntent(),
             phrases: ["Timer in \(.applicationName) pausieren"],
             shortTitle: "Pause",
