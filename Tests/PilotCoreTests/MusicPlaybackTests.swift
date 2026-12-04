@@ -2,6 +2,13 @@ import XCTest
 @testable import PilotCore
 
 final class MusicPlaybackTests: XCTestCase {
+    func testAppleEventErrorsDistinguishConsentDenialAndTimeout() {
+        XCTAssertEqual(MusicPlaybackError(appleEventStatusCode: -1744), .consentRequired)
+        XCTAssertEqual(MusicPlaybackError(appleEventStatusCode: -1743), .notAuthorized)
+        XCTAssertEqual(MusicPlaybackError(appleEventStatusCode: -1712), .timedOut)
+        XCTAssertEqual(MusicPlaybackError(appleEventStatusCode: -1708), .commandFailed)
+    }
+
     func testPlayersUseDifferentAppTargetsAndEventSuites() {
         XCTAssertEqual(MusicSource.appleMusic.bundleIdentifier, "com.apple.Music")
         XCTAssertEqual(MusicSource.spotify.bundleIdentifier, "com.spotify.client")

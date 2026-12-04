@@ -30,9 +30,19 @@ public enum MusicPlaybackError: Error, Equatable, Sendable {
     case notInstalled
     case launchFailed
     case notAuthorized
+    case consentRequired
     case startupTimedOut
     case timedOut
     case commandFailed
+
+    public init(appleEventStatusCode: Int) {
+        switch appleEventStatusCode {
+        case -1743: self = .notAuthorized // errAEEventNotPermitted
+        case -1744: self = .consentRequired // errAEEventWouldRequireUserConsent
+        case -1712: self = .timedOut // errAETimeout
+        default: self = .commandFailed
+        }
+    }
 }
 
 public enum MusicOutcome: Equatable, Sendable {
