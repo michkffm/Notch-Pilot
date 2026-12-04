@@ -58,10 +58,10 @@ public enum CountdownCue {
         public let isFinalCountdown: Bool
     }
 
-    /// The next strictly future boundary, so resuming on a boundary cannot repeat it.
-    public static func next(remaining: Duration, every: Int, final: Int) -> Mark? {
+    /// The next strictly future boundary, optionally below an already consumed mark.
+    public static func next(remaining: Duration, every: Int, final: Int, after previous: Mark? = nil) -> Mark? {
         let seconds = min(86_400, TimingDisplay.seconds(remaining))
-        let maximum = Int(seconds.rounded(.up)) - 1
+        let maximum = min(Int(seconds.rounded(.up)) - 1, (previous?.secondsRemaining ?? 86_400) - 1)
         guard maximum > 0 else { return nil }
         let regular = every > 0 ? (maximum / every) * every : 0
         let finalMark = min(maximum, max(0, final))

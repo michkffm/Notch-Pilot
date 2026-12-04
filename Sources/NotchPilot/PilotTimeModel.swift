@@ -164,9 +164,11 @@ final class PilotTimeModel {
         let last = max(0, min(30, defaults.integer(forKey: AudioKeys.final)))
         guard interval > 0 || last > 0 else { return }
         cueWake = Task { @MainActor [weak self] in
+            var previous: CountdownCue.Mark?
             while !Task.isCancelled {
                 guard let self,
-                      let mark = CountdownCue.next(remaining: deadline - now, every: interval, final: last)
+                      let mark = CountdownCue.next(remaining: deadline - now, every: interval,
+                                                   final: last, after: previous)
                 else { return }
                 let fire = deadline - .seconds(mark.secondsRemaining)
                 do {
@@ -178,11 +180,8 @@ final class PilotTimeModel {
                 if current - fire < .milliseconds(500) {
                     PilotAudio.shared.remaining(mark.secondsRemaining, short: mark.isFinalCountdown)
                 }
-                // A timer may return on its earliest boundary. Avoid repeating a mark.
-                if let next = CountdownCue.next(remaining: deadline - current, every: interval, final: last),
-                   next.secondsRemaining == mark.secondsRemaining {
-                    try? await ContinuousClock().sleep(for: .milliseconds(5))
-                }
+                // Consume each mark once, including a late mark that was skipped.
+                previous = mark
             }
         }
     }

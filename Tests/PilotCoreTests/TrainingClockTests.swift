@@ -64,6 +64,19 @@ final class TrainingClockTests: XCTestCase {
         XCTAssertNil(TrainingPlan(work: 20, rest: 10, rounds: 8, preparation: 31))
     }
 
+    func testConsumedCountdownMarksNeverRepeatAndLateWakesSkipPastMarks() throws {
+        let mark = try XCTUnwrap(CountdownCue.next(remaining: .milliseconds(10_800), every: 5, final: 10))
+        // A duplicate or early clock sample would otherwise select ten again.
+        XCTAssertEqual(CountdownCue.next(remaining: .milliseconds(10_100), every: 5, final: 10), mark)
+        XCTAssertEqual(CountdownCue.next(remaining: .milliseconds(10_100), every: 5, final: 10, after: mark)?.secondsRemaining, 9)
+        XCTAssertEqual(CountdownCue.next(remaining: .milliseconds(7_500), every: 5, final: 10, after: mark)?.secondsRemaining, 7)
+        let periodic = try XCTUnwrap(CountdownCue.next(remaining: .seconds(61), every: 30, final: 10))
+        XCTAssertEqual(periodic.secondsRemaining, 60)
+        XCTAssertEqual(CountdownCue.next(remaining: .seconds(61), every: 30, final: 10, after: periodic)?.secondsRemaining, 30)
+        let last = try XCTUnwrap(CountdownCue.next(remaining: .milliseconds(1_100), every: 0, final: 10))
+        XCTAssertNil(CountdownCue.next(remaining: .milliseconds(1_100), every: 0, final: 10, after: last))
+    }
+
     func testCuesPickNextBoundaryAndDeduplicateFinalCountdown() {
         XCTAssertNil(CountdownCue.next(remaining: .seconds(60), every: 0, final: 0))
         XCTAssertEqual(CountdownCue.next(remaining: .seconds(61), every: 30, final: 10)?.secondsRemaining, 60)
