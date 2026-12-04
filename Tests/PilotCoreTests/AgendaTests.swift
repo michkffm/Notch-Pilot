@@ -25,6 +25,17 @@ final class AgendaTests: XCTestCase {
         XCTAssertEqual(window.tomorrow.timeIntervalSince(window.today), 23 * 3600)
     }
 
+    func testQueryDayExpiresAtCivilMidnightEvenOnShortDay() throws {
+        let window = try makeWindow("2026-03-29T12:00:00+02:00")
+        XCTAssertFalse(window.containsCurrentDay(window.today.addingTimeInterval(-1)))
+        XCTAssertTrue(window.containsCurrentDay(window.today))
+        XCTAssertTrue(window.containsCurrentDay(window.tomorrow.addingTimeInterval(-1)))
+        XCTAssertFalse(window.containsCurrentDay(window.tomorrow))
+        let newDay = try makeWindow("2026-03-30T00:00:00+02:00")
+        XCTAssertEqual(newDay.today, window.tomorrow)
+        XCTAssertTrue(newDay.containsCurrentDay(window.tomorrow))
+    }
+
     func testDisplayRowsAreBoundedAndTitlesAreTrimmed() throws {
         let window = try makeWindow("2026-11-29T12:00:00+01:00")
         let item = AgendaEvent(title: " " + String(repeating: "é", count: 240), start: window.now, end: window.tomorrow, allDay: false)

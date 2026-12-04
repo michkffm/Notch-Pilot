@@ -87,6 +87,11 @@ public struct AgendaWindow: Equatable, Sendable {
         self.end = end
     }
 
+    /// Whether a date still belongs to the civil day of this query.
+    public func containsCurrentDay(_ date: Date) -> Bool {
+        today <= date && date < tomorrow
+    }
+
     public func todayPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { event in
             overlaps(event, from: today, until: tomorrow) &&
