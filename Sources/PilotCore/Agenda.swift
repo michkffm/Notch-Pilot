@@ -48,7 +48,7 @@ public struct AgendaRowTiming: Equatable, Sendable {
             endTime = nil
             return
         }
-        if day <= now, now < nextDay, event.start < now, now < event.end {
+        if day <= now, now < nextDay, event.start <= now, now < event.end {
             start = .ongoing
         } else if event.start < day {
             start = .continuation
@@ -97,12 +97,31 @@ public struct AgendaWindow: Equatable, Sendable {
     public func todayPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { event in
             overlaps(event, from: today, until: tomorrow) &&
-                (event.allDay || event.end > now || event.start >= now)
+                (event.allDay || (event.start == event.end ? event.end.addingTimeInterval(1) > now : event.end > now))
         })
     }
 
     public func tomorrowPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { overlaps($0, from: tomorrow, until: end) })
+    }
+
+    /// The next visible change in today's timed rows. Midnight is handled
+    /// separately by the civil-day notification; all-day rows need no wake.
+    public func nextVisibleChange(in preview: AgendaDayPreview) -> Date? {
+        var next: Date?
+        for event in preview.events where !event.allDay {
+            // An instant keeps its time label; remove it just after it occurs.
+            let boundary = if event.start == event.end {
+                event.end.addingTimeInterval(1)
+            } else if event.start > now {
+                event.start
+            } else {
+                event.end
+            }
+            guard boundary > now, boundary < tomorrow else { continue }
+            next = min(next ?? boundary, boundary)
+        }
+        return next
     }
 
     private func overlaps(_ event: AgendaEvent, from start: Date, until end: Date) -> Bool {

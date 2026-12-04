@@ -115,6 +115,41 @@ final class AgendaTests: XCTestCase {
         XCTAssertNil(timing(end: end, allDay: true).endTime)
     }
 
+    func testVisibleAgendaChoosesStartThenEndAndPromotesTheNextRow() throws {
+        let w = try makeWindow("2026-11-29T12:00:00+01:00")
+        let start = w.now.addingTimeInterval(60)
+        let end = start.addingTimeInterval(60)
+        let event = AgendaEvent(title: "First", start: start, end: end, allDay: false)
+        let later = AgendaEvent(title: "Later", start: end.addingTimeInterval(60),
+                                end: end.addingTimeInterval(120), allDay: false)
+        let events = Array(repeating: event, count: 12) + [later]
+        let preview = w.todayPreview(events)
+        XCTAssertEqual(preview.remainingCount, 1)
+        XCTAssertEqual(w.nextVisibleChange(in: preview), start)
+        let started = try XCTUnwrap(AgendaWindow(now: start, calendar: calendar(in: "Europe/Berlin")))
+        XCTAssertEqual(AgendaRowTiming(event: event, day: w.today, nextDay: w.tomorrow, now: start).start, .ongoing)
+        XCTAssertEqual(started.nextVisibleChange(in: started.todayPreview(events)), end)
+        let finished = try XCTUnwrap(AgendaWindow(now: end, calendar: calendar(in: "Europe/Berlin")))
+        XCTAssertEqual(finished.todayPreview(events).events, [later])
+        XCTAssertEqual(finished.nextVisibleChange(in: finished.todayPreview(events)), later.start)
+    }
+
+    func testVisibleAgendaOnlySchedulesRealChangesBeforeMidnight() throws {
+        let w = try makeWindow("2026-11-29T12:00:00+01:00")
+        let allDay = AgendaEvent(title: "All day", start: w.today, end: w.tomorrow, allDay: true)
+        let overnight = AgendaEvent(title: "Overnight", start: w.today, end: w.end, allDay: false)
+        let tomorrow = AgendaEvent(title: "Tomorrow", start: w.tomorrow, end: w.end, allDay: false)
+        let quiet = [allDay, overnight, tomorrow]
+        XCTAssertNil(w.nextVisibleChange(in: w.todayPreview(quiet)))
+        let instant = AgendaEvent(title: "Instant", start: w.now, end: w.now, allDay: false)
+        let events = quiet + [instant]
+        let expiry = w.now.addingTimeInterval(1)
+        XCTAssertEqual(w.nextVisibleChange(in: w.todayPreview(events)), expiry)
+        let after = try XCTUnwrap(AgendaWindow(now: expiry, calendar: calendar(in: "Europe/Berlin")))
+        XCTAssertEqual(after.todayPreview(events).events, [allDay, overnight])
+        XCTAssertNil(after.nextVisibleChange(in: after.todayPreview(events)))
+    }
+
     private func makeWindow(_ now: String) throws -> AgendaWindow {
         try XCTUnwrap(AgendaWindow(now: date(now), calendar: calendar(in: "Europe/Berlin")))
     }
