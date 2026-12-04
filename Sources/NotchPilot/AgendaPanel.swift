@@ -66,6 +66,13 @@ struct AgendaPanel: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: refresh) { await load() }
+        .task(id: nextVisibleChange) {
+            guard let deadline = nextVisibleChange else { return }
+            try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+            guard !Task.isCancelled, nextVisibleChange == deadline else { return }
+            state = .loading
+            refresh &+= 1
+        }
         .onReceive(agendaRangeChanges) { _ in
             // A visible, loaded agenda refreshes once per changed range.
             // In-flight queries check the range before publishing their rows.
@@ -80,6 +87,11 @@ struct AgendaPanel: View {
         return center.publisher(for: .NSCalendarDayChanged)
             .merge(with: center.publisher(for: .NSSystemTimeZoneDidChange))
             .receive(on: DispatchQueue.main)
+    }
+
+    private var nextVisibleChange: Date? {
+        guard case .loaded(let today, _, let window) = state else { return nil }
+        return window.nextVisibleChange(in: today)
     }
 
     private var moonWindow: AgendaWindow? {

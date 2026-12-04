@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/agenda-visible-boundaries]
   workflow_dispatch:
 
 permissions:
