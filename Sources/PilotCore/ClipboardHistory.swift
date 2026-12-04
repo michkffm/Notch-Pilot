@@ -50,8 +50,11 @@ public struct ClipboardHistory: Equatable, Sendable {
     @discardableResult
     public mutating func record(_ text: String, at now: Date) -> Bool {
         guard Self.isStorable(text) else { return false }
-        let id = clips.first { $0.text == text }?.id ?? UUID()
-        clips.removeAll { $0.text == text || $0.copiedAt <= now.addingTimeInterval(-Self.retention) }
+        let cutoff = now.addingTimeInterval(-Self.retention)
+        // A newly copied value must not inherit a stale selection or save dialog
+        // just because scheduled cleanup has not removed the old row yet.
+        let id = clips.first { $0.copiedAt > cutoff && $0.text == text }?.id ?? UUID()
+        clips.removeAll { $0.text == text || $0.copiedAt <= cutoff }
         clips.insert(ClipboardClip(id: id, text: text, copiedAt: now), at: 0)
         if clips.count > Self.capacity { clips.removeLast(clips.count - Self.capacity) }
         return true

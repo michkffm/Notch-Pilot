@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, 'ci/clip-recopy-75ab122']
   workflow_dispatch:
 
 permissions:

@@ -55,6 +55,22 @@ final class ClipboardHistoryTests: XCTestCase {
         XCTAssertNil(history.exportSelection([], at: new.copiedAt))
     }
 
+    func testRecopyAtExpiryDoesNotReviveAStaleSelection() throws {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let expiry = start.addingTimeInterval(ClipboardHistory.retention)
+        let old = ClipboardClip(text: "Synthetic selection", copiedAt: start)
+        var history = ClipboardHistory(clips: [old], now: start)
+        XCTAssertNotNil(history.exportSelection([old.id], at: expiry.addingTimeInterval(-1)))
+        XCTAssertTrue(history.record(old.text, at: expiry))
+        let replacement = try XCTUnwrap(history.clips.first)
+        XCTAssertEqual(history.clips, [replacement])
+        XCTAssertNotEqual(replacement.id, old.id)
+        XCTAssertEqual(replacement.copiedAt, expiry)
+        XCTAssertNil(history.exportSelection([old.id], at: expiry))
+        history.remove([old.id])
+        XCTAssertEqual(history.exportSelection([replacement.id], at: expiry), [replacement])
+    }
+
     func testTogglingSearchMatchesLeavesHiddenSelectionUntouched() {
         let time = Date(timeIntervalSince1970: 1_700_000_000)
         var history = ClipboardHistory(now: time)
