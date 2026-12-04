@@ -65,22 +65,24 @@ private enum DesktopMusic {
                 NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
                     .first { !$0.isTerminated }?.processIdentifier
             },
-            readLevel: { try await requestVolume(for: $0, newLevel: nil) },
-            writeLevel: { try await requestVolume(for: $0, newLevel: $1) }
+            readLevel: { try await requestVolume(for: $0, source: source, newLevel: nil) },
+            writeLevel: { try await requestVolume(for: $0, source: source, newLevel: $1) }
         )
     }
 
-    private static func requestVolume(for processID: Int32, newLevel: Int?) async throws -> Int {
+    private static func requestVolume(for processID: Int32, source: MusicSource, newLevel: Int?) async throws -> Int {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Int, any Error>) in
             DispatchQueue.global(qos: .userInitiated).async {
                 continuation.resume(with: Result {
-                    try exchangeVolume(for: processID, newLevel: newLevel)
+                    try exchangeVolume(for: processID, source: source, newLevel: newLevel)
                 })
             }
         }
     }
 
-    private nonisolated static func exchangeVolume(for processID: Int32, newLevel: Int?) throws -> Int {
+    private nonisolated static func exchangeVolume(for processID: Int32, source: MusicSource, newLevel: Int?) throws -> Int {
+        // Recheck after the queue hop, before building a PID-targeted Apple Event.
+        guard isRunning(processID, source: source) else { throw MusicPlaybackError.commandFailed }
         let target = NSAppleEventDescriptor(processIdentifier: processID)
         let soundVolume: UInt32 = 0x70566F6C // 'pVol', application sound volume (not system volume)
         do {
@@ -90,6 +92,7 @@ private enum DesktopMusic {
                 event.setParam(try propertySpecifier(soundVolume), forKeyword: 0x2D2D2D2D) // '----'
                 event.setParam(NSAppleEventDescriptor(int32: Int32(newLevel)), forKeyword: 0x64617461) // 'data'
                 _ = try rawReply(event, timeout: 5)
+                guard isRunning(processID, source: source) else { throw MusicPlaybackError.commandFailed }
             }
             let value = try property(soundVolume, target: target)
             guard let integer = value.coerce(toDescriptorType: 0x6C6F6E67) else { // 'long'
@@ -114,7 +117,13 @@ private enum DesktopMusic {
         }
     }
 
+    private nonisolated static func isRunning(_ processID: Int32, source: MusicSource) -> Bool {
+        guard processID > 0, let application = NSRunningApplication(processIdentifier: processID) else { return false }
+        return application.bundleIdentifier == source.bundleIdentifier && !application.isTerminated
+    }
+
     private nonisolated static func sendAndWait(_ command: MusicCommand, to processID: Int32, source: MusicSource) throws -> MusicOutcome {
+        guard isRunning(processID, source: source) else { return .notRunning }
         // Four-character codes from the installed Music scripting dictionary.
         let commandID: UInt32
         switch command {
@@ -128,10 +137,12 @@ private enum DesktopMusic {
             targetDescriptor: target, returnID: -1, transactionID: 0)
         _ = try exchange(event, timeout: command == .play ? 20 : 10)
 
+        guard isRunning(processID, source: source) else { return .notRunning }
         // The middle button reflects the last command result, not a periodic check.
         guard let state = try? property(0x70506C53, target: target) else { return .sent } // 'pPlS'
         if state.enumCodeValue == 0x6B505350 { return .playing } // 'kPSP'
         if command == .play || command == .playPause {
+            guard isRunning(processID, source: source) else { return .notRunning }
             switch currentTrack(target: target) {
             case .missing: return .noTrack
             case .present: return .paused
