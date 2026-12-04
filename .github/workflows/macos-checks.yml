@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, 'ci/clip-copy-fresh-68a993e']
   workflow_dispatch:
 
 permissions:

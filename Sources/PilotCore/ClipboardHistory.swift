@@ -89,6 +89,12 @@ public struct ClipboardHistory: Equatable, Sendable {
         clips.filter { ids.contains($0.id) }
     }
 
+    /// An open panel may still show an expired row before cleanup runs.
+    public func availableClip(_ id: UUID, at now: Date) -> ClipboardClip? {
+        let cutoff = now.addingTimeInterval(-Self.retention)
+        return clips.first { $0.id == id && $0.copiedAt > cutoff }
+    }
+
     /// Revalidate the whole selection at confirmation, independent of cleanup timing.
     public func exportSelection(_ ids: Set<UUID>, at now: Date) -> [ClipboardClip]? {
         guard !ids.isEmpty else { return nil }

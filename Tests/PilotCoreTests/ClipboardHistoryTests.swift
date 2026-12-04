@@ -55,6 +55,20 @@ final class ClipboardHistoryTests: XCTestCase {
         XCTAssertNil(history.exportSelection([], at: new.copiedAt))
     }
 
+    func testCopyLookupRejectsExpiredAndRemovedRowsBeforeAnyPrune() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let expiry = start.addingTimeInterval(ClipboardHistory.retention)
+        let old = ClipboardClip(text: "Old sample", copiedAt: start)
+        let recent = ClipboardClip(text: "Recent sample", copiedAt: start.addingTimeInterval(10))
+        var history = ClipboardHistory(clips: [old, recent], now: recent.copiedAt)
+        XCTAssertEqual(history.availableClip(old.id, at: expiry.addingTimeInterval(-1)), old)
+        XCTAssertNil(history.availableClip(old.id, at: expiry))
+        XCTAssertEqual(history.clips.count, 2, "The stale row has not yet been pruned")
+        XCTAssertEqual(history.availableClip(recent.id, at: expiry), recent)
+        history.remove([recent.id])
+        XCTAssertNil(history.availableClip(recent.id, at: expiry))
+    }
+
     func testRecopyAtExpiryDoesNotReviveAStaleSelection() throws {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let expiry = start.addingTimeInterval(ClipboardHistory.retention)
