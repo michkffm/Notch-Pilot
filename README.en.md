@@ -39,7 +39,7 @@ summarized into temperature ranges, not observations or warnings.
 
 ## Shortcuts and Siri
 
-The current source build provides preconfigured timer and stopwatch shortcuts.
+The current source build provides preconfigured timer, focus, and stopwatch shortcuts.
 Find them under **Notch-Pilot** in Shortcuts. Example phrases include
 “Check the time remaining in Notch-Pilot”, “Start the stopwatch in Notch-Pilot”,
 “Record a lap in Notch-Pilot”, and “Stop the stopwatch in Notch-Pilot”.
@@ -47,10 +47,9 @@ Spoken invocation has not yet been verified on a device.
 
 ## Start Focus from Shortcuts
 
-Open a build from current source. In **Shortcuts**, create a new shortcut,
-add Notch-Pilot's **Start Focus 25/5** action, and give it a distinct name,
-such as **Start Notch-Pilot Focus**. Test it in Shortcuts first. If Siri is
-already set up, you can then try saying that name. An active or paused timer
+Open a build from current source. In **Shortcuts**, choose **Start Focus 25/5**
+under **Notch-Pilot**. If Siri is already set up, try “Start a focus session in
+Notch-Pilot”. No custom shortcut is needed. An active or paused timer
 will not be replaced. The remaining-time action reports the current phase,
 not the entire session. The older alpha DMG does not include this action.
 

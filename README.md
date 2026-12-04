@@ -232,7 +232,7 @@ pausieren, fortsetzen oder abbrechen, Restzeit abfragen, Stoppuhr starten oder s
 speichern. Menüleiste und Aktionen im App-Prozess verwenden denselben Zustand.
 Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
 
-Der aktuelle Build bringt vorkonfigurierte Kurzbefehle für Timer und
+Der aktuelle Build bringt vorkonfigurierte Kurzbefehle für Timer, Fokus und
 Stoppuhr mit. In der Kurzbefehle-App erscheinen sie unter **Notch-Pilot**.
 Beispiele für Siri: „Restzeit in Notch-Pilot abfragen“, „Stoppuhr in Notch-Pilot starten“,
 „Runde in Notch-Pilot speichern“ und „Stoppuhr in Notch-Pilot stoppen“.
@@ -241,10 +241,9 @@ Für andere Aktionen kann ein eigener Kurzbefehl angelegt und mit seinem
 Namen aufgerufen werden.
 
 Für den Fokus-Timer: Öffne die aus dem aktuellen Quellcode gebaute App.
-Erstelle in **Kurzbefehle** einen neuen Kurzbefehl, füge die Notch-Pilot-Aktion
-**Fokus 25/5 starten** hinzu und gib ihm einen eindeutigen Namen, z. B.
-**Notch-Pilot Fokus starten**. Teste ihn zuerst in Kurzbefehle. Wenn Siri
-bereits eingerichtet ist, kannst du danach den gewählten Namen sagen.
+Wähle in **Kurzbefehle** unter **Notch-Pilot** direkt **Fokus 25/5 starten**.
+Wenn Siri bereits eingerichtet ist, kannst du danach „Fokus in Notch-Pilot
+starten“ ausprobieren. Ein eigener Kurzbefehl ist nicht nötig.
 Ein laufender oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion
 meldet die Zeit der aktuellen Phase, nicht die ganze Sitzung. Die Aktion ist
 nicht in der älteren Alpha-DMG enthalten.

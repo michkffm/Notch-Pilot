@@ -66,7 +66,7 @@ to use it is available. Don't change privacy settings just to pass a test.
   under test, not a separate test program. If new consent is needed and
   settings must remain unchanged, stop before sending the first playback
   command and do not grant consent.
-- **Shortcuts / Siri:** check for the eight preconfigured shortcuts under
+- **Shortcuts / Siri:** check for the nine preconfigured shortcuts under
   **Notch-Pilot** in Shortcuts. Start a short timer there and confirm it is
   visible in the app, then cancel only the test timer. Test speech separately
   and only if Siri is already set up. With no timer active in the app, say
@@ -91,14 +91,15 @@ to use it is available. Don't change privacy settings just to pass a test.
 
 ## 5. Focus from Shortcuts and Siri
 
-1. Add **Start Focus 25/5** to a temporary shortcut. Run it with the Notch-Pilot
-   menu closed, then reopen the menu and check that block 1 is running.
+1. Select the preconfigured **Start Focus 25/5** shortcut under **Notch-Pilot**
+   in Shortcuts. Run it with the menu closed, then reopen the menu and check
+   that block 1 is running.
 2. Run the shortcut again with focus running, and once more with it paused.
    Both attempts should decline to start. The running countdown must not
    restart, and the paused time must not change. Then cancel the session.
-3. Test spoken Siri separately only if Siri is already set up. Use the name
-   of the shortcut. Record discovery, launch from Shortcuts, and spoken Siri
-   separately. Remove only the temporary test shortcut afterward.
+3. Test spoken Siri separately only if Siri is already set up. Say “Start a
+   focus session in Notch-Pilot”. Record discovery, launch from Shortcuts, and
+   spoken Siri separately. Then cancel only the test timer.
 
 After testing, quit only the test app, eject its disk image, and remove only
 the disposable files and folders created for the test.

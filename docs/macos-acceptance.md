@@ -73,7 +73,7 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
   App-Paket, nicht für ein separates Testprogramm. Wird eine neue Freigabe
   benötigt und dürfen Einstellungen nicht geändert werden, brich den
   Wiedergabetest vor dem ersten Befehl ab und bestätige keine Freigabe.
-- **Kurzbefehle / Siri:** Prüfe die acht vorkonfigurierten Kurzbefehle unter
+- **Kurzbefehle / Siri:** Prüfe die neun vorkonfigurierten Kurzbefehle unter
   **Notch-Pilot** in Kurzbefehle. Starte dort einen kurzen Timer und prüfe die
   Anzeige in der App. Brich danach nur den Testtimer ab. Der Sprachtest ist
   separat und läuft nur mit bereits eingerichtetem Siri: Sage bei inaktivem
@@ -100,17 +100,17 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
 
 ## 5. Fokus über Kurzbefehle und Siri
 
-1. Füge in einem temporären Kurzbefehl die Aktion **Fokus 25/5 starten** hinzu.
-   Starte sie bei geschlossenem Notch-Pilot-Menü und prüfe beim Öffnen, ob
-   Block 1 läuft.
+1. Wähle in Kurzbefehle unter **Notch-Pilot** den vorkonfigurierten Kurzbefehl
+   **Fokus 25/5 starten**. Starte ihn bei geschlossenem Notch-Pilot-Menü und
+   prüfe beim Öffnen, ob Block 1 läuft.
 2. Führe dieselbe Aktion erneut aus, einmal bei laufendem und einmal bei
    pausiertem Fokus-Timer. Beide Aufrufe sollen den Start ablehnen. Der
    laufende Countdown darf nicht neu beginnen; der pausierte Wert muss
    unverändert bleiben. Brich die Sitzung anschließend ab.
-3. Teste Siri getrennt und nur, wenn Siri bereits eingerichtet ist. Verwende
-   den Namen des Kurzbefehls. Notiere getrennt, ob die Aktion sichtbar war,
-   in Kurzbefehle lief und per Sprache ausgelöst werden konnte. Entferne
-   anschließend nur den temporären Test-Kurzbefehl.
+3. Teste Siri getrennt und nur, wenn Siri bereits eingerichtet ist. Sage
+   „Fokus in Notch-Pilot starten“. Notiere getrennt, ob der Kurzbefehl
+   sichtbar war, in Kurzbefehle lief und per Sprache ausgelöst werden konnte.
+   Brich danach nur den Testtimer ab.
 
 Beende nur die Test-App, wirf das Test-Image aus und entferne nur die für den
 Test neu angelegten Dateien und Ordner.
