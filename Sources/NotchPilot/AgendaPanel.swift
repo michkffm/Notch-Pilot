@@ -66,13 +66,20 @@ struct AgendaPanel: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: refresh) { await load() }
-        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
-            // Only a visible, already loaded agenda needs a new query. An
-            // in-flight query checks the day again before applying its result.
+        .onReceive(agendaRangeChanges) { _ in
+            // A visible, loaded agenda refreshes once per changed range.
+            // In-flight queries check the range before publishing their rows.
             guard case .loaded(_, _, let window) = state else { return }
-            reloadIfDayChanged(since: window)
+            reloadIfRangeChanged(since: window)
         }
         .onDisappear { state = .loading }
+    }
+
+    private var agendaRangeChanges: some Publisher<Notification, Never> {
+        let center = NotificationCenter.default
+        return center.publisher(for: .NSCalendarDayChanged)
+            .merge(with: center.publisher(for: .NSSystemTimeZoneDidChange))
+            .receive(on: DispatchQueue.main)
     }
 
     private var moonWindow: AgendaWindow? {
@@ -217,8 +224,8 @@ struct AgendaPanel: View {
     }
 
     @discardableResult
-    private func reloadIfDayChanged(since window: AgendaWindow) -> Bool {
-        guard !window.containsCurrentDay(Date()) else { return false }
+    private func reloadIfRangeChanged(since window: AgendaWindow) -> Bool {
+        guard !window.matchesCurrentRange(at: Date()) else { return false }
         state = .loading
         refresh &+= 1
         return true
@@ -255,7 +262,7 @@ struct AgendaPanel: View {
         }.value
         guard !Task.isCancelled else { return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
-        guard !reloadIfDayChanged(since: window) else { return }
+        guard !reloadIfRangeChanged(since: window) else { return }
         state = .loaded(today: result.0, tomorrow: result.1, window: window)
     }
 }

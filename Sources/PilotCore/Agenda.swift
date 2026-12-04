@@ -87,9 +87,11 @@ public struct AgendaWindow: Equatable, Sendable {
         self.end = end
     }
 
-    /// Whether a date still belongs to the civil day of this query.
-    public func containsCurrentDay(_ date: Date) -> Bool {
-        today <= date && date < tomorrow
+    /// Recompute civil boundaries, because the old day can still contain
+    /// the current instant after the system time zone changes.
+    public func matchesCurrentRange(at date: Date, calendar: Calendar = .autoupdatingCurrent) -> Bool {
+        guard let current = Self(now: date, calendar: calendar) else { return false }
+        return today == current.today && tomorrow == current.tomorrow && end == current.end
     }
 
     public func todayPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {

@@ -27,13 +27,26 @@ final class AgendaTests: XCTestCase {
 
     func testQueryDayExpiresAtCivilMidnightEvenOnShortDay() throws {
         let window = try makeWindow("2026-03-29T12:00:00+02:00")
-        XCTAssertFalse(window.containsCurrentDay(window.today.addingTimeInterval(-1)))
-        XCTAssertTrue(window.containsCurrentDay(window.today))
-        XCTAssertTrue(window.containsCurrentDay(window.tomorrow.addingTimeInterval(-1)))
-        XCTAssertFalse(window.containsCurrentDay(window.tomorrow))
-        let newDay = try makeWindow("2026-03-30T00:00:00+02:00")
-        XCTAssertEqual(newDay.today, window.tomorrow)
-        XCTAssertTrue(newDay.containsCurrentDay(window.tomorrow))
+        let berlin = try calendar(in: "Europe/Berlin")
+        XCTAssertFalse(window.matchesCurrentRange(at: window.today.addingTimeInterval(-1), calendar: berlin))
+        XCTAssertTrue(window.matchesCurrentRange(at: window.today, calendar: berlin))
+        XCTAssertTrue(window.matchesCurrentRange(at: window.tomorrow.addingTimeInterval(-1), calendar: berlin))
+        XCTAssertFalse(window.matchesCurrentRange(at: window.tomorrow, calendar: berlin))
+    }
+
+    func testRangeChangesWithTimeZoneEvenWhenInstantStillFallsOnSameCivilDate() throws {
+        let now = date("2026-12-04T12:00:00Z")
+        let berlin = try calendar(in: "Europe/Berlin")
+        let london = try calendar(in: "Europe/London")
+        let paris = try calendar(in: "Europe/Paris")
+        let window = try XCTUnwrap(AgendaWindow(now: now, calendar: berlin))
+        XCTAssertTrue(window.matchesCurrentRange(at: now, calendar: paris))
+        XCTAssertFalse(window.matchesCurrentRange(at: now, calendar: london))
+        let newWindow = try XCTUnwrap(AgendaWindow(now: now, calendar: london))
+        let event = AgendaEvent(title: "Late train", start: date("2026-12-04T23:15:00Z"),
+                                end: date("2026-12-04T23:45:00Z"), allDay: false)
+        XCTAssertEqual(window.tomorrowPreview([event]).events, [event])
+        XCTAssertEqual(newWindow.todayPreview([event]).events, [event])
     }
 
     func testDisplayRowsAreBoundedAndTitlesAreTrimmed() throws {
@@ -103,9 +116,13 @@ final class AgendaTests: XCTestCase {
     }
 
     private func makeWindow(_ now: String) throws -> AgendaWindow {
+        try XCTUnwrap(AgendaWindow(now: date(now), calendar: calendar(in: "Europe/Berlin")))
+    }
+
+    private func calendar(in zone: String) throws -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
-        return try XCTUnwrap(AgendaWindow(now: date(now), calendar: calendar))
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+        return calendar
     }
 
     private func date(_ value: String) -> Date { ISO8601DateFormatter().date(from: value)! }
