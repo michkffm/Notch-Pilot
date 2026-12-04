@@ -155,8 +155,11 @@ private final class ClipboardModel {
     }
 
     func export(_ ids: Set<UUID>) {
-        let chosen = history.selected(ids)
-        guard !chosen.isEmpty else { return }
+        guard !ids.isEmpty else { return }
+        guard history.exportSelection(ids, at: .now) != nil else {
+            notice = "Auswahl nicht mehr verfügbar. Bitte erneut auswählen."
+            return
+        }
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.plainText]
         panel.nameFieldStringValue = "Notch-Pilot-Clips.txt"
@@ -164,12 +167,17 @@ private final class ClipboardModel {
         // Explicit user selection of the path, including a synced OneDrive folder.
         panel.begin { [weak self] result in
             MainActor.assumeIsolated {
-                guard result == .OK, let url = panel.url else { return }
+                guard result == .OK, let url = panel.url, let self else { return }
+                // Do not retain or export text removed while the dialog was open.
+                guard let chosen = self.history.exportSelection(ids, at: .now) else {
+                    self.notice = "Auswahl nicht mehr verfügbar. Bitte erneut auswählen."
+                    return
+                }
                 do {
                     try chosen.map(\.text).joined(separator: "\n\n").write(to: url, atomically: true, encoding: .utf8)
-                    self?.notice = "Auswahl gespeichert"
+                    self.notice = "Auswahl gespeichert"
                 } catch {
-                    self?.notice = "Die Auswahl konnte nicht gespeichert werden."
+                    self.notice = "Die Auswahl konnte nicht gespeichert werden."
                 }
             }
         }

@@ -26,6 +26,35 @@ final class ClipboardHistoryTests: XCTestCase {
         XCTAssertEqual(history.clips.map(\.text), ["Dritter Test", "Erster Test"])
     }
 
+    func testRestoringHistoryKeepsRecentDistinctEntriesInOrder() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let newest = ClipboardClip(text: "Duplicate", copiedAt: now)
+        let older = ClipboardClip(text: "Duplicate", copiedAt: now.addingTimeInterval(-2))
+        let unique = ClipboardClip(text: "Independent", copiedAt: now.addingTimeInterval(-1))
+        let blank = ClipboardClip(text: "  ", copiedAt: now)
+        let expired = ClipboardClip(text: "Expired", copiedAt: now.addingTimeInterval(-ClipboardHistory.retention))
+        let restored = ClipboardHistory(clips: [older, expired, newest, blank, unique], now: now)
+        XCTAssertEqual(restored.clips, [newest, unique])
+    }
+
+    func testExportSelectionRequiresEveryOriginalIDToStillBeFresh() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let old = ClipboardClip(text: "Selected old", copiedAt: start)
+        let new = ClipboardClip(text: "Selected new", copiedAt: start.addingTimeInterval(10))
+        let ignored = ClipboardClip(text: "Unselected", copiedAt: new.copiedAt)
+        var history = ClipboardHistory(clips: [old, new, ignored], now: new.copiedAt)
+        let ids: Set<UUID> = [old.id, new.id]
+        let expiry = start.addingTimeInterval(ClipboardHistory.retention)
+        XCTAssertEqual(history.exportSelection(ids, at: expiry.addingTimeInterval(-1))?.map(\.text),
+                       ["Selected new", "Selected old"])
+        XCTAssertNil(history.exportSelection(ids, at: expiry))
+        XCTAssertEqual(history.clips.count, 3, "An overdue cleanup cannot bypass export validation")
+        XCTAssertEqual(history.exportSelection([new.id], at: expiry), [new])
+        history.remove([new.id])
+        XCTAssertNil(history.exportSelection(ids, at: new.copiedAt))
+        XCTAssertNil(history.exportSelection([], at: new.copiedAt))
+    }
+
     func testTogglingSearchMatchesLeavesHiddenSelectionUntouched() {
         let time = Date(timeIntervalSince1970: 1_700_000_000)
         var history = ClipboardHistory(now: time)
