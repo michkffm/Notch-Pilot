@@ -138,7 +138,13 @@ private final class ClipboardModel {
         }
     }
 
-    func copy(_ clip: ClipboardClip) {
+    func copy(_ id: UUID) {
+        // Do not touch the system clipboard if this row expired or disappeared
+        // after the panel rendered it.
+        guard let clip = history.availableClip(id, at: .now) else {
+            notice = "Auswahl nicht mehr verfügbar. Bitte erneut auswählen."
+            return
+        }
         let board = NSPasteboard.general
         board.clearContents()
         if board.setString(clip.text, forType: .string) {
@@ -297,7 +303,7 @@ struct ClipboardPanel: View {
                                 }
                                 .toggleStyle(.checkbox)
                                 Spacer(minLength: 4)
-                                Button { model.copy(clip) } label: {
+                                Button { model.copy(clip.id) } label: {
                                     Image(systemName: "doc.on.doc")
                                 }
                                 .buttonStyle(.borderless)
