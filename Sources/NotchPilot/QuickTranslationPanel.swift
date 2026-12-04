@@ -79,8 +79,8 @@ struct QuickTranslationPanel: View {
                     .accessibilityHidden(true)
             }
         }
-        .onChange(of: sourceText) { _, _ in discardResult() }
-        .onChange(of: direction) { _, _ in discardResult() }
+        .onChange(of: sourceText) { _, _ in invalidateTranslation() }
+        .onChange(of: direction) { _, _ in invalidateTranslation() }
         .onDisappear { clear() }
     }
 
@@ -115,8 +115,11 @@ struct QuickTranslationPanel: View {
     }
 
     private func finish(_ id: UUID, _ result: QuickTranslationWorker.Outcome) {
-        guard job?.id == id else { return }
+        guard let request = job, request.id == id else { return }
         job = nil
+        // Delivery can beat SwiftUI's change callback, for example when
+        // another translation window changes the shared language setting.
+        guard request.matches(text: sourceText, direction: direction) else { return }
         switch result {
         case .translated(let text): output = text
         case .unsupported: notice = "Diese Sprachkombination wird von macOS nicht unterstützt."
@@ -130,10 +133,14 @@ struct QuickTranslationPanel: View {
         notice = nil
     }
 
-    private func clear() {
+    private func invalidateTranslation() {
         job = nil
-        sourceText = ""
         discardResult()
+    }
+
+    private func clear() {
+        sourceText = ""
+        invalidateTranslation()
     }
 
     private func copy(_ text: String) {

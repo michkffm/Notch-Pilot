@@ -55,6 +55,12 @@ public struct QuickTranslationRequest: Equatable, Identifiable, Sendable {
     public let target: QuickTranslationLanguage
     public let text: String
 
+    public func matches(text currentText: String, direction: QuickTranslationDirection) -> Bool {
+        source == direction.source && target == direction.target
+            && currentText.utf8.count <= Self.maximumUTF8Bytes
+            && text == currentText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     public init(
         text: String, source: QuickTranslationLanguage, target: QuickTranslationLanguage, id: UUID = UUID()
     ) throws {
