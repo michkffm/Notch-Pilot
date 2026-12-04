@@ -100,7 +100,7 @@ private enum DesktopMusic {
             throw failure
         } catch let failure as NSError {
             guard failure.domain == NSOSStatusErrorDomain else { throw MusicPlaybackError.commandFailed }
-            throw playbackError(code: failure.code)
+            throw MusicPlaybackError(appleEventStatusCode: failure.code)
         }
     }
 
@@ -180,7 +180,7 @@ private enum DesktopMusic {
             return try rawReply(event, timeout: timeout)
         } catch let error as NSError {
             guard error.domain == NSOSStatusErrorDomain else { throw MusicPlaybackError.commandFailed }
-            throw playbackError(code: error.code)
+            throw MusicPlaybackError(appleEventStatusCode: error.code)
         }
     }
 
@@ -192,13 +192,6 @@ private enum DesktopMusic {
         return reply
     }
 
-    private nonisolated static func playbackError(code: Int) -> MusicPlaybackError {
-        switch code {
-        case -1743: .notAuthorized // errAEEventNotPermitted
-        case -1712: .timedOut // errAETimeout
-        default: .commandFailed
-        }
-    }
 }
 
 struct MusicControls: View {
@@ -373,7 +366,7 @@ struct MusicControls: View {
                 guard selected == source, volumeOpen else { return }
                 muteMemory.invalidate(selected)
                 volumeReading = nil // Do not keep a possibly stale value after a failed read or write.
-                if let failure = error as? MusicPlaybackError, failure == .notAuthorized {
+                if let failure = error as? MusicPlaybackError, failure == .notAuthorized || failure == .consentRequired {
                     volumeMessage = message(for: failure)
                 } else {
                     volumeMessage = "Die Player-Lautstärke konnte nicht geprüft werden."
@@ -445,6 +438,7 @@ struct MusicControls: View {
         case .notInstalled: "Der gewählte Player ist nicht installiert."
         case .launchFailed: "Der gewählte Player konnte nicht geöffnet werden."
         case .notAuthorized: "Erlauben Sie die Steuerung des Players in Systemeinstellungen → Datenschutz & Sicherheit → Automation."
+        case .consentRequired: "macOS hat die Player-Steuerung noch nicht freigegeben. Bestätigen Sie die Freigabe, falls macOS danach fragt."
         case .startupTimedOut: "Der Player war noch nicht bereit. Öffnen Sie ihn und versuchen Sie es erneut."
         case .timedOut: "Der Player hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut."
         case .commandFailed: "Der Player konnte den Befehl nicht ausführen. Prüfen Sie die Warteschlange."

@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/music-consent-ae6c74f]
   workflow_dispatch:
 
 permissions:

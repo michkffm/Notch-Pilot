@@ -2355,6 +2355,28 @@
         }
       }
     },
+    "macOS hat die Player-Steuerung noch nicht freigegeben. Bestätigen Sie die Freigabe, falls macOS danach fragt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS has not yet authorized control of the player. Approve access if macOS asks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n’a pas encore autorisé le contrôle du lecteur. Autorisez l’accès si macOS vous le demande."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS aún no ha autorizado el control del reproductor. Concede el acceso si macOS te lo pide."
+          }
+        }
+      }
+    },
     "Erlauben Sie die Steuerung des Players in Systemeinstellungen → Datenschutz & Sicherheit → Automation.": {
       "localizations": {
         "en": {
