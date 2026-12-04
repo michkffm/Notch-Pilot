@@ -32,9 +32,15 @@ public struct ClipboardHistory: Equatable, Sendable {
     public init(clips: [ClipboardClip] = [], now: Date = .now) {
         var seen: Set<String> = []
         let cutoff = now.addingTimeInterval(-Self.retention)
-        self.clips = Array(clips.sorted { $0.copiedAt > $1.copiedAt }.lazy.filter {
-            $0.copiedAt > cutoff && Self.isStorable($0.text) && seen.insert($0.text).inserted
-        }.prefix(Self.capacity))
+        self.clips = []
+        // Deduplicate in one pass; a lazy filtered collection can evaluate a
+        // stateful predicate more than once for the same element.
+        for clip in clips.sorted(by: { $0.copiedAt > $1.copiedAt }) {
+            guard clip.copiedAt > cutoff, Self.isStorable(clip.text),
+                  seen.insert(clip.text).inserted else { continue }
+            self.clips.append(clip)
+            if self.clips.count == Self.capacity { break }
+        }
     }
 
     public static func allowsCapture(from types: [String]) -> Bool {

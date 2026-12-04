@@ -26,6 +26,17 @@ final class ClipboardHistoryTests: XCTestCase {
         XCTAssertEqual(history.clips.map(\.text), ["Dritter Test", "Erster Test"])
     }
 
+    func testRestoringHistoryKeepsRecentDistinctEntriesInOrder() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let newest = ClipboardClip(text: "Duplicate", copiedAt: now)
+        let older = ClipboardClip(text: "Duplicate", copiedAt: now.addingTimeInterval(-2))
+        let unique = ClipboardClip(text: "Independent", copiedAt: now.addingTimeInterval(-1))
+        let blank = ClipboardClip(text: "  ", copiedAt: now)
+        let expired = ClipboardClip(text: "Expired", copiedAt: now.addingTimeInterval(-ClipboardHistory.retention))
+        let restored = ClipboardHistory(clips: [older, expired, newest, blank, unique], now: now)
+        XCTAssertEqual(restored.clips, [newest, unique])
+    }
+
     func testExportSelectionRequiresEveryOriginalIDToStillBeFresh() {
         let start = Date(timeIntervalSince1970: 1_700_000_000)
         let old = ClipboardClip(text: "Selected old", copiedAt: start)
