@@ -50,6 +50,18 @@ final class QuickTranslationInputTests: XCTestCase {
         assertError(.tooLong, text: enormousGrapheme)
     }
 
+    func testCompletionMustStillMatchCurrentTextAndLanguageDirection() throws {
+        let direction = QuickTranslationDirection.initial
+        let request = try QuickTranslationRequest(text: " Guten Morgen ", source: direction.source, target: direction.target)
+        XCTAssertTrue(request.matches(text: "\nGuten Morgen ", direction: direction))
+        XCTAssertFalse(request.matches(text: "Guten Morgen", direction: direction.selectingTarget(.french)))
+        XCTAssertFalse(request.matches(text: "Guten Morgen", direction: direction.selectingSource(.spanish)))
+        XCTAssertFalse(request.matches(text: "Guten Morgen", direction: direction.reversed))
+        XCTAssertFalse(request.matches(text: "Gute Nacht", direction: direction))
+        let oversized = String(repeating: " ", count: QuickTranslationRequest.maximumUTF8Bytes) + request.text
+        XCTAssertFalse(request.matches(text: oversized, direction: direction))
+    }
+
     func testRepeatedRequestUsesDistinctJobIdentity() throws {
         let first = try QuickTranslationRequest(text: "Bonjour", source: .french, target: .german)
         let second = try QuickTranslationRequest(text: first.text, source: first.source, target: first.target)
