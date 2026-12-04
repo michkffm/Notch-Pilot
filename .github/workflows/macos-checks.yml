@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/agenda-day-4f7dc5c]
   workflow_dispatch:
 
 permissions:
