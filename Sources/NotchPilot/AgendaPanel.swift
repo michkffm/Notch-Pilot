@@ -12,6 +12,7 @@ struct AgendaPanel: View {
     @Environment(\.locale) private var locale
     @State private var state = Status.loading
     @State private var refresh = 0
+    @State private var updatingPreview = false
     @State private var requesting = false
     let close: () -> Void
 
@@ -70,16 +71,15 @@ struct AgendaPanel: View {
             guard let deadline = nextVisibleChange else { return }
             try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
             guard !Task.isCancelled, nextVisibleChange == deadline else { return }
-            state = .loading
-            refresh &+= 1
+            refreshVisiblePreview(force: true)
         }
         .onReceive(agendaTimeChanges) { change in
-            // Invalidate a visible agenda if its day range or wall-clock timing changed.
-            // While loading, notification bursts do not start overlapping queries.
-            guard case .loaded(_, _, let window) = state else { return }
-            reloadIfNeeded(since: window, afterClockChange: change.name == .NSSystemClockDidChange)
+            refreshVisiblePreview(force: change.name == .NSSystemClockDidChange)
         }
-        .onDisappear { state = .loading }
+        .onDisappear {
+            updatingPreview = false
+            state = .loading
+        }
     }
 
     private var agendaTimeChanges: some Publisher<Notification, Never> {
@@ -91,7 +91,7 @@ struct AgendaPanel: View {
     }
 
     private var nextVisibleChange: Date? {
-        guard case .loaded(let today, _, let window) = state else { return nil }
+        guard !updatingPreview, case .loaded(let today, _, let window) = state else { return nil }
         return window.nextVisibleChange(in: today)
     }
 
@@ -236,22 +236,37 @@ struct AgendaPanel: View {
         }
     }
 
-    @discardableResult
-    private func reloadIfNeeded(since window: AgendaWindow, afterClockChange: Bool = false) -> Bool {
-        guard window.requiresReload(at: Date(), afterClockChange: afterClockChange) else { return false }
-        state = .loading
-        refresh &+= 1
-        return true
+    private func refreshVisiblePreview(force: Bool) {
+        guard case .loaded(_, _, let window) = state else { return }
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
+            state = .unavailable
+            return
+        }
+        switch window.refreshAction(at: Date(), force: force, updating: updatingPreview) {
+        case .unchanged: break
+        case .updateInPlace:
+            updatingPreview = true
+            refresh &+= 1
+        case .replace:
+            state = .loading
+            // An in-flight fetch will revalidate its date range before publishing.
+            if !updatingPreview { refresh &+= 1 }
+        }
     }
 
     private func load() async {
+        guard !Task.isCancelled else { return }
         switch EKEventStore.authorizationStatus(for: .event) {
-        case .notDetermined: state = .needsPermission; return
+        case .notDetermined: updatingPreview = false; state = .needsPermission; return
         case .fullAccess: break
-        default: state = .unavailable; return
+        default: updatingPreview = false; state = .unavailable; return
         }
-        guard let window = AgendaWindow(now: Date()) else { state = .failed; return }
-        state = .loading
+        guard let window = AgendaWindow(now: Date()) else {
+            updatingPreview = false
+            state = .failed
+            return
+        }
+        if !updatingPreview { state = .loading }
         // A fresh, thread-confined store and a bounded date predicate. The task
         // returns only the short display values; EKEvent objects never leave it.
         let result = await Task.detached(priority: .userInitiated) {
@@ -275,9 +290,15 @@ struct AgendaPanel: View {
             return (current.todayPreview(events), current.tomorrowPreview(events), current)
         }.value
         guard !Task.isCancelled else { return }
+        updatingPreview = false
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
         // The fetch used the initial range; never publish events for a different range.
-        guard !reloadIfNeeded(since: window), !reloadIfNeeded(since: result.2) else { return }
+        let current = Date()
+        guard window.matchesCurrentRange(at: current), result.2.matchesCurrentRange(at: current) else {
+            state = .loading
+            refresh &+= 1
+            return
+        }
         state = .loaded(today: result.0, tomorrow: result.1, window: result.2)
     }
 }

@@ -31,6 +31,18 @@ final class AgendaTests: XCTestCase {
         XCTAssertTrue(window.requiresReload(at: window.tomorrow, calendar: berlin))
     }
 
+    func testVisibleAgendaKeepsSameDayRowsButDropsAReplacedRange() throws {
+        let berlin = try calendar(in: "Europe/Berlin")
+        let london = try calendar(in: "Europe/London")
+        let window = try makeWindow("2026-11-29T12:00:00+01:00")
+        let later = window.now.addingTimeInterval(60)
+        XCTAssertEqual(window.refreshAction(at: later, force: false, updating: false, calendar: berlin), .unchanged)
+        XCTAssertEqual(window.refreshAction(at: later, force: true, updating: false, calendar: berlin), .updateInPlace)
+        XCTAssertEqual(window.refreshAction(at: later, force: true, updating: true, calendar: berlin), .unchanged)
+        XCTAssertEqual(window.refreshAction(at: later, force: false, updating: true, calendar: london), .replace)
+        XCTAssertEqual(window.refreshAction(at: window.tomorrow, force: true, updating: false, calendar: berlin), .replace)
+    }
+
     func testCivilDaysNotFixedHoursAcrossDaylightSavingChange() throws {
         let window = try makeWindow("2026-03-29T12:00:00+02:00")
         XCTAssertEqual(window.tomorrow.timeIntervalSince(window.today), 23 * 3600)
