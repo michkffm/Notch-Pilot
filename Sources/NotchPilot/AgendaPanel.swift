@@ -73,19 +73,20 @@ struct AgendaPanel: View {
             state = .loading
             refresh &+= 1
         }
-        .onReceive(agendaRangeChanges) { _ in
-            // A visible, loaded agenda refreshes once per changed range.
-            // In-flight queries check the range before publishing their rows.
+        .onReceive(agendaTimeChanges) { change in
+            // Invalidate a visible agenda if its day range or wall-clock timing changed.
+            // While loading, notification bursts do not start overlapping queries.
             guard case .loaded(_, _, let window) = state else { return }
-            reloadIfRangeChanged(since: window)
+            reloadIfNeeded(since: window, afterClockChange: change.name == .NSSystemClockDidChange)
         }
         .onDisappear { state = .loading }
     }
 
-    private var agendaRangeChanges: some Publisher<Notification, Never> {
+    private var agendaTimeChanges: some Publisher<Notification, Never> {
         let center = NotificationCenter.default
         return center.publisher(for: .NSCalendarDayChanged)
-            .merge(with: center.publisher(for: .NSSystemTimeZoneDidChange))
+            .merge(with: center.publisher(for: .NSSystemTimeZoneDidChange),
+                   center.publisher(for: .NSSystemClockDidChange))
             .receive(on: DispatchQueue.main)
     }
 
@@ -236,8 +237,8 @@ struct AgendaPanel: View {
     }
 
     @discardableResult
-    private func reloadIfRangeChanged(since window: AgendaWindow) -> Bool {
-        guard !window.matchesCurrentRange(at: Date()) else { return false }
+    private func reloadIfNeeded(since window: AgendaWindow, afterClockChange: Bool = false) -> Bool {
+        guard window.requiresReload(at: Date(), afterClockChange: afterClockChange) else { return false }
         state = .loading
         refresh &+= 1
         return true
@@ -270,12 +271,14 @@ struct AgendaPanel: View {
                 return AgendaEvent(title: record.title ?? "", start: start, end: end, allDay: record.isAllDay,
                                    calendarName: calendar?.title ?? "", tint: tint)
             }
-            return (window.todayPreview(events), window.tomorrowPreview(events))
+            let current = AgendaWindow(now: Date()) ?? window
+            return (current.todayPreview(events), current.tomorrowPreview(events), current)
         }.value
         guard !Task.isCancelled else { return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
-        guard !reloadIfRangeChanged(since: window) else { return }
-        state = .loaded(today: result.0, tomorrow: result.1, window: window)
+        // The fetch used the initial range; never publish events for a different range.
+        guard !reloadIfNeeded(since: window), !reloadIfNeeded(since: result.2) else { return }
+        state = .loaded(today: result.0, tomorrow: result.1, window: result.2)
     }
 }
 

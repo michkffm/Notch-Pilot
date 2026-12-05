@@ -20,6 +20,17 @@ final class AgendaTests: XCTestCase {
         XCTAssertEqual(window.tomorrowPreview(items).events.map(\.title), ["Midnight"])
     }
 
+    func testWallClockCorrectionInvalidatesTimingEvenOnTheSameDay() throws {
+        let berlin = try calendar(in: "Europe/Berlin")
+        let window = try makeWindow("2026-11-29T12:00:00+01:00")
+        let earlier = date("2026-11-29T08:00:00+01:00")
+        let later = date("2026-11-29T16:00:00+01:00")
+        XCTAssertFalse(window.requiresReload(at: earlier, calendar: berlin))
+        XCTAssertTrue(window.requiresReload(at: earlier, afterClockChange: true, calendar: berlin))
+        XCTAssertTrue(window.requiresReload(at: later, afterClockChange: true, calendar: berlin))
+        XCTAssertTrue(window.requiresReload(at: window.tomorrow, calendar: berlin))
+    }
+
     func testCivilDaysNotFixedHoursAcrossDaylightSavingChange() throws {
         let window = try makeWindow("2026-03-29T12:00:00+02:00")
         XCTAssertEqual(window.tomorrow.timeIntervalSince(window.today), 23 * 3600)
