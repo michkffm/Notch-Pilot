@@ -1981,24 +1981,24 @@
         }
       }
     },
-    "Der Player hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut.": {
+    "Der Player hat nicht rechtzeitig geantwortet. Prüfen Sie vor dem Wiederholen, ob der Befehl ausgeführt wurde.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The player did not respond in time. Try again."
+            "value": "The player did not respond in time. Check whether the command took effect before trying again."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le lecteur n’a pas répondu à temps. Réessayez."
+            "value": "Le lecteur n’a pas répondu à temps. Vérifiez si la commande a été exécutée avant de réessayer."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El reproductor no respondió a tiempo. Inténtalo de nuevo."
+            "value": "El reproductor no respondió a tiempo. Comprueba si se ejecutó el comando antes de volver a intentarlo."
           }
         }
       }
