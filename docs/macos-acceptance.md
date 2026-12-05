@@ -61,19 +61,30 @@ Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
 Teste nur, wenn die jeweilige Desktop-App bereits installiert und die Nutzung
 freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
 
-- **Apple Music / Spotify:** Prüfe jeden Player separat mit einer nicht
-  persönlichen Warteschlange. Teste Wiedergabe/Pause und Titel vor/zurück.
-  Der Start eines geschlossenen Players darf keine fremden Titel auswählen.
-  Fehlt die Automationsberechtigung, achte auf eine verständliche Rückmeldung
-  und markiere die Wiedergabe als **nicht getestet**. Beim Lautstärketest:
-  Ausgangswerte notieren, auf niedrigem Pegel testen, nur den gewählten Regler
-  ändern und die ursprünglichen Werte wiederherstellen.
-  Halte getrennt fest, ob sich der Player öffnet, auf den Befehl antwortet
-  und tatsächlich abspielt. Bleibt die Antwort aus, prüfe den Player, bevor
-  du Wiedergabe/Pause oder Titelwechsel erneut auslöst. Die Freigabe gilt für das getestete Notch-Pilot-
-  App-Paket, nicht für ein separates Testprogramm. Wird eine neue Freigabe
-  benötigt und dürfen Einstellungen nicht geändert werden, brich den
-  Wiedergabetest vor dem ersten Befehl ab und bestätige keine Freigabe.
+- **Apple Music / Spotify:** Prüfe jeden Player separat mit bereits
+  freigegebener, nicht persönlicher Test-Warteschlange. Ändere keine bestehende
+  private Warteschlange.
+  1. **Fortsetzen:** Der Player ist geöffnet und der Testtitel pausiert.
+     Drücke die mittlere Taste einmal. Prüfe im Player, ob derselbe Titel
+     hörbar an seiner pausierten Stelle weiterläuft. Drücke nochmals und
+     prüfe, ob er pausiert. Teste anschließend Titel vor/zurück.
+  2. **Kaltstart:** Nur wenn du den Player schließen darfst und er den
+     Testtitel beibehält: Beende ihn, drücke die mittlere Taste einmal und
+     prüfe, ob der Player öffnet und tatsächlich den Testtitel wiedergibt.
+     Notiere App-Start, Befehlsantwort und hörbare Wiedergabe getrennt.
+     Ohne beibehaltenen Testtitel ist dieser Wiedergabetest **nicht getestet**,
+     nicht bestanden. Notch-Pilot darf keine fremden Titel auswählen.
+  3. **Unklare Rückmeldung:** „Befehl gesendet. Wiedergabestatus nicht
+     bestätigt.“ ist keine bestätigte Wiedergabe. Bei dieser Meldung oder
+     einer Zeitüberschreitung prüfe zuerst den Player, bevor du die Taste
+     erneut drückst.
+
+  Die Automationsfreigabe gilt für das getestete Notch-Pilot-App-Paket,
+  nicht für ein separates Testprogramm. Wenn erst eine Freigabe erteilt
+  werden müsste, sende keinen Wiedergabebefehl, ändere nichts und markiere
+  die Wiedergabe als **nicht getestet**. Beim optionalen Lautstärketest
+  Ausgangswerte notieren, auf niedrigem Pegel nur den gewählten Regler
+  testen und die ursprünglichen Werte wiederherstellen.
 - **Kurzbefehle / Siri:** Prüfe die neun vorkonfigurierten Kurzbefehle unter
   **Notch-Pilot** in Kurzbefehle. Starte dort einen kurzen Timer und prüfe die
   Anzeige in der App. Brich danach nur den Testtimer ab. Der Sprachtest ist

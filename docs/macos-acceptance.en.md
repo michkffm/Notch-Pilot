@@ -55,18 +55,27 @@ does not pass the browser-download check.
 Run only where the matching desktop player is already installed and permission
 to use it is available. Don't change privacy settings just to pass a test.
 
-- **Apple Music / Spotify:** test each independently with a non-personal play
-  queue. Verify play/pause, previous and next. If the player was closed, verify
-  it opens without Notch-Pilot choosing unrelated music. If Automation is
-  unavailable, look for a helpful message and record live playback as **Not
-  run**, not passed. If testing volume, record starting values, test at a low
-  level, verify only the selected control changes, and restore the values.
-  Record opening the player, receiving a command reply, and actual playback
-  separately. If the command times out, check the player before issuing
-  play/pause or skip again. Automation consent belongs to the Notch-Pilot app bundle
-  under test, not a separate test program. If new consent is needed and
-  settings must remain unchanged, stop before sending the first playback
-  command and do not grant consent.
+- **Apple Music / Spotify:** test each player separately with an already
+  approved, non-personal test queue. Do not change an existing personal queue.
+  1. **Resume:** with the player open and the test track paused, press the
+     middle control once. Verify in the player that the same track audibly
+     resumes from its paused position. Press again to verify pause, then
+     test previous and next.
+  2. **Cold start:** only if you may quit the player and it retains the test
+     track: quit it, press the middle control once, and check that the player
+     opens and audibly plays the test track. Record app launch, command reply
+     and actual sound separately. If no test track was retained, record this
+     playback check as **Not run**, not passed. Notch-Pilot must not choose
+     unrelated music.
+  3. **Unclear feedback:** “Command sent. Playback status not confirmed.”
+     does not mean playback has been confirmed. If you see that message or
+     a timeout, check the player before pressing the control again.
+
+  Automation consent belongs to the Notch-Pilot app bundle under test, not
+  a separate test program. If new consent is needed, stop before sending a
+  playback command, change nothing and record playback as **Not run**. For
+  the optional volume test, record initial values, change only the selected
+  control at a low level, and restore the original values.
 - **Shortcuts / Siri:** check for the nine preconfigured shortcuts under
   **Notch-Pilot** in Shortcuts. Start a short timer there and confirm it is
   visible in the app, then cancel only the test timer. Test speech separately
