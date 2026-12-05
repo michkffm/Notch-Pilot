@@ -100,6 +100,17 @@ public struct AgendaWindow: Equatable, Sendable {
         afterClockChange || !matchesCurrentRange(at: date, calendar: calendar)
     }
 
+    public enum RefreshAction: Equatable, Sendable {
+        case unchanged, updateInPlace, replace
+    }
+
+    /// A same-day update can leave valid rows visible until their replacement arrives.
+    public func refreshAction(at date: Date, force: Bool, updating: Bool,
+                              calendar: Calendar = .autoupdatingCurrent) -> RefreshAction {
+        guard matchesCurrentRange(at: date, calendar: calendar) else { return .replace }
+        return force && !updating ? .updateInPlace : .unchanged
+    }
+
     public func todayPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { event in
             overlaps(event, from: today, until: tomorrow) &&
