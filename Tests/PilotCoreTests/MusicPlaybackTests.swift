@@ -52,6 +52,15 @@ final class MusicPlaybackTests: XCTestCase {
     }
 
     @MainActor
+    func testUnconfirmedPlaybackStaysUnconfirmedWithoutSendingAgain() async throws {
+        let stub = MusicStub(running: 88)
+        stub.sendOutcome = .sent
+        let outcome = try await stub.playback.perform(.next)
+        XCTAssertEqual(outcome, .sent)
+        XCTAssertEqual(stub.calls, [.read, .ready(88), .read, .send(.next, 88), .read])
+    }
+
+    @MainActor
     func testPlayerThatExitsOrChangesDuringReadinessReceivesNoCommand() async throws {
         for initial in [nil, Int32(88)] {
             for replacement in [nil, Int32(99)] {
@@ -275,6 +284,7 @@ private final class MusicStub {
     var readinessError: MusicPlaybackError?
     var launchedPID: Int32 = 42
     var sendError: MusicPlaybackError?
+    var sendOutcome: MusicOutcome = .playing
     var onReady: (() -> Void)?
     var onSend: (() -> Void)?
 
@@ -302,7 +312,7 @@ private final class MusicStub {
                 self.calls.append(.send(command, process))
                 self.onSend?()
                 if let error = self.sendError { throw error }
-                return .playing
+                return self.sendOutcome
             }
         )
     }

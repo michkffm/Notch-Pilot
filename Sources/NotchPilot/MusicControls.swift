@@ -271,6 +271,8 @@ struct MusicControls: View {
                     .font(.caption).foregroundStyle(.secondary)
             } else if outcome == .notRunning {
                 Text("Player ist geschlossen").font(.caption).foregroundStyle(.secondary)
+            } else if outcome == .sent {
+                Text("Befehl gesendet. Wiedergabestatus nicht bestätigt.").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(.horizontal, 10)
@@ -428,6 +430,7 @@ struct MusicControls: View {
         guard let ticket = requestGate.begin() else { return }
         let selected = source
         pending = true
+        outcome = nil
         error = nil
         Task { @MainActor in
             defer {
