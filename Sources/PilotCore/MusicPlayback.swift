@@ -53,7 +53,25 @@ public enum MusicOutcome: Equatable, Sendable {
     case sent
     case playing
     case paused
+    case stopped
     case noTrack
+}
+
+/// States declared by the supported players' Apple Event scripting dictionaries.
+public enum MusicPlayerState: UInt32, Sendable {
+    case playing = 0x6B505350 // 'kPSP'
+    case paused = 0x6B505370 // 'kPSp'
+    case stopped = 0x6B505353 // 'kPSS'
+
+    /// Only a stopped response to a play request needs an additional track check.
+    public static func outcomeWithoutTrack(for command: MusicCommand, stateCode: UInt32?) -> MusicOutcome? {
+        guard let stateCode, let state = Self(rawValue: stateCode) else { return .sent }
+        switch state {
+        case .playing: return .playing
+        case .paused: return .paused
+        case .stopped: return command == .play || command == .playPause ? nil : .stopped
+        }
+    }
 }
 
 /// Serializes user-initiated player actions across all visible panels.
