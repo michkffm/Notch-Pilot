@@ -1981,6 +1981,28 @@
         }
       }
     },
+    "Befehl gesendet. Wiedergabestatus nicht bestätigt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Command sent. Playback status not confirmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande envoyée. État de lecture non confirmé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comando enviado. Estado de reproducción sin confirmar."
+          }
+        }
+      }
+    },
     "Der Player hat nicht rechtzeitig geantwortet. Prüfen Sie vor dem Wiederholen, ob der Befehl ausgeführt wurde.": {
       "localizations": {
         "en": {
