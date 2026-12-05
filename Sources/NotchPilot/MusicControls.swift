@@ -140,16 +140,10 @@ private enum DesktopMusic {
         guard isRunning(processID, source: source) else { return .notRunning }
         // The middle button reflects the last command result, not a periodic check.
         guard let state = try? property(0x70506C53, target: target) else { return .sent } // 'pPlS'
-        if state.enumCodeValue == 0x6B505350 { return .playing } // 'kPSP'
-        if command == .play || command == .playPause {
-            guard isRunning(processID, source: source) else { return .notRunning }
-            switch currentTrack(target: target) {
-            case .missing: return .noTrack
-            case .present: return .paused
-            case .unknown: return .sent
-            }
-        }
-        return .paused
+        let stateCode = state.descriptorType == 0x656E756D ? state.enumCodeValue : nil // 'enum'
+        if let outcome = MusicPlayerState.outcomeWithoutTrack(for: command, stateCode: stateCode) { return outcome }
+        guard isRunning(processID, source: source) else { return .notRunning }
+        return currentTrack(target: target) == .missing ? .noTrack : .stopped
     }
 
     private enum TrackPresence { case missing, present, unknown }
@@ -397,7 +391,7 @@ struct MusicControls: View {
     private var primarySymbol: String {
         switch outcome {
         case .playing: "pause.fill"
-        case .paused, .notRunning, .noTrack: "play.fill"
+        case .paused, .stopped, .notRunning, .noTrack: "play.fill"
         default: "playpause.fill"
         }
     }

@@ -2,7 +2,7 @@ name: macOS checks
 
 'on':
   push:
-    branches: [main]
+    branches: [main, ci/feature-base8]
   workflow_dispatch:
 
 permissions:

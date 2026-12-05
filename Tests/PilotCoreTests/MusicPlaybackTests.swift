@@ -32,6 +32,16 @@ final class MusicPlaybackTests: XCTestCase {
         XCTAssertNotEqual(MusicSource.appleMusic.eventSuite, MusicSource.spotify.eventSuite)
     }
 
+    func testAppleEventPlayerStatesDistinguishPausedStoppedAndUnrecognized() {
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .play, stateCode: 0x6B505350), .playing)
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .playPause, stateCode: 0x6B505370), .paused)
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .next, stateCode: 0x6B505353), .stopped)
+        XCTAssertNil(MusicPlayerState.outcomeWithoutTrack(for: .play, stateCode: 0x6B505353))
+        XCTAssertNil(MusicPlayerState.outcomeWithoutTrack(for: .playPause, stateCode: 0x6B505353))
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .previous, stateCode: 0x6B505346), .sent)
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .playPause, stateCode: nil), .sent)
+    }
+
     @MainActor
     func testPlayWithClosedMusicLaunchesBeforeSendingOnce() async throws {
         let stub = MusicStub(running: nil)
