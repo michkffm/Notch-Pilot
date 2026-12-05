@@ -94,6 +94,12 @@ public struct AgendaWindow: Equatable, Sendable {
         return today == current.today && tomorrow == current.tomorrow && end == current.end
     }
 
+    /// A clock correction also invalidates row timing inside the same civil days.
+    public func requiresReload(at date: Date, afterClockChange: Bool = false,
+                               calendar: Calendar = .autoupdatingCurrent) -> Bool {
+        afterClockChange || !matchesCurrentRange(at: date, calendar: calendar)
+    }
+
     public func todayPreview(_ events: [AgendaEvent]) -> AgendaDayPreview {
         ordered(events.filter { event in
             overlaps(event, from: today, until: tomorrow) &&
