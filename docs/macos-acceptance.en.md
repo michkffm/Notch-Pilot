@@ -62,7 +62,8 @@ to use it is available. Don't change privacy settings just to pass a test.
   run**, not passed. If testing volume, record starting values, test at a low
   level, verify only the selected control changes, and restore the values.
   Record opening the player, receiving a command reply, and actual playback
-  separately. Automation consent belongs to the Notch-Pilot app bundle
+  separately. If the command times out, check the player before issuing
+  play/pause or skip again. Automation consent belongs to the Notch-Pilot app bundle
   under test, not a separate test program. If new consent is needed and
   settings must remain unchanged, stop before sending the first playback
   command and do not grant consent.

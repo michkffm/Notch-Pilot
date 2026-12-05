@@ -460,7 +460,7 @@ struct MusicControls: View {
         case .notAuthorized: "Erlauben Sie die Steuerung des Players in Systemeinstellungen → Datenschutz & Sicherheit → Automation."
         case .consentRequired: "macOS hat die Player-Steuerung noch nicht freigegeben. Bestätigen Sie die Freigabe, falls macOS danach fragt."
         case .startupTimedOut: "Der Player war noch nicht bereit. Öffnen Sie ihn und versuchen Sie es erneut."
-        case .timedOut: "Der Player hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut."
+        case .timedOut: "Der Player hat nicht rechtzeitig geantwortet. Prüfen Sie vor dem Wiederholen, ob der Befehl ausgeführt wurde."
         case .commandFailed: "Der Player konnte den Befehl nicht ausführen. Prüfen Sie die Warteschlange."
         }
     }
