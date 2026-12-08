@@ -41,9 +41,9 @@ Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
 enthält die auf Apple Silicon geprüfte Test-DMG und Hinweise auf Deutsch
 und Englisch. Die DMG ist **nicht von Apple notarisiert**. Gatekeeper kann
-die daraus installierte App deshalb beim Start blockieren. Teste die aktuelle Version am besten mit dem lokalen Xcode-Build
-unten. Wenn macOS den Download blockiert, lass die Sicherheitseinstellungen
-unverändert.
+den Erststart der App blockieren, auch direkt aus dem geöffneten Image.
+Teste die aktuelle Version mit dem lokalen Xcode-Build unten. Wenn macOS
+den Download blockiert, lass die Sicherheitseinstellungen unverändert.
 
 Der Quellcode auf `main` ist neuer als der Alpha-Download. Schnellübersetzung,
 Dateiablage, Kalender und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch
@@ -87,9 +87,10 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 Der App-Build für Apple Silicon und die automatisierten Swift-Tests laufen
 auf macOS. Die Sprachkataloge lassen sich auch ohne Mac mit
-`python3 scripts/check-localizations.py` prüfen. Das App-Paket enthält die Metadaten für acht Zeit-Aktionen
-sowie die Übersetzungen. Der Intervalltimer durchlief Vorbereitung, Belastung,
-Pause/Fortsetzen, Erholung und Abschluss mit echter Uhr, ohne Ton. Die
+`python3 scripts/check-localizations.py` prüfen. Das App-Paket enthält neun Zeit-Kurzbefehle
+für Timer, Fokus und Stoppuhr in Deutsch, Englisch, Französisch und Spanisch.
+Der Intervalltimer durchlief Vorbereitung, Belastung, Pause/Fortsetzen,
+Erholung und Abschluss mit echter Uhr, ohne Ton. Die
 verschlüsselte Ablage wurde mit Beispieldaten und einem Testschlüssel geprüft.
 
 Die Vorschau diente zum Test von Timer, Stoppuhr, Rundenansicht und der
@@ -270,11 +271,17 @@ keine kontinuierlichen Updates verursachen, wenn sie nicht gebraucht werden.
 
 ### Test-DMG mit GitHub Actions
 
-Mit Schreibzugriff im Repository unter **Actions → macOS test DMG** den
-Workflow für `main` manuell starten. Normale Pushes auf `main` starten nur
-die regulären Checks, nicht die Paketierung. Nach einem erfolgreichen Lauf
-enthält das sieben Tage verfügbare Artefakt die Test-DMG für Apple Silicon
-und `SHA256SUMS.txt`. ZIP entpacken und im selben Ordner prüfen:
+Die regulären Checks für `main` prüfen eine lokal erzeugte DMG, laden aber
+keinen Download hoch. Der separate Workflow **macOS test DMG** lädt bei
+erfolgreicher Prüfung ein auf sieben Tage befristetes Artefakt hoch. Es
+enthält die Test-DMG für Apple Silicon und `SHA256SUMS.txt`, ist aber kein
+Release. In diesem öffentlichen Repository können es auch andere angemeldete
+GitHub-Nutzer [herunterladen](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
+Den Workflow daher nur für einen ausdrücklich zur Weitergabe vorgesehenen
+Build manuell starten.
+
+Vor einem Praxistest den Commit des Laufs mit dem vorgesehenen Commit
+abgleichen. Danach ZIP entpacken und im selben Ordner prüfen:
 
 ```sh
 shasum -a 256 -c SHA256SUMS.txt

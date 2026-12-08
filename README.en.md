@@ -87,6 +87,23 @@ test DMG as a regular installer.
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bash scripts/build-local-app.sh --dmg "$HOME/Downloads"
 ```
 
+## GitHub Actions test DMG
+
+The regular checks for `main` verify a locally built DMG but do not upload
+a download. The separate **macOS test DMG** workflow uploads an artifact
+that expires after seven days. It contains the Apple Silicon test DMG and
+`SHA256SUMS.txt`, but it is not a release. Other signed-in GitHub users can
+[download it](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+from this public repository. Run this workflow manually only for a build
+intended for sharing.
+
+Before a hands-on test, confirm that the run used the intended commit. Then
+extract the ZIP and check the image in the same folder:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
 ## Alpha download
 
 [Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1) is an earlier test release, not the current source build. The DMG is not notarized by Apple and Gatekeeper may block the app. To test the current version, use the local Xcode build above. If macOS blocks the download, leave your security settings unchanged.
