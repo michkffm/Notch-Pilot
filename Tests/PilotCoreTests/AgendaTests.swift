@@ -185,3 +185,25 @@ final class AgendaTests: XCTestCase {
 
     private func date(_ value: String) -> Date { ISO8601DateFormatter().date(from: value)! }
 }
+
+extension AgendaTests {
+    func testCalendarChangeBurstRequestsOneTrailingRead() {
+        var gate = AgendaChangeBurst()
+        XCTAssertTrue(gate.requestRefresh())
+        gate.beginRead()
+        for _ in 0..<8 { XCTAssertFalse(gate.requestRefresh()) }
+        XCTAssertTrue(gate.finishRead())
+        gate.beginRead()
+        XCTAssertFalse(gate.finishRead())
+        XCTAssertTrue(gate.requestRefresh())
+    }
+
+    func testClosingCalendarDoesNotInheritAnOldPendingChange() {
+        var gate = AgendaChangeBurst()
+        gate.beginRead()
+        XCTAssertFalse(gate.requestRefresh())
+        gate = AgendaChangeBurst()
+        gate.beginRead()
+        XCTAssertFalse(gate.finishRead())
+    }
+}
