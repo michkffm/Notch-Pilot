@@ -14,6 +14,8 @@ struct AgendaPanel: View {
     @State private var refresh = 0
     @State private var updatingPreview = false
     @State private var requesting = false
+    @State private var reader: VisibleAgendaReader?
+    @State private var changeBurst = AgendaChangeBurst()
     let close: () -> Void
 
     private enum Status {
@@ -22,6 +24,7 @@ struct AgendaPanel: View {
     }
 
     var body: some View {
+        let observedReader = reader
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Label("Kalender", systemImage: "calendar")
@@ -76,8 +79,15 @@ struct AgendaPanel: View {
         .onReceive(agendaTimeChanges) { change in
             refreshVisiblePreview(force: change.name == .NSSystemClockDidChange)
         }
+        .task(id: observedReader?.id) {
+            guard let observed = observedReader else { return }
+            for await _ in observed.changes {
+                guard !Task.isCancelled, reader?.id == observed.id else { return }
+                if changeBurst.requestRefresh() { refreshVisiblePreview(force: true) }
+            }
+        }
         .onDisappear {
-            updatingPreview = false
+            releaseReader()
             state = .loading
         }
     }
@@ -236,9 +246,16 @@ struct AgendaPanel: View {
         }
     }
 
+    private func releaseReader() {
+        reader = nil
+        changeBurst = AgendaChangeBurst()
+        updatingPreview = false
+    }
+
     private func refreshVisiblePreview(force: Bool) {
         guard case .loaded(_, _, let window) = state else { return }
         guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
+            releaseReader()
             state = .unavailable
             return
         }
@@ -257,9 +274,9 @@ struct AgendaPanel: View {
     private func load() async {
         guard !Task.isCancelled else { return }
         switch EKEventStore.authorizationStatus(for: .event) {
-        case .notDetermined: updatingPreview = false; state = .needsPermission; return
+        case .notDetermined: releaseReader(); state = .needsPermission; return
         case .fullAccess: break
-        default: updatingPreview = false; state = .unavailable; return
+        default: releaseReader(); state = .unavailable; return
         }
         guard let window = AgendaWindow(now: Date()) else {
             updatingPreview = false
@@ -267,31 +284,18 @@ struct AgendaPanel: View {
             return
         }
         if !updatingPreview { state = .loading }
-        // A fresh, thread-confined store and a bounded date predicate. The task
-        // returns only the short display values; EKEvent objects never leave it.
-        let result = await Task.detached(priority: .userInitiated) {
-            let store = EKEventStore()
-            let predicate = store.predicateForEvents(withStart: window.today, end: window.end, calendars: nil)
-            let rgb = CGColorSpace(name: CGColorSpace.sRGB)
-            let events = store.events(matching: predicate).compactMap { record -> AgendaEvent? in
-                guard let start = record.startDate, let end = record.endDate else { return nil }
-                let calendar = record.calendar
-                let components = rgb.flatMap {
-                    calendar?.cgColor?.converted(to: $0, intent: .defaultIntent, options: nil)?.components
-                }
-                let tint = components.flatMap { values in
-                    guard values.count >= 3 else { return nil as AgendaTint? }
-                    return AgendaTint(red: Double(values[0]), green: Double(values[1]), blue: Double(values[2]))
-                }
-                return AgendaEvent(title: record.title ?? "", start: start, end: end, allDay: record.isAllDay,
-                                   calendarName: calendar?.title ?? "", tint: tint)
-            }
-            let current = AgendaWindow(now: Date()) ?? window
-            return (current.todayPreview(events), current.tomorrowPreview(events), current)
-        }.value
-        guard !Task.isCancelled else { return }
+        let active = reader ?? VisibleAgendaReader()
+        if reader == nil { reader = active }
+        changeBurst.beginRead()
+        let result = await active.preview(window)
+        guard !Task.isCancelled, reader?.id == active.id else { return }
+        let needsFollowUp = changeBurst.finishRead()
         updatingPreview = false
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { state = .unavailable; return }
+        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else {
+            releaseReader()
+            state = .unavailable
+            return
+        }
         // The fetch used the initial range; never publish events for a different range.
         let current = Date()
         guard window.matchesCurrentRange(at: current), result.2.matchesCurrentRange(at: current) else {
@@ -300,6 +304,65 @@ struct AgendaPanel: View {
             return
         }
         state = .loaded(today: result.0, tomorrow: result.1, window: result.2)
+        if needsFollowUp { refreshVisiblePreview(force: true) }
+    }
+}
+
+// One store for the visible session; only bounded display values leave its actor.
+private actor VisibleAgendaReader {
+    nonisolated let id = UUID()
+    nonisolated let changes: AsyncStream<Void>
+    private let continuation: AsyncStream<Void>.Continuation
+    private var store: EKEventStore?
+    private var observation: AgendaStoreObservation?
+
+    init() {
+        let (stream, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        self.changes = stream
+        self.continuation = continuation
+    }
+
+    func preview(_ window: AgendaWindow) -> (AgendaDayPreview, AgendaDayPreview, AgendaWindow) {
+        let store = self.store ?? EKEventStore()
+        if self.store == nil {
+            self.store = store
+            observation = AgendaStoreObservation(store: store, continuation: continuation)
+        }
+        let predicate = store.predicateForEvents(withStart: window.today, end: window.end, calendars: nil)
+        let rgb = CGColorSpace(name: CGColorSpace.sRGB)
+        let events = store.events(matching: predicate).compactMap { record -> AgendaEvent? in
+            guard let start = record.startDate, let end = record.endDate else { return nil }
+            let calendar = record.calendar
+            let components = rgb.flatMap {
+                calendar?.cgColor?.converted(to: $0, intent: .defaultIntent, options: nil)?.components
+            }
+            let tint = components.flatMap { values in
+                guard values.count >= 3 else { return nil as AgendaTint? }
+                return AgendaTint(red: Double(values[0]), green: Double(values[1]), blue: Double(values[2]))
+            }
+            return AgendaEvent(title: record.title ?? "", start: start, end: end, allDay: record.isAllDay,
+                               calendarName: calendar?.title ?? "", tint: tint)
+        }
+        let current = AgendaWindow(now: Date()) ?? window
+        return (current.todayPreview(events), current.tomorrowPreview(events), current)
+    }
+}
+
+// Unregister even if the view is dismissed during a read.
+private final class AgendaStoreObservation {
+    private let token: NSObjectProtocol
+    private let continuation: AsyncStream<Void>.Continuation
+
+    init(store: EKEventStore, continuation: AsyncStream<Void>.Continuation) {
+        self.continuation = continuation
+        token = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: nil) { _ in
+            continuation.yield(())
+        }
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(token)
+        continuation.finish()
     }
 }
 

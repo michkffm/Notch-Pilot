@@ -154,3 +154,29 @@ public struct AgendaWindow: Equatable, Sendable {
         })
     }
 }
+
+/// Merge database changes received during one agenda scan into a single follow-up.
+public struct AgendaChangeBurst: Sendable {
+    private var reading = false
+    private var needsFollowUp = false
+
+    public init() {}
+
+    public mutating func beginRead() {
+        reading = true
+        needsFollowUp = false
+    }
+
+    /// The caller can start now if no read is underway.
+    public mutating func requestRefresh() -> Bool {
+        guard reading else { return true }
+        needsFollowUp = true
+        return false
+    }
+
+    /// Consume the pending change. A replacement-range scan also satisfies it.
+    public mutating func finishRead() -> Bool {
+        defer { self = Self() }
+        return needsFollowUp
+    }
+}
