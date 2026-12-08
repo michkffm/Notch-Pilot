@@ -173,3 +173,27 @@ for permission, record this part as **Not run**.
 
 Restarting tests actual restoration. Automated tests cover expired
 selections separately without changing the system clock or retention period.
+
+## 9. Calendar: changes made in Apple Calendar
+
+Use the current app build in an existing macOS test account containing only
+synthetic data, with Calendar access already granted. Use a local test
+calendar. Do not change permissions, add accounts, or set up syncing.
+
+1. In Apple Calendar, create several sample events for later today or
+   tomorrow. In Notch-Pilot, open **Settings → Calendar** and confirm they
+   appear. Scroll to one of them and note its position.
+2. Leave the view open and change only that sample event's title in Apple
+   Calendar. If switching apps dismisses the menu, on macOS 15 or later
+   use **Open dashboard in a window** and repeat with a different sample
+   title. The new title should appear without reopening the view. The list should not be
+   replaced by a loading indicator or jump to the top. If the view still
+   closes when switching apps, record this check as **Not run**.
+3. Close the calendar view, change the sample title again, and reopen it.
+   Expect the newest title, not the one shown before closing. Record this
+   result separately from updating while the view stays open.
+4. Remove only the events created for this test. Do not include private
+   calendar entries, screenshots of them, or permission data in the report.
+
+Synthetic notification tests do not establish that the open view receives
+changes from Apple Calendar.

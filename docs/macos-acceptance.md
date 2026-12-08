@@ -193,3 +193,31 @@ Berechtigung verlangt, diesen Teil als **nicht getestet** notieren.
 Der Neustart prüft die tatsächliche Wiederherstellung. Die Prüfung
 abgelaufener Auswahlen erfolgt separat in den automatischen Tests, ohne die
 Systemuhr oder die Aufbewahrungsfrist zu verändern.
+
+## 9. Kalender: Änderungen in Apple Kalender
+
+Nur in einem bereits verfügbaren macOS-Testkonto mit ausschließlich
+Testdaten und bereits freigegebenem Kalenderzugriff prüfen. Verwende den
+aktuellen App-Build und einen lokalen Testkalender. Keine Freigaben ändern
+und keine privaten Kalender, Accounts oder Synchronisierung einrichten.
+
+1. Lege in Apple Kalender mehrere Beispieltermine für heute (noch nicht
+   beendet) oder morgen an. Öffne in Notch-Pilot **Zahnrad → Kalender** und
+   prüfe, ob die Probetermine sichtbar sind. Scrolle zu einem Eintrag und
+   merke dir seine Position.
+2. Lass die Ansicht offen und ändere in Apple Kalender nur den Titel
+   dieses Beispieltermins. Falls das Menü beim App-Wechsel schließt, nutze
+   ab macOS 15 **Dashboard als Fenster öffnen** und wiederhole dort die
+   Änderung mit einem anderen Testtitel. Ohne erneutes Öffnen soll der neue
+   Titel erscheinen. Die Liste soll nicht
+   durch eine Ladeanzeige ersetzt werden oder an den Anfang springen.
+   Wenn die Ansicht beim Wechsel dennoch schließt, ist dieser Schritt
+   **nicht getestet**.
+3. Schließe die Kalenderansicht, ändere den Testtitel erneut und öffne sie
+   wieder. Erwartet: der neueste Titel, nicht der Stand vor dem Schließen.
+   Notiere das Ergebnis getrennt von der Aktualisierung bei offener Ansicht.
+4. Entferne nur die für diesen Test angelegten Termine. Keine privaten
+   Kalendereinträge, Bilder oder Berechtigungsdaten in den Bericht aufnehmen.
+
+Ein Test mit künstlichen Benachrichtigungen bestätigt nicht, dass die
+geöffnete Ansicht Änderungen aus Apple Kalender übernimmt.

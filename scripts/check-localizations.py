@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 
 def unique_keys(pairs):
@@ -70,6 +71,11 @@ def check(path, languages):
     return len(rows), errors
 
 
+def spoken_phrase_key(text):
+    """Treat superficial spelling differences as one spoken command."""
+    normalized = unicodedata.normalize("NFC", text).casefold()
+    return " ".join(normalized.split()).strip(" .!¡?¿")
+
 
 def check_shortcut_phrases(path, source):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
@@ -79,16 +85,24 @@ def check_shortcut_phrases(path, source):
     expected = [phrase.replace(r"\(.applicationName)", app_name) for phrase in literals]
     if data.get("sourceLanguage") != "de" or not expected or len(set(expected)) != len(expected) or set(rows) != set(expected):
         raise ValueError("App Shortcuts catalog does not match the timer provider")
+    seen = {language: {} for language in ("de", "en", "fr", "es")}
     for phrase, row in rows.items():
         if phrase.count(app_name) != 1:
             raise ValueError(f"expected one app name in {phrase!r}")
-        for language in ("de", "en", "fr", "es"):
+        for language, phrase_keys in seen.items():
             entry = row.get("localizations", {}).get(language, {}).get("stringSet", {})
             values = entry.get("values")
             if (entry.get("state") != "translated" or not isinstance(values, list) or not values
                     or any(not isinstance(text, str) or text.count(app_name) != 1 for text in values)
                     or (language == "de" and values != [phrase])):
                 raise ValueError(f"missing or invalid {language} shortcut for {phrase!r}")
+            for text in values:
+                key = spoken_phrase_key(text)
+                if key in phrase_keys:
+                    raise ValueError(
+                        f"duplicate {language} shortcut {text!r} in {phrase_keys[key]!r} and {phrase!r}"
+                    )
+                phrase_keys[key] = phrase
     return len(rows)
 
 def main():

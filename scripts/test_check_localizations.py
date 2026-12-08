@@ -48,5 +48,61 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual([], self.errors_for("100 %", "100 %"))
 
 
+class ShortcutPhraseTests(unittest.TestCase):
+    def check_sample(self, **replacements):
+        app = "${applicationName}"
+        phrases = (f"Timer in {app} starten", f"Timer in {app} abbrechen")
+        strings = {}
+        for index, phrase in enumerate(phrases):
+            values = {
+                "de": [phrase],
+                "en": [f"{'Start' if index == 0 else 'Cancel'} the timer in {app}"],
+                "fr": [f"{'Démarre' if index == 0 else 'Annule'} le minuteur dans {app}"],
+                "es": [f"{'Inicia' if index == 0 else 'Cancela'} el temporizador en {app}"],
+            }
+            for language in values:
+                key = f"{language}{index}"
+                if key in replacements:
+                    values[language] = replacements[key]
+            strings[phrase] = {
+                "localizations": {
+                    language: {"stringSet": {"state": "translated", "values": variants}}
+                    for language, variants in values.items()
+                }
+            }
+        source_app_name = r"\(.applicationName)"
+        source = "\n".join(
+            f'phrases: ["{phrase.replace(app, source_app_name)}"],' for phrase in phrases
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = Path(folder, "AppShortcuts.xcstrings")
+            catalog.write_text(json.dumps({"sourceLanguage": "de", "strings": strings}), encoding="utf-8")
+            swift = Path(folder, "TimeIntents.swift")
+            swift.write_text(source, encoding="utf-8")
+            return checker.check_shortcut_phrases(catalog, swift)
+
+    def test_voice_phrase_collision_between_actions_is_rejected(self):
+        for language, phrase in (
+            ("en", "  START   the timer in ${applicationName}! "),
+            ("fr", "De\u0301marre le minuteur dans ${applicationName}."),
+            ("es", "¡Inicia el temporizador en ${applicationName}!"),
+        ):
+            with self.subTest(language=language):
+                with self.assertRaisesRegex(ValueError, rf"duplicate {language} shortcut"):
+                    self.check_sample(**{f"{language}1": [phrase]})
+
+    def test_voice_alias_duplicate_in_one_action_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "duplicate en shortcut"):
+            self.check_sample(en0=[
+                "Start the timer in ${applicationName}",
+                "Start the timer in ${applicationName}?",
+            ])
+
+    def test_phrase_uniqueness_is_scoped_to_each_language(self):
+        self.assertEqual(2, self.check_sample(en0=[
+            "Démarre le minuteur dans ${applicationName}",
+            "Begin a timer with ${applicationName}",
+        ]))
+
 if __name__ == "__main__":
     unittest.main()
