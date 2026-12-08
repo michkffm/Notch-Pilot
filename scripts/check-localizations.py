@@ -23,7 +23,7 @@ def unique_keys(pairs):
 ARGUMENT = re.compile(r"%(?:(?P<position>[1-9][0-9]*)\$)?(?P<kind>lld|@|%)")
 
 
-def argument_signature(text):
+def argument_signature(text, *, formatted=False):
     """Return argument positions and types, independent of display order."""
     arguments = []
     numbered = None
@@ -38,6 +38,10 @@ def argument_signature(text):
         numbered = position is not None
         index = int(position) if numbered else len(arguments) + 1
         arguments.append((index, kind))
+    # Plain labels may contain a literal percent. Once a format takes
+    # arguments, every percent must be a supported token or an escape.
+    if (formatted or arguments) and "%" in ARGUMENT.sub("", text):
+        raise ValueError("unsupported or unescaped percent; use %% for a literal percent")
     return sorted(arguments)
 
 
@@ -62,7 +66,7 @@ def check(path, languages):
                 errors.append(f"{key!r} has no finished {language!r} translation")
                 continue
             try:
-                actual = argument_signature(text)
+                actual = argument_signature(text, formatted=bool(expected))
             except ValueError as exc:
                 errors.append(f"{key!r} has invalid {language!r} placeholders: {exc}")
                 continue

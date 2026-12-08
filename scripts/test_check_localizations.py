@@ -47,6 +47,23 @@ class LocalizationTests(unittest.TestCase):
         self.assertEqual([], self.errors_for("%% ausgefüllt: %lld", "Rempli à %lld %%"))
         self.assertEqual([], self.errors_for("100 %", "100 %"))
 
+    def test_unsupported_percent_in_format_translation_is_rejected(self):
+        for value in ("Tour %lld : %d", "Tour %lld : %2$u", "Tour %lld : %", "Tour %lld à 90 %"):
+            with self.subTest(translation=value):
+                errors = self.errors_for("Runde %lld", value)
+                self.assertEqual(1, len(errors))
+                self.assertIn("invalid 'fr' placeholders", errors[0])
+                self.assertIn("unsupported or unescaped percent", errors[0])
+
+    def test_unsupported_percent_in_format_source_is_rejected(self):
+        errors = self.errors_for("Runde %lld: %d", "Tour %lld")
+        self.assertEqual(1, len(errors))
+        self.assertIn("invalid source placeholders", errors[0])
+
+    def test_escape_and_plain_text_percent_remain_valid(self):
+        self.assertEqual([], self.errors_for("Runde %lld: 100 %%", "Tour %lld : 100 %%"))
+        self.assertEqual([], self.errors_for("100 % erreicht", "Terminé à 100 %"))
+
 
 class ShortcutPhraseTests(unittest.TestCase):
     def check_sample(self, **replacements):
