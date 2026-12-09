@@ -196,15 +196,18 @@ private final class ClipboardModel {
     }
 
     private func captureIfChanged() {
+        guard active else { return }
         let board = NSPasteboard.general
-        guard count != board.changeCount else { return }
         let currentCount = board.changeCount
-        count = currentCount
+        // Check access even when the clipboard owner is unchanged. Reuse
+        // this opted-in check so denial cancels the existing watcher.
         if #available(macOS 15.4, *), board.accessBehavior == .alwaysDeny {
             stop()
             notice = "macOS verweigert Notch-Pilot den Zugriff auf die Zwischenablage."
             return
         }
+        guard count != currentCount else { return }
+        count = currentCount
         guard let items = board.pasteboardItems,
               ClipboardHistory.allowsCapture(from: items.flatMap { $0.types.map(\.rawValue) })
         else { return }
