@@ -139,5 +139,43 @@ class ShortcutPhraseTests(unittest.TestCase):
             "Begin a timer with ${applicationName}",
         ]))
 
+class TimerIntentCoverageTests(unittest.TestCase):
+    def check_sample(self, source, keys):
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = Path(folder, "Localizable.xcstrings")
+            catalog.write_text(json.dumps({
+                "strings": {key: {} for key in keys}
+            }), encoding="utf-8")
+            swift = Path(folder, "TimeIntents.swift")
+            swift.write_text(source, encoding="utf-8")
+            return checker.check_timer_intent_keys(catalog, swift)
+
+    def test_timer_intent_literals_resolve_to_catalog_keys(self):
+        source = r"""
+            static let title: LocalizedStringResource = "Restzeit"
+            static let description = IntentDescription("Laufenden Timer abfragen")
+            @Parameter(title: "Minuten") var minutes: Int
+            Summary("Timer für \(\.$minutes) Minuten")
+            return .result(
+                dialog: "Noch \(minutes) Minuten und \(seconds) Sekunden."
+            )
+            shortTitle: "Restzeit",
+        """
+        self.assertEqual(4, self.check_sample(source, (
+            "Restzeit", "Laufenden Timer abfragen", "Minuten",
+            "Noch %lld Minuten und %lld Sekunden.",
+        )))
+
+    def test_absent_response_key_reports_the_missing_catalog_row(self):
+        with self.assertRaisesRegex(ValueError, "Pausiert"):
+            self.check_sample('return .result(dialog: "Pausiert")', ("Minuten",))
+
+    def test_unrecognized_dialog_syntax_is_not_silently_skipped(self):
+        for expression in (r'"Noch \(value) Sekunden."', 'message', '"Timer " + message'):
+            with self.subTest(expression=expression):
+                with self.assertRaisesRegex(ValueError, "unsupported timer intent"):
+                    self.check_sample(f'return .result(dialog: {expression})', ("Minuten",))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -118,6 +118,38 @@ def check_shortcut_phrases(path, source):
                 phrase_keys[key] = phrase
     return len(rows)
 
+
+# TimeIntents.swift uses simple literals at these call sites. Referencing the
+# catalog alone cannot catch a deleted entry or a newly added German dialog.
+# The Summary parameter DSL is extracted separately by the App Intents tool.
+TIMER_INTENT_TEXT = re.compile(
+    r'\.result\(\s*dialog:\s*|'
+    r'\bstatic let title:\s*LocalizedStringResource\s*=\s*|'
+    r'@Parameter\(\s*title:\s*|\bIntentDescription\(\s*|\bshortTitle:\s*'
+)
+SWIFT_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.)*)"(?=[ \t]*(?:[,)]|$))', re.MULTILINE)
+TIMER_INTEGER = re.compile(r'\\\((?:minutes|seconds)\)')
+
+
+def check_timer_intent_keys(path, source):
+    rows = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)["strings"]
+    code = source.read_text(encoding="utf-8")
+    keys = set()
+    for call in TIMER_INTENT_TEXT.finditer(code):
+        literal = SWIFT_LITERAL.match(code, call.end())
+        key = TIMER_INTEGER.sub("%lld", literal[1]) if literal else ""
+        if not key or "\\" in key:
+            line = code.count("\n", 0, call.start()) + 1
+            raise ValueError(f"{source.name}:{line}: unsupported timer intent text syntax")
+        keys.add(key)
+    if not keys:
+        raise ValueError("no timer intent text found")
+    missing = sorted(keys - rows.keys())
+    if missing:
+        raise ValueError(f"missing timer intent localization keys: {', '.join(map(repr, missing))}")
+    return len(keys)
+
+
 def main():
     root = Path(__file__).resolve().parents[1] / "Sources" / "NotchPilot" / "Resources"
     catalogs = {
@@ -143,6 +175,13 @@ def main():
         failed = True
     else:
         print(f"AppShortcuts.xcstrings: {count} phrases (de, en, fr, es)")
+    try:
+        count = check_timer_intent_keys(root / "Localizable.xcstrings", root.parent / "TimeIntents.swift")
+    except (OSError, AttributeError, KeyError, ValueError) as exc:
+        print(f"TimeIntents.swift: {exc}", file=sys.stderr)
+        failed = True
+    else:
+        print(f"TimeIntents.swift: {count} title, description, parameter, and dialogue keys present")
     return int(failed)
 
 
