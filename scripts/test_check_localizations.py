@@ -115,6 +115,24 @@ class ShortcutPhraseTests(unittest.TestCase):
                 "Start the timer in ${applicationName}?",
             ])
 
+    def test_only_the_app_name_or_punctuation_is_not_a_command(self):
+        for phrase in ("${applicationName}", "¡ ${applicationName} !", "\u200b${applicationName}…"):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "missing or invalid es shortcut"):
+                    self.check_sample(es0=[phrase])
+
+    def test_unsupported_or_unclosed_interpolations_are_rejected(self):
+        for phrase in ("Start ${duration} in ${applicationName}", "${applicationName}: start ${"):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "missing or invalid en shortcut"):
+                    self.check_sample(en0=[phrase])
+
+    def test_action_and_app_name_can_be_in_either_order(self):
+        self.assertEqual(2, self.check_sample(
+            fr0=["${applicationName}, démarre le minuteur"],
+            es0=["¡Inicia 25/5 con ${applicationName}!"],
+        ))
+
     def test_phrase_uniqueness_is_scoped_to_each_language(self):
         self.assertEqual(2, self.check_sample(en0=[
             "Démarre le minuteur dans ${applicationName}",

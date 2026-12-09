@@ -81,6 +81,15 @@ def spoken_phrase_key(text):
     return " ".join(normalized.split()).strip(" .!¡?¿")
 
 
+def valid_shortcut_phrase(text, app_name):
+    if not isinstance(text, str) or text.count(app_name) != 1:
+        return False
+    # This provider defines one interpolation: the app name. Translators
+    # must keep something speakable besides it, not another interpolation.
+    action = text.replace(app_name, "")
+    return "${" not in action and any(character.isalnum() for character in action)
+
+
 def check_shortcut_phrases(path, source):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     rows = data["strings"]
@@ -91,13 +100,13 @@ def check_shortcut_phrases(path, source):
         raise ValueError("App Shortcuts catalog does not match the timer provider")
     seen = {language: {} for language in ("de", "en", "fr", "es")}
     for phrase, row in rows.items():
-        if phrase.count(app_name) != 1:
-            raise ValueError(f"expected one app name in {phrase!r}")
+        if not valid_shortcut_phrase(phrase, app_name):
+            raise ValueError(f"invalid source shortcut {phrase!r}")
         for language, phrase_keys in seen.items():
             entry = row.get("localizations", {}).get(language, {}).get("stringSet", {})
             values = entry.get("values")
             if (entry.get("state") != "translated" or not isinstance(values, list) or not values
-                    or any(not isinstance(text, str) or text.count(app_name) != 1 for text in values)
+                    or any(not valid_shortcut_phrase(text, app_name) for text in values)
                     or (language == "de" and values != [phrase])):
                 raise ValueError(f"missing or invalid {language} shortcut for {phrase!r}")
             for text in values:
