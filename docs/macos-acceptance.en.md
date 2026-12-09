@@ -186,6 +186,21 @@ for permission, record this part as **Not run**.
 Restarting tests actual restoration. Automated tests cover expired
 selections separately without changing the system clock or retention period.
 
+### Denied access (macOS 15.4 or later)
+
+Use the current test build and the isolated environment described
+above. If clipboard access is already denied for the test app, choose
+**Enable**. Recording must remain off and show “macOS has denied
+Notch-Pilot access to the clipboard.”
+
+Test the transition while recording only if the isolated setup already
+provides a controlled switch from allowed to denied. Leave recording on
+after **Sample A**. Do not copy anything new after the switch. The button
+should change from **Pause** to **Enable** and the denial message should
+appear. **Sample A** must remain in history. Record starting with access
+denied separately from the transition during recording. If either state
+is unavailable, mark it **Not run**. Do not change personal permissions.
+
 ## 9. Calendar: changes made in Apple Calendar
 
 Use the current app build in an existing macOS test account containing only

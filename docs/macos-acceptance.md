@@ -205,6 +205,24 @@ Der Neustart prüft die tatsächliche Wiederherstellung. Die Prüfung
 abgelaufener Auswahlen erfolgt separat in den automatischen Tests, ohne die
 Systemuhr oder die Aufbewahrungsfrist zu verändern.
 
+### Verweigerter Zugriff (ab macOS 15.4)
+
+Diesen Teil nur mit dem aktuellen Testbuild und der oben beschriebenen
+isolierten Umgebung prüfen. Ist der Zugriff für die Test-App bereits
+verweigert, **Aktivieren** wählen. Die Aufzeichnung muss aus bleiben
+und den Hinweis „macOS verweigert Notch-Pilot den Zugriff auf die
+Zwischenablage.“ anzeigen.
+
+Den Wechsel während der Aufzeichnung nur prüfen, wenn die isolierte
+Testumgebung bereits einen kontrollierten Wechsel von erlaubt zu
+verweigert vorsieht. Lass die Aufzeichnung nach **Probe A** aktiv.
+Nach dem Wechsel nichts Neues kopieren. Die Anzeige soll von
+**Pausieren** auf **Aktivieren** wechseln und den Hinweis auf den
+verweigerten Zugriff zeigen. **Probe A** muss im Verlauf bleiben.
+Notiere Aktivierung bei verweigertem Zugriff und den Wechsel getrennt.
+Ist einer der Zustände nicht verfügbar, markiere ihn als **nicht
+getestet**. Ändere keine persönlichen Berechtigungen.
+
 ## 9. Kalender: Änderungen in Apple Kalender
 
 Nur in einem bereits verfügbaren macOS-Testkonto mit ausschließlich
