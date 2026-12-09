@@ -87,15 +87,26 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
   testen und die ursprünglichen Werte wiederherstellen.
 - **Kurzbefehle / Siri:** Prüfe die neun vorkonfigurierten Kurzbefehle unter
   **Notch-Pilot** in Kurzbefehle. Starte dort einen kurzen Timer und prüfe die
-  Anzeige in der App. Brich danach nur den Testtimer ab. Der Sprachtest ist
-  separat und läuft nur mit bereits eingerichtetem Siri: Sage bei inaktivem
-  App-Timer „Restzeit in Notch-Pilot abfragen“. Siri soll melden, dass kein
-  Notch-Pilot-Timer läuft, ohne einen Timer zu starten. Prüfe danach im
-  separaten Testbuild „Stoppuhr in Notch-Pilot starten“, „Runde in Notch-Pilot speichern“
-  und „Stoppuhr in Notch-Pilot stoppen“. In der App soll genau eine Runde
-  erscheinen und die Zeit am Ende stehen bleiben. Notiere Auffindbarkeit,
-  Ausführung in Kurzbefehle und gesprochenen Aufruf getrennt. Getipptes Siri
-  zählt nicht als bestandener Sprachtest.
+  Anzeige in der App. Brich danach nur den Testtimer ab. Führe die folgenden
+  Sprachtests separat und nur mit bereits eingerichtetem Siri durch. Nutze
+  den separaten Testbuild; keinen laufenden persönlichen Timer unterbrechen.
+  1. **Leerlauf:** Sage „Restzeit in Notch-Pilot abfragen“. Siri soll melden,
+     dass kein Notch-Pilot-Timer läuft, ohne einen Timer zu starten.
+  2. **Timer:** Sage „Timer mit Notch-Pilot starten“ und wähle zwei Minuten,
+     wenn Siri nach der Dauer fragt. Prüfe, dass die App herunterzählt.
+     Sage „Timer in Notch-Pilot pausieren“. Frage die Restzeit zweimal im
+     Abstand einiger Sekunden ab: Beide Antworten sollen zur unveränderten
+     Anzeige passen. Sage „Timer in Notch-Pilot fortsetzen“ und prüfe,
+     dass die Restzeit wieder abnimmt. Sage „Timer in Notch-Pilot abbrechen“
+     und prüfe erneut den Leerlauf. Wenn Siri etwas bestätigt, die App aber
+     unverändert bleibt, gilt der Schritt als **fehlgeschlagen**.
+  3. **Stoppuhr:** Sage „Stoppuhr in Notch-Pilot starten“, dann „Runde in
+     Notch-Pilot speichern“ und „Stoppuhr in Notch-Pilot stoppen“. In der App
+     soll genau eine neue Testrunde erscheinen und die Zeit stehen bleiben.
+
+  Notiere Auffindbarkeit, Ausführung in Kurzbefehle und gesprochenen Aufruf
+  getrennt. Getipptes Siri zählt nicht als bestandener Sprachtest. Den Fokus
+  prüfst du separat in Abschnitt 5.
 
 ## 4. Fokus-Timer
 

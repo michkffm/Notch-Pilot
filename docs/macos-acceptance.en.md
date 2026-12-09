@@ -78,14 +78,26 @@ to use it is available. Don't change privacy settings just to pass a test.
   control at a low level, and restore the original values.
 - **Shortcuts / Siri:** check for the nine preconfigured shortcuts under
   **Notch-Pilot** in Shortcuts. Start a short timer there and confirm it is
-  visible in the app, then cancel only the test timer. Test speech separately
-  and only if Siri is already set up. With no timer active in the app, say
-  “Check the time remaining in Notch-Pilot”. Siri should report there is no
-  Notch-Pilot timer without starting one. Then, in the separate test build,
-  try “Start the stopwatch in Notch-Pilot”, “Record a lap in Notch-Pilot”,
-  and “Stop the stopwatch in Notch-Pilot”. Confirm exactly one lap appears
-  and the time stops advancing. Record discovery, execution in Shortcuts,
-  and spoken invocation separately. Type to Siri does not pass the voice test.
+  visible in the app, then cancel only the test timer. Run the spoken checks
+  below separately and only if Siri is already set up. Use the separate
+  test build; don't interrupt a running personal timer.
+  1. **Idle:** say “Check the time remaining in Notch-Pilot”. Siri should
+     report there is no Notch-Pilot timer without starting one.
+  2. **Timer:** say “Start a timer with Notch-Pilot” and choose two minutes
+     if Siri asks for the duration. Check that the app counts down.
+     Say “Pause the timer in Notch-Pilot”. Ask for the remaining time twice
+     a few seconds apart: both replies should match the unchanged display.
+     Say “Resume the timer in Notch-Pilot” and check it counts down again.
+     Say “Cancel the timer in Notch-Pilot” and verify the idle state again.
+     If Siri confirms an action but the app does not change, record that
+     step as **Fail**.
+  3. **Stopwatch:** say “Start the stopwatch in Notch-Pilot”, then “Record a
+     lap in Notch-Pilot” and “Stop the stopwatch in Notch-Pilot”. Check that
+     exactly one new test lap appears and the time stops advancing.
+
+  Record discovery, execution in Shortcuts and spoken invocation
+  separately. Type to Siri does not pass the voice test. Test the Focus
+  shortcut separately in section 5.
 
 ## 4. Focus timer
 
