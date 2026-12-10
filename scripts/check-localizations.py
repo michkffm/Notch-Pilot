@@ -45,13 +45,21 @@ def argument_signature(text, *, formatted=False):
     return sorted(arguments)
 
 
-def check(path, languages):
+# Xcode sets both usage descriptions in Debug and Release. Keep the
+# localized rows mandatory: one deleted row would otherwise pass this check.
+PERMISSION_DESCRIPTION_KEYS = (
+    "NSAppleEventsUsageDescription",
+    "NSCalendarsFullAccessUsageDescription",
+)
+
+
+def check(path, languages, *, required_keys=()):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     rows = data.get("strings")
     if data.get("sourceLanguage") != "de" or not isinstance(rows, dict) or not rows:
         raise ValueError("expected German source and a nonempty strings object")
 
-    errors = []
+    errors = [f"missing required localization key: {key!r}" for key in required_keys if key not in rows]
     for key, row in rows.items():
         translations = row.get("localizations", {})
         try:
@@ -153,13 +161,13 @@ def check_timer_intent_keys(path, source):
 def main():
     root = Path(__file__).resolve().parents[1] / "Sources" / "NotchPilot" / "Resources"
     catalogs = {
-        "Localizable.xcstrings": ("en", "fr", "es"),
-        "InfoPlist.xcstrings": ("de", "en", "fr", "es"),
+        "Localizable.xcstrings": (("en", "fr", "es"), ()),
+        "InfoPlist.xcstrings": (("de", "en", "fr", "es"), PERMISSION_DESCRIPTION_KEYS),
     }
     failed = False
-    for name, languages in catalogs.items():
+    for name, (languages, required_keys) in catalogs.items():
         try:
-            count, errors = check(root / name, languages)
+            count, errors = check(root / name, languages, required_keys=required_keys)
         except (OSError, AttributeError, ValueError) as exc:
             errors = [str(exc)]
         if errors:

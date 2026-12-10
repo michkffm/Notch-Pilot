@@ -1,4 +1,4 @@
-"""Regression tests for translated Foundation format placeholders."""
+"""Regression tests for localization coverage and Foundation format placeholders."""
 
 import importlib.util
 import json
@@ -63,6 +63,40 @@ class LocalizationTests(unittest.TestCase):
     def test_escape_and_plain_text_percent_remain_valid(self):
         self.assertEqual([], self.errors_for("Runde %lld: 100 %%", "Tour %lld : 100 %%"))
         self.assertEqual([], self.errors_for("100 % erreicht", "Terminé à 100 %"))
+
+
+class PermissionDescriptionTests(unittest.TestCase):
+    def check_sample(self, omitted=None):
+        keys = (
+            "NSAppleEventsUsageDescription",
+            "NSCalendarsFullAccessUsageDescription",
+        )
+        languages = ("de", "en", "fr", "es")
+        data = {
+            "sourceLanguage": "de",
+            "strings": {
+                key: {"localizations": {
+                    lang: {"stringUnit": {"state": "translated", "value": "Synthetic reason"}}
+                    for lang in languages
+                }}
+                for key in keys if key != omitted
+            },
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            catalog = Path(folder, "InfoPlist.xcstrings")
+            catalog.write_text(json.dumps(data), encoding="utf-8")
+            return checker.check(catalog, languages, required_keys=checker.PERMISSION_DESCRIPTION_KEYS)
+
+    def test_both_permission_descriptions_are_accepted(self):
+        self.assertEqual((2, []), self.check_sample())
+
+    def test_missing_permission_description_reports_the_exact_key(self):
+        for key in ("NSAppleEventsUsageDescription", "NSCalendarsFullAccessUsageDescription"):
+            with self.subTest(key=key):
+                self.assertEqual(
+                    (1, [f"missing required localization key: {key!r}"]),
+                    self.check_sample(omitted=key),
+                )
 
 
 class ShortcutPhraseTests(unittest.TestCase):
