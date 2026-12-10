@@ -50,6 +50,22 @@ does not pass the browser-download check.
    longer needs a hint. Clear the shelf and check that both original files
    are still in place with their original contents.
 
+Optionally generate disposable files for steps 1–4. Their names include
+an umlaut, spaces, a hash, and a percent sign. The script starts neither
+the app nor Finder:
+
+```bash
+fixture="$(python3 scripts/finder-shelf-fixture.py create)"
+printf '%s\n' "$fixture"
+python3 scripts/finder-shelf-fixture.py verify "$fixture" --expect none
+```
+
+Drag in the files from `one` and `two`, and also try `empty-folder`. Then
+drag the entry from `one` to `destination`. Run the same script with
+`verify "$fixture" --expect one` after the copy, the canceled drag, and
+clearing the shelf. It checks filenames, contents and counts, not gestures
+or UI. At the end, remove only the newly created fixture folder.
+
 ## 3. Live players and Shortcuts
 
 Run only where the matching desktop player is already installed and permission

@@ -56,6 +56,22 @@ Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
    Ablage und prüfe, dass beide Originaldateien unverändert am ursprünglichen
    Ort geblieben sind.
 
+Optional kannst du für Schritte 1–4 eigene Testdateien mit Umlaut,
+Leerzeichen, Raute und Prozentzeichen erzeugen. Das Skript arbeitet nur mit
+Wegwerfdateien und startet weder die App noch Finder:
+
+```bash
+fixture="$(python3 scripts/finder-shelf-fixture.py create)"
+printf '%s\n' "$fixture"
+python3 scripts/finder-shelf-fixture.py verify "$fixture" --expect none
+```
+
+Ziehe beide Dateien aus `one` und `two` in die Ablage, und versuche auch
+`empty-folder`. Ziehe dann die Zeile aus `one` nach `destination`. Führe
+`verify "$fixture" --expect one` danach, nach dem Abbruch und nach dem Leeren
+der Ablage mit demselben Skript aus. Das prüft Dateinamen, Inhalte und Anzahl,
+nicht die Gesten oder UI. Entferne am Schluss nur den neu erzeugten Testordner.
+
 ## 3. Musiksteuerung, Kurzbefehle und Siri
 
 Teste nur, wenn die jeweilige Desktop-App bereits installiert und die Nutzung
