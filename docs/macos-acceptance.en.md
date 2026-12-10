@@ -8,6 +8,27 @@ against the exact candidate you intend to distribute. Mark each check **Pass**,
 For a DMG, also note its SHA-256 and how it was obtained. Don't include
 personal files, listening history, calendar entries, or screenshots of them.
 
+## Prepare a local test build from the reviewed commit
+
+For Finder, live playback and Siri, make an isolated Xcode build from the
+reviewed source. Take the full commit ID from the successful GitHub Actions
+run, not just a branch name. From an existing Notch-Pilot checkout:
+
+```sh
+test_root="$(mktemp -d "${TMPDIR:-/tmp}/notch-acceptance.XXXXXXXX")" &&
+snapshot="$(bash scripts/stage-acceptance-source.sh '<full commit ID>' "$test_root")" &&
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  bash "$snapshot/scripts/build-local-app.sh" "$test_root"
+```
+
+Staging does not fetch anything and exports the existing commit rather than
+local edits, then verifies that its files match that commit. Use full Xcode for the build; the first build may resolve the
+project's pinned dependencies. Test only the app path printed in the new
+directory. If another Notch-Pilot instance is already running, keep the test
+separate rather than terminating that app without permission. Remove only
+the temporary test directory after the run. A local build does not replace
+section 1.
+
 ## 1. Browser download and first launch
 
 1. Download the candidate DMG through the same link and browser intended for

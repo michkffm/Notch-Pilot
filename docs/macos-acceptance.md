@@ -9,6 +9,29 @@ macOS-Version und Prozessorarchitektur. Bei einer DMG gehören auch SHA-256 und
 Downloadweg dazu. Keine privaten Dateien, Musikhistorien, Kalendereinträge oder
 Bildschirmfotos davon in den Bericht aufnehmen.
 
+## Lokalen Testbuild aus dem geprüften Commit vorbereiten
+
+Für Finder, Musikwiedergabe und Siri kann ein frischer Xcode-Build aus dem
+geprüften Quellstand verwendet werden. Nimm die vollständige Commit-ID aus
+dem erfolgreichen GitHub-Actions-Lauf, nicht nur den Namen eines Branches.
+Im lokalen Notch-Pilot-Checkout:
+
+```sh
+test_root="$(mktemp -d "${TMPDIR:-/tmp}/notch-acceptance.XXXXXXXX")" &&
+snapshot="$(bash scripts/stage-acceptance-source.sh '<vollständige Commit-ID>' "$test_root")" &&
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  bash "$snapshot/scripts/build-local-app.sh" "$test_root"
+```
+
+Der erste Befehl für den Quellstand holt nichts aus dem Netz. Er exportiert
+den vorhandenen Commit statt lokaler Änderungen und gleicht die Dateien mit
+diesem Commit ab. Für den Build vollständiges
+Xcode verwenden; es kann beim ersten Build die im Projekt hinterlegten
+Abhängigkeiten beziehen. Verwende nur die ausgegebene App aus dem neuen
+Ordner. Wenn schon eine andere Notch-Pilot-Instanz läuft, trenne die Tests
+statt die laufende App ungefragt zu beenden. Nach dem Test nur den eigens
+angelegten Testordner entfernen. Der lokale Build ersetzt Abschnitt 1 nicht.
+
 ## 1. Browserdownload und Erststart
 
 1. Lade die Test-DMG über den für die Verteilung vorgesehenen Link im Browser
