@@ -21,10 +21,10 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify German, English, French, and Spanish localization coverage
+      - name: Verify localization and Finder fixture checks
         run: |
           python3 scripts/check-localizations.py
-          python3 -m unittest discover -s scripts -p 'test_check_localizations.py'
+          python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Test the timer, battery, and music command flow
         run: swift test
       - name: Verify one shared battery observer across panels
