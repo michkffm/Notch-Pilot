@@ -224,3 +224,34 @@ calendar. Do not change permissions, add accounts, or set up syncing.
 
 Synthetic notification tests do not establish that the open view receives
 changes from Apple Calendar.
+
+## 10. On-device Quick Translation
+
+Use the current test build and, on macOS 15 or later, a test account with
+German and English already available for translation. Type only sample
+text. If macOS prompts to download language files, cancel the prompt and
+record that language direction as **Not run**. Don't change system settings
+or use personal content.
+
+1. Open **Settings → Quick Translation**. With the field empty, choose
+   **Translate**: expect a message, not a result. Choose German → English,
+   type `Der Zug fährt um neun Uhr ab.`, and translate. Check that the
+   English result conveys the train and departure time.
+2. Choose **Swap languages**. The selection should switch to English →
+   German and the old result should disappear. Replace the input with
+   `The train leaves at nine o'clock.` and translate again.
+3. If **Cancel** is reachable during a request, choose it and wait briefly.
+   The canceled result must not appear later; a new request must still be
+   possible. If translation finishes too quickly, record cancellation as
+   **Not run**.
+4. Close the window while the sample and result are visible, then reopen
+   it. The language selection remains; the input and result are empty.
+5. Only with an isolated clipboard: enable history as in section 8,
+   translate the sample and choose **Copy translation**. Paste into an empty
+   test document to verify that the result was copied but does not appear
+   in history. Pause recording afterward. Without an isolated clipboard,
+   record this step as **Not run**.
+
+If macOS 14 is already available, check it separately: the menu shows
+**Quick Translation requires macOS 15**, without opening a translation
+window. Successful input validation is not a real translation test.

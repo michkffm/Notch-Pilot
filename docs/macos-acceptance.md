@@ -250,3 +250,35 @@ und keine privaten Kalender, Accounts oder Synchronisierung einrichten.
 
 Ein Test mit künstlichen Benachrichtigungen bestätigt nicht, dass die
 geöffnete Ansicht Änderungen aus Apple Kalender übernimmt.
+
+## 10. Schnellübersetzung auf dem Gerät
+
+Nimm den aktuellen Testbuild und ab macOS 15 ein Testkonto, in dem Deutsch
+und Englisch für die Übersetzung schon verfügbar sind. Nur Beispieltext
+eintippen. Wenn macOS Sprachdateien herunterladen will, brich den Dialog
+ab und notiere die betroffene Sprachrichtung als **nicht getestet**. Keine
+Systemeinstellungen oder persönlichen Inhalte für den Test verwenden.
+
+1. Öffne **Zahnrad → Schnellübersetzung**. Klicke bei leerem Feld auf
+   **Übersetzen**: Es soll ein Hinweis erscheinen, kein Ergebnis. Wähle
+   Deutsch → Englisch, tippe `Der Zug fährt um neun Uhr ab.` ein und
+   übersetze. Prüfe, dass das englische Ergebnis Zug und Uhrzeit wiedergibt.
+2. Wähle **Sprachen tauschen**. Die Auswahl soll auf Englisch → Deutsch
+   wechseln und das alte Ergebnis verschwinden. Ersetze den Eingabetext
+   durch `The train leaves at nine o'clock.` und übersetze erneut.
+3. Wenn **Abbrechen** bei einer laufenden Anfrage erreichbar ist, klicke es
+   und warte kurz. Das abgebrochene Ergebnis darf nicht nachträglich
+   erscheinen; eine neue Anfrage muss möglich sein. Ist die Übersetzung zu
+   schnell, notiere den Abbruch als **nicht getestet**.
+4. Schließe das Fenster mit sichtbarem Beispieltext und Ergebnis und öffne
+   es erneut. Sprachauswahl bleibt, Eingabe und Ergebnis sind leer.
+5. Nur mit isolierter Zwischenablage: Aktiviere den Verlauf wie in
+   Abschnitt 8, übersetze den Beispieltext und wähle **Übersetzung
+   kopieren**. Prüfe per Einfügen in ein leeres Testdokument, dass das
+   Ergebnis kopiert wurde, aber nicht im Verlauf erscheint. Pausiere die
+   Aufzeichnung danach. Ohne isolierte Zwischenablage als **nicht getestet**
+   markieren.
+
+Ist macOS 14 bereits verfügbar, prüfe dort separat: Das Menü zeigt
+**Schnellübersetzung ab macOS 15**, ohne ein Übersetzungsfenster zu öffnen.
+Ein erfolgreicher Test der Texteingabe ersetzt keine echte Übersetzung.
