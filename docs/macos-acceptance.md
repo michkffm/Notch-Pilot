@@ -32,6 +32,15 @@ Ordner. Wenn schon eine andere Notch-Pilot-Instanz läuft, trenne die Tests
 statt die laufende App ungefragt zu beenden. Nach dem Test nur den eigens
 angelegten Testordner entfernen. Der lokale Build ersetzt Abschnitt 1 nicht.
 
+## Testfenster schließen und aufräumen
+
+Schließe nach jedem Test nur die Fenster und Tabs, die du dafür geöffnet hast.
+Das gilt auch für Finder, Browser, Musik und Apple Kalender. Lass bereits
+geöffnete Fenster und Apps unverändert; beende eine App nur, wenn du sie
+eigens für den Test gestartet hast. Wirf nur das Test-Image aus und entferne
+nur die eigens angelegten Testdateien und Ordner. Prüfe, dass keine
+Testfenster oder Test-Images offen geblieben sind.
+
 ## 1. Browserdownload und Erststart
 
 1. Lade die Test-DMG über den für die Verteilung vorgesehenen Link im Browser
@@ -54,11 +63,12 @@ Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
 1. Verwende zwei eigens angelegte Dateien gleichen Namens, etwa
    `Eins/Notiz.txt` und `Zwei/Notiz.txt`, mit unterschiedlichen Beispielinhalten
    sowie einen leeren Testordner. Öffne die **Dateiablage**. Ab macOS 15 öffne
-   vor dem Wechsel zum Finder das separate Ablagefenster. Ohne Menüleistensymbol: Beende
-   eine laufende Instanz und starte den Testbuild mit
+   vor dem Wechsel zum Finder das separate Ablagefenster. Ohne Menüleistensymbol:
+   Beende nur eine laufende Testinstanz und starte den Testbuild mit
    `open -a "/Pfad/zu/Notch-Pilot.app" --args --file-shelf`. Ab macOS 15
    soll das Ablagefenster direkt erscheinen. Ohne den Parameter soll der
-   Start unverändert nur das Menüleistensymbol anzeigen.
+   Start unverändert nur das Menüleistensymbol anzeigen. Läuft eine andere
+   Instanz, lass sie offen und überspringe diesen Starttest.
 2. Ziehe beide Dateien aus dem Finder auf die Ablage. Beide Verweise sollten
    mit unterschiedlichen Ordnerhinweisen erscheinen. Ziehe eine Datei
    nochmals hinein: Es sollte kein doppelter Eintrag entstehen. Ein leerer
@@ -174,9 +184,6 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
    sichtbar war, in Kurzbefehle lief und per Sprache ausgelöst werden konnte.
    Brich danach nur den Testtimer ab.
 
-Beende nur die Test-App, wirf das Test-Image aus und entferne nur die für den
-Test neu angelegten Dateien und Ordner.
-
 ## 6. Kompakte Notch-Vorschau
 
 Mit einem lokalen Testbuild prüfen, der den Menüpunkt enthält. Die veröffentlichte
@@ -195,7 +202,8 @@ das Zahnradmenü abgenommen.
 
 Alternativ kannst du ab macOS 15 das unveränderte Dashboard per
 `open -a "/Pfad/zu/Notch-Pilot.app" --args --dashboard` als normales Fenster
-starten. Die App muss vorher beendet sein. Das prüft das Zahnradmenü ohne den
+starten. Beende vorher nur eine laufende Testinstanz. Läuft eine andere
+Instanz, überspringe diesen Starttest. Das prüft das Zahnradmenü ohne den
 Klick auf das Menüleistensymbol. Der normale Start öffnet kein Dashboard-Fenster.
 
 Das Dashboard lässt sich ab macOS 15 aus dem Menüleistenfenster auch über

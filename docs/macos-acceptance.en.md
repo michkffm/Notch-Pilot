@@ -29,6 +29,15 @@ separate rather than terminating that app without permission. Remove only
 the temporary test directory after the run. A local build does not replace
 section 1.
 
+## Close test windows and clean up
+
+After each check, close only the windows and tabs you opened for it. This
+includes Finder, the browser, Music, and Apple Calendar. Leave previously
+open apps and windows as they were; only quit an app you started specifically
+for the test. Eject only the test disk image and remove only the disposable
+files and folders you created for the test. Verify that no test windows or
+test disk images remain open.
+
 ## 1. Browser download and first launch
 
 1. Download the candidate DMG through the same link and browser intended for
@@ -49,11 +58,12 @@ does not pass the browser-download check.
 1. Use two disposable files with identical names, for example `One/Note.txt`
    and `Two/Note.txt`, and one empty folder. Give the files different synthetic
    contents. Open **File Shelf**; on macOS 15 and later, open its separate window
-   before switching to Finder. Without the menu bar icon: quit any running instance,
-   then launch the test build with
+   before switching to Finder. Without the menu bar icon: quit only a running
+   test instance, then launch the test build with
    `open -a "/path/to/Notch-Pilot.app" --args --file-shelf`. On macOS 15
    or later, the shelf window should open directly. Without the argument,
-   the app should still start in the menu bar only.
+   the app should still start in the menu bar only. If another instance is
+   running, leave it open and skip this launch check.
 2. Drag the two files from Finder. Both references should appear, with different
    folder hints. Add one file again: no duplicate reference should appear. Try
    the empty folder: no reference should be added. Use the file chooser as a
@@ -160,9 +170,6 @@ to use it is available. Don't change privacy settings just to pass a test.
    focus session in Notch-Pilot”. Record discovery, launch from Shortcuts, and
    spoken Siri separately. Then cancel only the test timer.
 
-After testing, quit only the test app, eject its disk image, and remove only
-the disposable files and folders created for the test.
-
 ## 6. Compact notch preview
 
 Use a local build that contains the menu command; the published alpha may
@@ -179,8 +186,9 @@ Placement and timed dismissal can be tested separately. The gear-menu route
 is verified only once step 2 passes in the complete app.
 
 On macOS 15 or later, you can also start the same dashboard in a regular
-window with `open -a "/path/to/Notch-Pilot.app" --args --dashboard`. Quit the
-app first. This tests the settings menu without clicking the menu bar icon.
+window with `open -a "/path/to/Notch-Pilot.app" --args --dashboard`. First quit
+only a running test instance. If another instance is running, skip this launch
+check. This tests the settings menu without clicking the menu bar icon.
 A regular launch does not open the dashboard window.
 
 On macOS 15 or later, the menu bar panel also offers **Settings → Open
