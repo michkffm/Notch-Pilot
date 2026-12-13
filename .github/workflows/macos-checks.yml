@@ -102,5 +102,4 @@ jobs:
                   raise SystemExit(f"{locale}: expected {expected} compiled App Shortcut phrases")
               print(f"{locale}: {expected} compiled App Shortcut phrases")
           PY
-      - name: Check hosted graphics availability without launching the app
-        run: python3 scripts/check-hosted-graphics.py
+          python3 scripts/check-hosted-graphics.py --dashboard "$app"

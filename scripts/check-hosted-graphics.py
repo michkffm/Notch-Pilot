@@ -1,7 +1,12 @@
-"""Read-only preflight for a future dashboard smoke check on hosted macOS."""
+"""Start only the disposable CI dashboard and check for its on-screen window."""
+import argparse
 import ctypes
 import os
+from pathlib import Path
 import platform
+import plistlib
+import subprocess
+import time
 
 CORE_GRAPHICS = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
 CORE_FOUNDATION = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
@@ -35,13 +40,121 @@ def native_status(graphics, foundation):
     return "available"
 
 
+def is_hosted(env, system):
+    return (system == "Darwin" and env.get("GITHUB_ACTIONS") == "true"
+            and env.get("RUNNER_ENVIRONMENT") == "github-hosted")
+
+
 def hosted_status(env, system, load=ctypes.CDLL):
-    if (system != "Darwin" or env.get("GITHUB_ACTIONS") != "true"
-            or env.get("RUNNER_ENVIRONMENT") != "github-hosted"):
+    if not is_hosted(env, system):
         return "not a hosted macOS job"
     return native_status(load(CORE_GRAPHICS), load(CORE_FOUNDATION))
 
 
+def bind(library, name, args, result):
+    function = getattr(library, name)
+    function.argtypes, function.restype = args, result
+    return function
+
+
+class Rect(ctypes.Structure):
+    _fields_ = [(name, ctypes.c_double) for name in ("x", "y", "width", "height")]
+
+
+def dashboard_observer(graphics, foundation):
+    ptr, idx = ctypes.c_void_p, ctypes.c_ssize_t
+    copy = bind(graphics, "CGWindowListCopyWindowInfo", [ctypes.c_uint32, ctypes.c_uint32], ptr)
+    count = bind(foundation, "CFArrayGetCount", [ptr], idx)
+    row_at = bind(foundation, "CFArrayGetValueAtIndex", [ptr, idx], ptr)
+    value = bind(foundation, "CFDictionaryGetValue", [ptr, ptr], ptr)
+    number = bind(foundation, "CFNumberGetValue", [ptr, idx, ptr], ctypes.c_ubyte)
+    rect = bind(graphics, "CGRectMakeWithDictionaryRepresentation", [ptr, ctypes.POINTER(Rect)], ctypes.c_bool)
+    release = bind(foundation, "CFRelease", [ptr], None)
+    owner_key, layer_key, bounds_key = (
+        ptr.in_dll(graphics, "kCGWindow" + key).value
+        for key in ("OwnerPID", "Layer", "Bounds")
+    )
+
+    def integer(row, key):
+        source = value(row, key)
+        result = ctypes.c_int32()
+        return result.value if source and number(source, 3, ctypes.byref(result)) else None  # kCFNumberSInt32Type
+
+    def has_dashboard(pid):
+        rows = copy(1 | 16, 0)  # On-screen only, excluding desktop elements.
+        if not rows:
+            return False
+        try:
+            for index in range(count(rows)):
+                row = row_at(rows, index)
+                if not row or integer(row, owner_key) != pid or integer(row, layer_key) != 0:
+                    continue
+                bounds = value(row, bounds_key)
+                size = Rect()
+                if bounds and rect(bounds, ctypes.byref(size)) and size.width >= 300 and size.height >= 150:
+                    return True
+            return False
+        finally:
+            release(rows)
+
+    return has_dashboard
+
+
+def scratch_executable(bundle, runner_temp):
+    root, app = Path(runner_temp).resolve(strict=True), Path(bundle).resolve(strict=True)
+    if not runner_temp or not root.is_dir() or app.name != "Notch-Pilot.app" or not app.is_relative_to(root):
+        raise ValueError("the app must be the job-owned bundle inside RUNNER_TEMP")
+    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+    if (info.get("CFBundleIdentifier"), info.get("CFBundleExecutable")) != ("com.michkffm.notchpilot", "Notch-Pilot"):
+        raise ValueError("unexpected bundle identity")
+    executable = app / "Contents/MacOS/Notch-Pilot"
+    if executable.resolve(strict=True) != executable or not executable.is_file() or not os.access(executable, os.X_OK):
+        raise ValueError("invalid test executable")
+    return executable
+
+
+def observe_launch(executable, has_dashboard, *, popen=subprocess.Popen, now=time.monotonic, sleep=time.sleep):
+    process = popen([str(executable), "--dashboard"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        until = now() + 12
+        while now() < until:
+            if process.poll() is not None:
+                return "app exited before showing a dashboard"
+            if has_dashboard(process.pid):
+                return "on-screen dashboard window observed"
+            sleep(0.20)
+        return "app ran but its dashboard window was not observed"
+    finally:
+        if process.poll() is None:
+            process.terminate()
+        try:
+            process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=3)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--dashboard", type=Path, help="job-owned temporary application bundle")
+    args = parser.parse_args()
+    env = os.environ
+    if not is_hosted(env, platform.system()):
+        print("Hosted macOS graphics: not a hosted macOS job")
+        print("No app launched; dashboard acceptance not tested.")
+        return 0
+    graphics, foundation = ctypes.CDLL(CORE_GRAPHICS), ctypes.CDLL(CORE_FOUNDATION)
+    status = native_status(graphics, foundation)
+    print("Hosted macOS graphics: " + status)
+    if not args.dashboard or status != "available":
+        print("No app launched; dashboard acceptance not tested.")
+        return 0
+    executable = scratch_executable(args.dashboard, env.get("RUNNER_TEMP", ""))
+    outcome = observe_launch(executable, dashboard_observer(graphics, foundation))
+    print("Hosted dashboard: " + outcome)
+    print("The CI test process has exited.")
+    return 0 if outcome == "on-screen dashboard window observed" else 1
+
+
 if __name__ == "__main__":
-    print("Hosted macOS graphics: " + hosted_status(os.environ, platform.system()))
-    print("No app launched; dashboard acceptance not tested.")
+    raise SystemExit(main())
