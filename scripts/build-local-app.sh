@@ -31,10 +31,21 @@ cleanup() {
 }
 trap cleanup EXIT
 
-xcodebuild -project "$root/NotchPilot.xcodeproj" -scheme Notch-Pilot \
-  -configuration Release -destination 'platform=macOS,arch=arm64' \
-  -derivedDataPath "$scratch/DerivedData" -resultBundlePath "$scratch/Build.xcresult" \
-  CODE_SIGNING_ALLOWED=NO build
+# Keep the package resolver's clone, package cache and manifest modules
+# beside DerivedData so this disposable test can clean up all four together.
+mkdir -p "$scratch/SourcePackages" "$scratch/PackageCache" "$scratch/ManifestModuleCache"
+if SWIFTPM_MODULECACHE_OVERRIDE="$scratch/ManifestModuleCache" \
+  xcodebuild -project "$root/NotchPilot.xcodeproj" -scheme Notch-Pilot \
+    -configuration Release -destination 'platform=macOS,arch=arm64' \
+    -derivedDataPath "$scratch/DerivedData" -resultBundlePath "$scratch/Build.xcresult" \
+    -clonedSourcePackagesDirPath "$scratch/SourcePackages" \
+    -packageCachePath "$scratch/PackageCache" CODE_SIGNING_ALLOWED=NO build; then
+  :
+else
+  build_status=$?
+  printf 'Xcode did not finish the local test build. No test app was prepared.\n' >&2
+  exit "$build_status"
+fi
 
 app="$scratch/DerivedData/Build/Products/Release/Notch-Pilot.app"
 test -x "$app/Contents/MacOS/Notch-Pilot"
