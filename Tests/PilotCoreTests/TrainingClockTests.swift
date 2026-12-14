@@ -13,6 +13,17 @@ final class TrainingClockTests: XCTestCase {
         XCTAssertEqual(plan.phases.reduce(0) { $0 + $1.seconds }, 233)
     }
 
+    func testPhaseNavigationFollowsThePlanAndStopsAtBothEnds() throws {
+        let phases = try XCTUnwrap(TrainingPlan(work: 20, rest: 10, rounds: 2, preparation: 3)).phases
+        XCTAssertNil(TrainingPlan.adjacentPhaseIndex(in: phases, from: 0, direction: .previous))
+        XCTAssertEqual(TrainingPlan.adjacentPhaseIndex(in: phases, from: 0, direction: .next), 1)
+        XCTAssertEqual(TrainingPlan.adjacentPhaseIndex(in: phases, from: 1, direction: .next), 2)
+        XCTAssertEqual(TrainingPlan.adjacentPhaseIndex(in: phases, from: 2, direction: .previous), 1)
+        XCTAssertNil(TrainingPlan.adjacentPhaseIndex(in: phases, from: 3, direction: .next))
+        XCTAssertNil(TrainingPlan.adjacentPhaseIndex(in: phases, from: 4, direction: .previous))
+        XCTAssertNil(TrainingPlan.adjacentPhaseIndex(in: [], from: 0, direction: .next))
+    }
+
     func testFocusPresetContainsFourWorkBlocksAndNoTrailingBreak() throws {
         let plan = try XCTUnwrap(TrainingPlan.focusPreset)
         XCTAssertEqual(plan.phases.map(\.seconds), [1500, 300, 1500, 300, 1500, 300, 1500])

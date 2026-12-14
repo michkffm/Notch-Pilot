@@ -52,6 +52,31 @@ final class PilotTimeModel {
         beginIntervals(plan, mode: tabata ? .tabata : .hiit)
     }
 
+    func canMoveTrainingPhase(_ direction: TrainingPlan.PhaseDirection) -> Bool {
+        trainingDestination(direction) != nil
+    }
+
+    func moveTrainingPhase(_ direction: TrainingPlan.PhaseDirection) {
+        guard let index = trainingDestination(direction) else { return }
+        let phase = trainingPhases[index]
+        guard controls.replaceActivePhase(seconds: phase.seconds, at: now) else { return }
+        trainingIndex = index
+        timerWake?.cancel()
+        timerWake = nil
+        cueWake?.cancel()
+        cueWake = nil
+        PilotAudio.shared.silence()
+        if !timerPaused {
+            scheduleTimer()
+            speakPhase(phase)
+        }
+    }
+
+    private func trainingDestination(_ direction: TrainingPlan.PhaseDirection) -> Int? {
+        guard intervalMode == .hiit || intervalMode == .tabata else { return nil }
+        return TrainingPlan.adjacentPhaseIndex(in: trainingPhases, from: trainingIndex, direction: direction)
+    }
+
     @discardableResult
     func beginFocus() -> Bool {
         guard let plan = TrainingPlan.focusPreset else { return false }

@@ -49,6 +49,16 @@ public struct TimeControls {
         return true
     }
 
+    /// An explicit training phase change resets its duration without unpausing.
+    @discardableResult
+    public mutating func replaceActivePhase(seconds: Int, at now: Duration) -> Bool {
+        guard remaining(at: now) > .zero else { return false }
+        let wasPaused = pausedRemaining != nil
+        guard startTimer(seconds: seconds, at: now) else { return false }
+        if wasPaused { _ = pauseTimer(at: now) }
+        return true
+    }
+
     public func remaining(at now: Duration) -> Duration {
         pausedRemaining ?? countdown.remaining(at: now)
     }

@@ -789,6 +789,11 @@ private struct TrainingPanel: View {
                 } else {
                     Text("Letzte Phase").font(.caption).foregroundStyle(.secondary)
                 }
+                HStack(spacing: 8) {
+                    phaseStepButton(.previous, title: "Vorherige Phase", symbol: "backward.end.fill")
+                    phaseStepButton(.next, title: "Nächste Phase", symbol: "forward.end.fill")
+                }
+                .controlSize(.small)
                 HStack {
                     Button("Abbrechen") { time.cancelTimer() }
                     Button(time.timerPaused ? "Fortsetzen" : "Pause") {
@@ -833,6 +838,16 @@ private struct TrainingPanel: View {
         }
         .padding(12)
         .pilotCard()
+    }
+
+    private func phaseStepButton(_ direction: TrainingPlan.PhaseDirection,
+                                 title: LocalizedStringKey, symbol: String) -> some View {
+        Button {
+            time.moveTrainingPhase(direction)
+        } label: {
+            Label(title, systemImage: symbol).frame(maxWidth: .infinity)
+        }
+        .disabled(!time.canMoveTrainingPhase(direction))
     }
 
     private var roundsField: some View {

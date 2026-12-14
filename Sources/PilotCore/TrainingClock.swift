@@ -7,6 +7,15 @@ public struct TrainingPlan: Equatable, Sendable {
         public let seconds: Int
     }
 
+    public enum PhaseDirection: Sendable { case previous, next }
+
+    public static func adjacentPhaseIndex(in phases: [Phase], from index: Int,
+                                          direction: PhaseDirection) -> Int? {
+        guard phases.indices.contains(index) else { return nil }
+        let adjacent = index + (direction == .previous ? -1 : 1)
+        return phases.indices.contains(adjacent) ? adjacent : nil
+    }
+
     public struct Transition: Equatable, Sendable {
         public let index: Int
         public let startedAt: Duration

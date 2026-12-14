@@ -47,6 +47,28 @@ final class TimeControlsTests: XCTestCase {
         XCTAssertFalse(time.cancelTimer(at: .seconds(13)))
     }
 
+    func testReplacingAnActivePhasePreservesPauseAndRejectsOldDeadlines() {
+        var time = TimeControls()
+        XCTAssertFalse(time.replaceActivePhase(seconds: 6, at: .zero))
+        XCTAssertTrue(time.startTimer(seconds: 20, at: .zero))
+        XCTAssertFalse(time.replaceActivePhase(seconds: 0, at: .seconds(3)))
+        XCTAssertEqual(time.countdown.deadline, .seconds(20))
+        XCTAssertTrue(time.replaceActivePhase(seconds: 10, at: .seconds(4)))
+        XCTAssertEqual(time.countdown.deadline, .seconds(14))
+        XCTAssertFalse(time.finishTimer(expectedDeadline: .seconds(20), at: .seconds(20)))
+        XCTAssertTrue(time.pauseTimer(at: .seconds(6)))
+        XCTAssertTrue(time.replaceActivePhase(seconds: 20, at: .seconds(30)))
+        XCTAssertEqual(time.timerStatus, .paused)
+        XCTAssertEqual(time.timerTotal, .seconds(20))
+        XCTAssertEqual(time.remaining(at: .seconds(90)), .seconds(20))
+        XCTAssertNil(time.countdown.deadline)
+        XCTAssertTrue(time.resumeTimer(at: .seconds(90)))
+        XCTAssertEqual(time.countdown.deadline, .seconds(110))
+        XCTAssertFalse(time.replaceActivePhase(seconds: 6, at: .seconds(110)))
+        XCTAssertTrue(time.finishTimer(expectedDeadline: .seconds(110), at: .seconds(110)))
+        XCTAssertFalse(time.replaceActivePhase(seconds: 6, at: .seconds(111)))
+    }
+
     func testCommandsAgreeAboutStopwatchAndLaps() {
         var time = TimeControls()
         XCTAssertFalse(time.stopStopwatch(at: .seconds(0)))

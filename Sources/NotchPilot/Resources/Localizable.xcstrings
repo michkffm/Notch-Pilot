@@ -2795,6 +2795,28 @@
         }
       }
     },
+    "Nächste Phase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next phase"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phase suivante"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase siguiente"
+          }
+        }
+      }
+    },
     "Nächster Titel": {
       "localizations": {
         "en": {
@@ -3341,6 +3363,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Carga completa · conectado"
+          }
+        }
+      }
+    },
+    "Vorherige Phase": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous phase"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phase précédente"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase anterior"
           }
         }
       }
