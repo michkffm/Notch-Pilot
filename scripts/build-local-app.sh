@@ -27,7 +27,17 @@ scratch="$(mktemp -d "${TMPDIR:-/tmp}/notch-pilot-local.XXXXXXXX")"
 output=""
 cleanup() {
   rm -rf -- "$scratch"
-  if [[ -n "$output" ]]; then rm -rf -- "$output"; fi
+  if [[ -n "$output" ]]; then
+    local pending
+    for pending in "$output"/.notch-pilot-dmg.*; do
+      if [[ -e "$pending" || -L "$pending" ]]; then
+        # The packaging helper deliberately kept a possibly attached image.
+        printf 'Leaving test output for safe image cleanup: %s\n' "$output" >&2
+        return
+      fi
+    done
+    rm -rf -- "$output"
+  fi
 }
 trap cleanup EXIT
 

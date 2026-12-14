@@ -45,12 +45,19 @@ scratch="$(mktemp -d "$output_directory/.notch-pilot-dmg.XXXXXXXX")"
 stage="$scratch/stage"
 mount="$scratch/mounted"
 image="$scratch/package.dmg"
-attached=false
+mount_attempted=false
 cleanup() {
-  local status=$?
+  local status=$? image_device mount_device
   trap - EXIT
-  if "$attached"; then
-    if ! /usr/bin/hdiutil detach "$mount"; then
+  if "$mount_attempted"; then
+    # A signal or failed attach can arrive after the volume is mounted.
+    # The fresh mount directory is on the same device as scratch until then.
+    if ! image_device="$(/usr/bin/stat -f '%d' "$scratch")" ||
+       ! mount_device="$(/usr/bin/stat -f '%d' "$mount")"; then
+      printf 'Unable to confirm test image was detached safely: %s\n' "$mount" >&2
+      exit 74
+    fi
+    if [[ "$image_device" != "$mount_device" ]] && ! /usr/bin/hdiutil detach "$mount"; then
       printf 'Unable to detach test image safely: %s\n' "$mount" >&2
       exit 74
     fi
@@ -80,13 +87,13 @@ else
   /usr/bin/hdiutil create -srcfolder "$stage" -volname 'Notch-Pilot Test' -format UDZO "$image"
 fi
 /usr/bin/hdiutil verify "$image"
+mount_attempted=true
 /usr/bin/hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$image"
-attached=true
 verify_app "$mount/$app_name"
 [[ "$(readlink "$mount/Applications")" == /Applications ]]
 cmp "$app/Contents/MacOS/Notch-Pilot" "$mount/$app_name/Contents/MacOS/Notch-Pilot"
 /usr/bin/hdiutil detach "$mount"
-attached=false
+mount_attempted=false
 
 # Same filesystem; no overwrite if another build created the output first.
 [[ ! -e "$output" && ! -L "$output" ]] || exit 73
