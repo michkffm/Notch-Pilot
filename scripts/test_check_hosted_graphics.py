@@ -122,3 +122,33 @@ class HostedGraphicsTests(unittest.TestCase):
         foundation.CFRelease.assert_called_once_with(10)
         graphics.CGWindowListCopyWindowInfo.assert_called_once_with(17, 0)
         self.assertEqual([call.args[0] for call in graphics.CGRectMakeWithDictionaryRepresentation.call_args_list], [133, 143])
+
+    def test_plain_launch_stays_alive_without_opening_a_large_window(self):
+        for exits, appears, expected in [
+            (False, False, "plain launch stayed alive without a large normal window"),
+            (True, False, "app exited during plain launch"),
+            (False, True, "plain launch unexpectedly showed a large normal window"),
+            (False, None, "normal window observation became unavailable"),
+        ]:
+            with self.subTest(expected=expected):
+                process = Mock(pid=1234)
+                process.poll.return_value = 1 if exits else None
+                launch = Mock(return_value=process)
+                clock = 0.0
+
+                def sleep(seconds):
+                    nonlocal clock
+                    clock += seconds
+
+                def window(pid):
+                    self.assertEqual(pid, 1234)
+                    return False if clock < 3 else appears
+
+                result = probe.observe_launch("/fixture", window, plain=True, popen=launch,
+                                              now=lambda: clock, sleep=sleep)
+                self.assertEqual(result, expected)
+                self.assertEqual(launch.call_args.args[0], ["/fixture"])
+                self.assertEqual(process.terminate.call_count, 0 if exits else 1)
+                process.wait.assert_called_once_with(timeout=3)
+                if result == "plain launch stayed alive without a large normal window":
+                    self.assertGreaterEqual(clock, 4)

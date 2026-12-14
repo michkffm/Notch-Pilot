@@ -1,4 +1,4 @@
-"""Start only the disposable CI dashboard and check for its on-screen window."""
+"""Compare explicit dashboard and plain launches of the disposable CI build."""
 import argparse
 import ctypes
 import os
@@ -83,7 +83,7 @@ def dashboard_observer(graphics, foundation):
     def has_dashboard(pid):
         rows = copy(1 | 16, 0)  # On-screen only, excluding desktop elements.
         if not rows:
-            return False
+            return None  # Unavailable observation is not proof of an empty desktop.
         try:
             for index in range(count(rows)):
                 row = row_at(rows, index)
@@ -113,17 +113,25 @@ def scratch_executable(bundle, runner_temp):
     return executable
 
 
-def observe_launch(executable, has_dashboard, *, popen=subprocess.Popen, now=time.monotonic, sleep=time.sleep):
-    process = popen([str(executable), "--dashboard"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def observe_launch(executable, has_normal_window, *, plain=False,
+                   popen=subprocess.Popen, now=time.monotonic, sleep=time.sleep):
+    args = [str(executable)] if plain else [str(executable), "--dashboard"]
+    process = popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        until = now() + 12
-        while now() < until:
+        until = now() + (4 if plain else 12)
+        while True:
             if process.poll() is not None:
-                return "app exited before showing a dashboard"
-            if has_dashboard(process.pid):
-                return "on-screen dashboard window observed"
+                return "app exited during plain launch" if plain else "app exited before showing a dashboard"
+            observed = has_normal_window(process.pid)
+            if observed is None:
+                return "normal window observation became unavailable"
+            if observed:
+                return ("plain launch unexpectedly showed a large normal window" if plain
+                        else "on-screen dashboard window observed")
+            if now() >= until:
+                return ("plain launch stayed alive without a large normal window" if plain
+                        else "app ran but its dashboard window was not observed")
             sleep(0.20)
-        return "app ran but its dashboard window was not observed"
     finally:
         if process.poll() is None:
             process.terminate()
@@ -150,10 +158,17 @@ def main():
         print("No app launched; dashboard acceptance not tested.")
         return 0
     executable = scratch_executable(args.dashboard, env.get("RUNNER_TEMP", ""))
-    outcome = observe_launch(executable, dashboard_observer(graphics, foundation))
+    window = dashboard_observer(graphics, foundation)
+    outcome = observe_launch(executable, window)
     print("Hosted dashboard: " + outcome)
     print("The CI test process has exited.")
-    return 0 if outcome == "on-screen dashboard window observed" else 1
+    if outcome != "on-screen dashboard window observed":
+        return 1
+    # The explicit launch above is the positive control for window detection.
+    plain = observe_launch(executable, window, plain=True)
+    print("Hosted plain launch: " + plain)
+    print("The CI test process has exited.")
+    return 0 if plain == "plain launch stayed alive without a large normal window" else 1
 
 
 if __name__ == "__main__":
