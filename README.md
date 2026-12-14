@@ -100,11 +100,16 @@ das Speichern in einem synchronisierten OneDrive-Ordner und die Freigabe
 des Zwischenablagezugriffs. Es handelt sich um einen Entwicklungsstand,
 nicht um eine signierte Distribution.
 
-[GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) baut und
-prüft die veröffentlichte Version auf einem gehosteten macOS-Runner.
+[GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) prüft den
+Stand auf `main`: automatisierte Tests, macOS-Build und Integrität der lokal
+erzeugten DMG. Bei verfügbarer Grafiksitzung öffnet der Test zudem das
+Dashboard mit `--dashboard` und schließt die Test-App wieder. Der Lauf lädt
+keine DMG hoch und prüft nicht den älteren Alpha-Download.
 
-Für Finder, Wiedergabe, Siri und den Erststart einer heruntergeladenen DMG
-gibt es eine [macOS-Testcheckliste](docs/macos-acceptance.md).
+Der Dashboard-Start bestätigt weder die Bedienung über die Menüleiste noch
+echte Apple-Music- oder Spotify-Wiedergabe, gesprochene Siri-Befehle oder
+Schnellübersetzung. Für diese Prüfungen, Finder und den Erststart aus einer
+heruntergeladenen DMG gibt es die [macOS-Testcheckliste](docs/macos-acceptance.md).
 
 ## Apple Music und Spotify
 

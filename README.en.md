@@ -70,9 +70,17 @@ swift test
 python3 scripts/check-localizations.py
 ```
 
-You can also open `NotchPilot.xcodeproj` and build the **Notch-Pilot** scheme. See [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) for automated runs. Automated coverage is not the same as verifying live Spotify playback or volume on every hardware setup.
+You can also open `NotchPilot.xcodeproj` and build the **Notch-Pilot** scheme.
+[GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) runs automated
+tests, builds the app on macOS, and checks the integrity of the DMG it builds
+from `main`. When a graphical session is available, the test also opens the
+dashboard with `--dashboard` and quits the test app. It does not upload a DMG
+or test the older alpha download.
 
-Use the [macOS smoke test checklist](docs/macos-acceptance.en.md) to verify Finder, live playback, Siri, and first launch from a browser-downloaded DMG.
+Opening the dashboard does not verify normal menu-bar interaction, actual
+Apple Music or Spotify playback, spoken Siri commands, or Quick Translation.
+For those checks, Finder, and first launch from a browser-downloaded DMG, use
+the [macOS smoke test checklist](docs/macos-acceptance.en.md).
 
 ## Local test DMG
 
