@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -29,6 +30,7 @@ class LocalBuildAppTests(unittest.TestCase):
             "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}",
             "TMPDIR": str(self.tmp),
             "NOTCH_FIXTURE_LOG": str(self.log),
+            "NOTCH_FIXTURE_INTERRUPT": "",
             "SWIFTPM_MODULECACHE_OVERRIDE": str(self.root / "do not use"),
         }
         self.write_tool("uname", '#!/bin/bash\ncase "$1" in -s) echo Darwin;; -m) echo arm64;; *) exit 2;; esac\n')
@@ -51,6 +53,10 @@ for name, path in paths.items():
     folder.mkdir(exist_ok=True)
     (folder / "test-generated-file").write_text(name)
 Path(os.environ["NOTCH_FIXTURE_LOG"]).write_text(json.dumps({{"args": args, "paths": paths}}))
+if interruption := os.environ.get("NOTCH_FIXTURE_INTERRUPT"):
+    # The helper is the leader of this test's new session and process group.
+    assert os.getpgrp() == os.getppid()
+    os.killpg(os.getpgrp(), int(interruption))
 sys.exit(73)
 PYTHON
 """)
@@ -84,6 +90,23 @@ PYTHON
                          {"unrelated": "keep temp"})
         self.assertEqual({entry.name: entry.read_text() for entry in self.output.iterdir()},
                          {"unrelated": "keep output"})
+
+    def test_interrupted_build_cleans_workspace_without_touching_unrelated_files(self):
+        for interruption in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(interruption=interruption):
+                result = subprocess.run(
+                    ["bash", SCRIPT, "--dmg", self.output],
+                    env={**self.env, "NOTCH_FIXTURE_INTERRUPT": str(int(interruption))},
+                    cwd=self.root, capture_output=True, text=True, timeout=15, start_new_session=True,
+                )
+                request = json.loads(self.log.read_text())
+                self.assertIn("manifest", request["paths"])
+                self.assertEqual(list(self.tmp.iterdir()), [self.tmp / "unrelated"])
+                self.assertEqual((self.tmp / "unrelated").read_text(), "keep temp")
+                self.assertEqual(list(self.output.iterdir()), [self.output / "unrelated"])
+                self.assertEqual((self.output / "unrelated").read_text(), "keep output")
+                self.assertIn(result.returncode, (-int(interruption), 128 + int(interruption)), result.stderr)
+                self.assertEqual(result.stdout, "")
 
 
 if __name__ == "__main__":
