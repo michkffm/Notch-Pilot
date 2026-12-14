@@ -222,6 +222,8 @@ Ab macOS 15 bleibt das separate Ablagefenster beim Wechsel zum Finder geöffnet.
 HIIT und Tabata stehen in eigenen Reitern. Die Vorlagen (HIIT: 30/15 Sekunden
 und 10 Runden; Tabata: 20/10 Sekunden und 8 Runden) lassen sich ändern. Die
 Anzeige zeigt die jeweilige Phase, Runde und den nächsten Abschnitt.
+**Vorherige Phase** und **Nächste Phase** beginnen den gewählten Abschnitt
+mit seiner vollen Dauer. Ein pausiertes Training bleibt dabei pausiert.
 Vorbereitungszeiten von 3, 5 oder 10 Sekunden sind optional. Die Stoppuhr
 exportiert Rundenzeit und Gesamtzeit als CSV über den Speicherdialog.
 

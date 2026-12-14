@@ -329,3 +329,24 @@ Systemeinstellungen oder persönlichen Inhalte für den Test verwenden.
 Ist macOS 14 bereits verfügbar, prüfe dort separat: Das Menü zeigt
 **Schnellübersetzung ab macOS 15**, ohne ein Übersetzungsfenster zu öffnen.
 Ein erfolgreicher Test der Texteingabe ersetzt keine echte Übersetzung.
+
+## 11. Phasenwechsel in HIIT und Tabata
+
+Verwende einen Testbuild, der **Vorherige Phase** und **Nächste Phase**
+enthält. Belasse die vorhandenen Trainingsvorgaben. Starte nur einen neuen
+Testlauf, wenn kein eigener Timer und kein eigenes Training läuft.
+
+1. Öffne **HIIT** und wähle **Training starten**. In der ersten Phase muss
+   **Vorherige Phase** deaktiviert sein. Wenn du die erste Phase verpasst,
+   notiere diesen Punkt als **nicht getestet**.
+2. Pausiere, solange **Nächste Phase** verfügbar ist, und wechsle zur
+   nächsten Phase. Der Phasenname, die Runde und **Danach** müssen zum Plan
+   passen. Die Anzeige soll mit der vollen Dauer der neuen Phase stehen
+   bleiben. Warte zwei Sekunden: Sie darf nicht weiterlaufen. Wechsle mit
+   **Vorherige Phase** zurück und prüfe dieselben Punkte.
+3. Wähle **Fortsetzen** und prüfe, dass die angezeigte Zeit wieder abnimmt.
+   Erreichst du die letzte Phase, muss **Nächste Phase** deaktiviert sein.
+   Brich nur den Testlauf mit **Abbrechen** ab.
+4. Wiederhole den Test in **Tabata**. Notiere HIIT, Tabata und nicht
+   erreichte Grenzen getrennt. Die automatisierten Tests bestätigen
+   die Zeitlogik, nicht die Bedienung der Tasten im Menü.

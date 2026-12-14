@@ -300,3 +300,23 @@ or use personal content.
 If macOS 14 is already available, check it separately: the menu shows
 **Quick Translation requires macOS 15**, without opening a translation
 window. Successful input validation is not a real translation test.
+
+## 11. Switching phases in HIIT and Tabata
+
+Use a test build that includes **Previous phase** and **Next phase**.
+Leave the existing training presets as they are. Start a test session
+only when no personal timer or training session is active.
+
+1. Open **HIIT** and choose **Start training**. In the first phase,
+   **Previous phase** should be disabled. If you miss the first phase,
+   record this check as **Not run**.
+2. While **Next phase** is available, pause and choose it. The phase name,
+   round, and next phase should match the plan. The countdown should show
+   the new phase's full duration and stay there. Wait two seconds: it
+   should not count down. Choose **Previous phase** and repeat these checks.
+3. Choose **Resume** and check that the countdown starts decreasing.
+   If you reach the final phase, **Next phase** should be disabled.
+   Choose **Cancel** to end only the test session.
+4. Repeat in **Tabata**. Record HIIT, Tabata, and boundaries you did not
+   reach separately. Automated tests cover the clock logic, not clicking
+   the controls in the menu.
