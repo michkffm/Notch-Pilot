@@ -52,7 +52,18 @@ jobs:
         run: |
           set -euo pipefail
           output="$(mktemp -d "$RUNNER_TEMP/notch-pilot local.XXXXXXXX")"
-          trap 'rm -r -- "$output"' EXIT
+          cleanup_output() {
+            local pending
+            for pending in "$output"/Notch-Pilot-local.*/.notch-pilot-dmg.*; do
+              if [[ -e "$pending" || -L "$pending" ]]; then
+                # The builder could not safely detach the test image.
+                printf 'Leaving hosted test output for safe image cleanup: %s\n' "$output" >&2
+                return
+              fi
+            done
+            rm -r -- "$output"
+          }
+          trap cleanup_output EXIT
           bash scripts/build-local-app.sh --dmg "$output"
           set -- "$output"/Notch-Pilot-local.*/Notch-Pilot.app
           test "$#" -eq 1

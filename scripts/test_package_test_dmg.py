@@ -126,11 +126,21 @@ class TestPackageCleanup(unittest.TestCase):
         self.env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}",
                     "NOTCH_DMG_FIXTURE": str(self.root), "TMPDIR": str(self.tmp)}
 
-    def run_helper(self, case, *, build=False, version="26.2"):
+    def run_helper(self, case, *, build=False, hosted=False, version="26.2"):
         script = "build-local-app.sh" if build else "package-test-dmg.sh"
         args = ["--dmg", self.output] if build else [self.app, self.target]
-        result = subprocess.run(["bash", self.scripts / script, *args], cwd=self.root,
-                                env={**self.env, "NOTCH_DMG_CASE": case, "NOTCH_DMG_VERSION": version},
+        command = ["bash", self.scripts / script, *args]
+        if hosted:
+            workflow = (SCRIPTS.parent / ".github/workflows/macos-checks.yml").read_text()
+            step = workflow.split("      - name: Test the local build and DMG without Developer ID\n", 1)[1]
+            run = step.split("        run: |\n", 1)[1]
+            # Run the real hosted cleanup and build call; later checks need macOS.
+            prologue = run.split("\n          set -- ", 1)[0]
+            assert 'bash scripts/build-local-app.sh --dmg "$output"' in prologue
+            command = ["bash", "-c", prologue]
+        result = subprocess.run(command, cwd=self.root,
+                                env={**self.env, "NOTCH_DMG_CASE": case, "NOTCH_DMG_VERSION": version,
+                                     "RUNNER_TEMP": str(self.output)},
                                 capture_output=True, text=True, timeout=15, start_new_session=True)
         self.assertEqual((self.output / "unrelated").read_text(), "keep")
         return result, json.loads((self.root / "disk-state").read_text())
@@ -169,6 +179,22 @@ class TestPackageCleanup(unittest.TestCase):
         self.assertTrue((mount / "Notch-Pilot.app/Contents/MacOS/Notch-Pilot").is_file())
         self.assertIn(str(mount), result.stderr)
         self.assertFalse(list(self.output.rglob("Notch-Pilot-test.dmg")))
+        self.assertEqual(list(self.tmp.iterdir()), [])
+
+    def test_hosted_cleanup_preserves_output_if_detach_fails(self):
+        result, state = self.run_helper("detach-fails", hosted=True)
+        self.assertEqual(result.returncode, 74, result.stderr)
+        mount = Path(state["mounted"])
+        self.assertTrue((mount / "Notch-Pilot.app/Contents/MacOS/Notch-Pilot").is_file())
+        self.assertIn("Leaving hosted test output", result.stderr)
+        self.assertFalse(list(self.output.rglob("Notch-Pilot-test.dmg")))
+        self.assertEqual(list(self.tmp.iterdir()), [])
+
+    def test_hosted_cleanup_removes_output_after_success(self):
+        result, state = self.run_helper("success", hosted=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("mounted", state)
+        self.assertEqual(list(self.output.iterdir()), [self.output / "unrelated"])
         self.assertEqual(list(self.tmp.iterdir()), [])
 
     def test_unsafe_mount_state_keeps_the_image_without_publishing_it(self):
