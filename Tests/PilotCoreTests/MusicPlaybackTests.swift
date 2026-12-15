@@ -2,6 +2,33 @@ import XCTest
 @testable import PilotCore
 
 final class MusicPlaybackTests: XCTestCase {
+    func testToggleConfirmsDelayedPauseWithoutReportingTheOldPlayingState() {
+        let playing = MusicPlayerState.playing.rawValue
+        let paused = MusicPlayerState.paused.rawValue
+        var replies = [playing, playing, paused]
+        var waits = 0
+        let code = MusicPlayerState.confirmedToggleState(before: playing,
+            read: { replies.removeFirst() }, wait: { waits += 1 })
+        XCTAssertEqual(code, paused)
+        XCTAssertEqual(waits, 2)
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .playPause, stateCode: code), .paused)
+    }
+
+    func testToggleDoesNotConfirmAnUnchangedOrUnavailableState() {
+        let playing = MusicPlayerState.playing.rawValue
+        var reads = 0
+        var waits = 0
+        let code = MusicPlayerState.confirmedToggleState(before: playing,
+            read: { reads += 1; return playing }, wait: { waits += 1 })
+        XCTAssertNil(code)
+        XCTAssertEqual(reads, 4)
+        XCTAssertEqual(waits, 3)
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .playPause, stateCode: code), .sent)
+        XCTAssertNil(MusicPlayerState.confirmedToggleState(before: nil,
+            read: { XCTFail("No known starting state"); return playing },
+            wait: { XCTFail("No read to retry") }))
+    }
+
     @MainActor
     func testSeparateControlsCannotOverlapPlayerRequestsOrReleaseNewerRequest() throws {
         let menu = MusicRequestGate()

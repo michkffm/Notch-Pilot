@@ -63,6 +63,20 @@ public enum MusicPlayerState: UInt32, Sendable {
     case paused = 0x6B505370 // 'kPSp'
     case stopped = 0x6B505353 // 'kPSS'
 
+    /// A player may acknowledge a toggle before updating its reported state.
+    /// Read only within this explicit request. An unchanged state is not confirmation.
+    public static func confirmedToggleState(
+        before: UInt32?, read: () -> UInt32?, wait: () -> Void
+    ) -> UInt32? {
+        guard let before, Self(rawValue: before) != nil else { return nil }
+        for attempt in 0..<4 {
+            if attempt != 0 { wait() }
+            guard let state = read(), Self(rawValue: state) != nil else { return nil }
+            if state != before { return state }
+        }
+        return nil
+    }
+
     /// Only a stopped response to a play request needs an additional track check.
     public static func outcomeWithoutTrack(for command: MusicCommand, stateCode: UInt32?) -> MusicOutcome? {
         guard let stateCode, let state = Self(rawValue: stateCode) else { return .sent }

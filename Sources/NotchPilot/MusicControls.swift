@@ -135,12 +135,22 @@ private enum DesktopMusic {
         let target = NSAppleEventDescriptor(processIdentifier: processID)
         let event = NSAppleEventDescriptor(eventClass: source.eventSuite, eventID: commandID,
             targetDescriptor: target, returnID: -1, transactionID: 0)
+        func playbackState(timeout: TimeInterval) -> UInt32? {
+            guard isRunning(processID, source: source),
+                  let state = try? property(0x70506C53, target: target, timeout: timeout), // 'pPlS'
+                  state.descriptorType == 0x6E756D else { return nil } // 'enum'
+            return state.enumCodeValue
+        }
+        let before = command == .playPause ? playbackState(timeout: 0.4) : nil
+        guard isRunning(processID, source: source) else { return .notRunning }
         _ = try exchange(event, timeout: command == .play ? 20 : 10)
 
         guard isRunning(processID, source: source) else { return .notRunning }
-        // The middle button reflects the last command result, not a periodic check.
-        guard let state = try? property(0x70506C53, target: target) else { return .sent } // 'pPlS'
-        let stateCode = state.descriptorType == 0x656E756D ? state.enumCodeValue : nil // 'enum'
+        let stateCode = command == .playPause
+            ? MusicPlayerState.confirmedToggleState(before: before,
+                  read: { playbackState(timeout: 0.4) }, wait: { Thread.sleep(forTimeInterval: 0.12) })
+            : playbackState(timeout: 2)
+        guard isRunning(processID, source: source) else { return .notRunning }
         if let outcome = MusicPlayerState.outcomeWithoutTrack(for: command, stateCode: stateCode) { return outcome }
         guard isRunning(processID, source: source) else { return .notRunning }
         return currentTrack(target: target) == .missing ? .noTrack : .stopped
@@ -169,11 +179,11 @@ private enum DesktopMusic {
         return specifier
     }
 
-    private nonisolated static func property(_ id: UInt32, target: NSAppleEventDescriptor) throws -> NSAppleEventDescriptor {
+    private nonisolated static func property(_ id: UInt32, target: NSAppleEventDescriptor, timeout: TimeInterval = 2) throws -> NSAppleEventDescriptor {
         let event = NSAppleEventDescriptor(eventClass: 0x636F7265, eventID: 0x67657464, // 'core', 'getd'
             targetDescriptor: target, returnID: -1, transactionID: 0)
         event.setParam(try propertySpecifier(id), forKeyword: 0x2D2D2D2D) // '----'
-        let reply = try rawReply(event, timeout: 2)
+        let reply = try rawReply(event, timeout: timeout)
         guard let value = reply.paramDescriptor(forKeyword: 0x2D2D2D2D) else {
             throw MusicPlaybackError.commandFailed
         }
