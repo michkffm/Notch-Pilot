@@ -126,9 +126,9 @@ class TestPackageCleanup(unittest.TestCase):
         self.env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}",
                     "NOTCH_DMG_FIXTURE": str(self.root), "TMPDIR": str(self.tmp)}
 
-    def run_helper(self, case, *, build=False, hosted=False, version="26.2"):
+    def run_helper(self, case, *, build=False, hosted=False, version="26.2", target=None):
         script = "build-local-app.sh" if build else "package-test-dmg.sh"
-        args = ["--dmg", self.output] if build else [self.app, self.target]
+        args = ["--dmg", self.output] if build else [self.app, target if target is not None else self.target]
         command = ["bash", self.scripts / script, *args]
         if hosted:
             workflow = (SCRIPTS.parent / ".github/workflows/macos-checks.yml").read_text()
@@ -143,7 +143,22 @@ class TestPackageCleanup(unittest.TestCase):
                                      "RUNNER_TEMP": str(self.output)},
                                 capture_output=True, text=True, timeout=15, start_new_session=True)
         self.assertEqual((self.output / "unrelated").read_text(), "keep")
-        return result, json.loads((self.root / "disk-state").read_text())
+        state = self.root / "disk-state"
+        return result, json.loads(state.read_text()) if state.exists() else {}
+
+    def test_output_inside_signed_app_is_rejected_without_writing(self):
+        contents = self.app / "Contents"
+        alias = self.root / "alias to app contents"
+        alias.symlink_to(contents, target_is_directory=True)
+        for directory in (self.app, contents, alias):
+            with self.subTest(directory=directory):
+                result, state = self.run_helper("success", target=directory / "Test.dmg")
+                self.assertEqual(result.returncode, 73, result.stderr[-400:])
+                self.assertIn("outside the app bundle", result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertEqual(state, {})
+                self.assertEqual(sorted(p.name for p in self.app.iterdir()), ["Contents"])
+                self.assertEqual(sorted(p.name for p in contents.iterdir()), ["MacOS", "Resources"])
 
     def test_regular_mount_verifies_detaches_and_publishes_only_requested_file(self):
         for version, tool in (("26.2", "diskutil"), ("15.7", "hdiutil")):

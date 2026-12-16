@@ -21,6 +21,19 @@ notice="ZIPFoundation-LICENSE.txt"
 [[ "${1%/}" == */"$app_name" || "${1%/}" == "$app_name" ]] || usage
 app="$(cd -- "${1%/}" && pwd -P)"
 output_directory="$(cd -- "$(dirname -- "$2")" && pwd -P)"
+# Staging inside the signed app would change its contents and recursively
+# copy the staging directory into itself. Compare filesystem identity so
+# symlink aliases and case-insensitive path spelling are also covered.
+ancestor="$output_directory"
+while :; do
+  if [[ "$ancestor" -ef "$app" ]]; then
+    printf 'Choose a DMG output directory outside the app bundle.\n' >&2
+    exit 73
+  fi
+  [[ "$ancestor" != / ]] || break
+  ancestor="${ancestor%/*}"
+  ancestor="${ancestor:-/}"
+done
 output="$output_directory/${2##*/}"
 if [[ -e "$output" || -L "$output" ]]; then
   printf 'Refusing to overwrite %s\n' "$output" >&2
