@@ -25,6 +25,17 @@ case = os.environ["NOTCH_DMG_CASE"]
 def save():
     state_path.write_text(json.dumps(state))
 
+def prepare_publish_target(target):
+    if case == "destination-file-arrives":
+        target.write_text("existing output")
+    elif case == "destination-directory-arrives":
+        target.mkdir()
+        (target / "unrelated").write_text("keep")
+    elif case == "destination-symlink-arrives":
+        target.symlink_to(root / "unrelated target", target_is_directory=True)
+    elif case == "destination-dangling-symlink-arrives":
+        target.symlink_to(root / "missing target")
+
 if tool == "uname":
     print({"-s": "Darwin", "-m": "arm64"}[args[0]])
 elif tool == "PlistBuddy":
@@ -45,7 +56,13 @@ elif tool == "ln":
         os.symlink(*args[1:])
     else:
         assert args[:2] == ["-h", "--"], args
-        os.link(*args[2:])
+        src, dest = map(Path, args[2:])
+        prepare_publish_target(dest)
+        # BSD ln uses the source basename when the destination is a directory.
+        os.link(src, dest / src.name if dest.is_dir() else dest)
+elif tool == "perl":
+    prepare_publish_target(Path(args[-1]))
+    os.execv("/usr/bin/perl", ["/usr/bin/perl", *args])
 elif tool == "stat":
     assert args[:2] == ["-f", "%d"], args
     if case == "mount-state-unavailable":
@@ -99,13 +116,13 @@ class TestPackageCleanup(unittest.TestCase):
         tools = self.root / "fake tools"
         tools.mkdir()
         for name in ("uname", "PlistBuddy", "codesign", "sw_vers", "ditto", "stat",
-                     "hdiutil", "diskutil", "xcodebuild", "ln"):
+                     "hdiutil", "diskutil", "xcodebuild", "ln", "perl"):
             tool = tools / name
             tool.write_text(f"#!{sys.executable}\n" + TOOLS)
             tool.chmod(0o700)
         # Substitute only the absolute macOS tool paths in the two scripts.
         # The bash branches, traps and real operations on temporary files are unchanged.
-        absolute = re.compile(r"/usr/(?:bin/|sbin/|libexec/)(PlistBuddy|codesign|sw_vers|ditto|stat|hdiutil|diskutil)\b")
+        absolute = re.compile(r"/usr/(?:bin/|sbin/|libexec/)(PlistBuddy|codesign|sw_vers|ditto|stat|hdiutil|diskutil|perl)\b")
         for path in ("package-test-dmg.sh", "build-local-app.sh"):
             code = (SCRIPTS / path).read_text()
             (self.scripts / path).write_text(absolute.sub(lambda m: f'"{tools / m[1]}"', code))
@@ -170,6 +187,40 @@ class TestPackageCleanup(unittest.TestCase):
                 self.assertNotIn("mounted", state)
                 self.assertEqual(sorted(p.name for p in self.output.iterdir()), ["Test.dmg", "unrelated"])
                 self.target.unlink()
+
+    def test_output_created_during_publication_is_left_untouched(self):
+        for kind in ("file", "directory"):
+            with self.subTest(kind=kind):
+                target = self.output / f"concurrent {kind}.dmg"
+                result, state = self.run_helper(f"destination-{kind}-arrives", target=target)
+                self.assertEqual(state["detach_attempts"], 1)
+                self.assertNotIn("mounted", state)
+                if kind == "file":
+                    self.assertEqual(target.read_text(), "existing output")
+                else:
+                    self.assertEqual([p.name for p in target.iterdir()], ["unrelated"])
+                    self.assertEqual((target / "unrelated").read_text(), "keep")
+                self.assertEqual(result.returncode, 73, result.stderr)
+                self.assertNotIn("Verified local test image", result.stdout)
+
+    def test_symbolic_link_created_during_publication_is_not_followed(self):
+        other = self.root / "unrelated target"
+        other.mkdir()
+        (other / "unrelated").write_text("keep")
+        missing = self.root / "missing target"
+        for kind, destination in (("symlink", other), ("dangling-symlink", missing)):
+            with self.subTest(kind=kind):
+                target = self.output / f"concurrent {kind}.dmg"
+                result, state = self.run_helper(f"destination-{kind}-arrives", target=target)
+                self.assertEqual(result.returncode, 73, result.stderr)
+                self.assertTrue(target.is_symlink())
+                self.assertEqual(target.readlink(), destination)
+                self.assertFalse(missing.exists())
+                self.assertEqual([p.name for p in other.iterdir()], ["unrelated"])
+                self.assertEqual(state["detach_attempts"], 1)
+                self.assertEqual(sorted(p.name for p in self.output.iterdir() if p != target),
+                                 ["unrelated"])
+                target.unlink()
 
     def test_mount_is_detached_on_interrupt_or_failed_attach_after_mount(self):
         for case, status in (("interrupt", 130), ("terminate", 143), ("attach-fails-after-mount", 71)):

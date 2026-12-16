@@ -108,8 +108,13 @@ cmp "$app/Contents/MacOS/Notch-Pilot" "$mount/$app_name/Contents/MacOS/Notch-Pil
 /usr/bin/hdiutil detach "$mount"
 mount_attempted=false
 
-# Same filesystem; no overwrite if another build created the output first.
+# Same filesystem; publish to this exact name without overwriting. The
+# ln utility may instead create a link inside a concurrently created directory.
+# link(2) treats the final path as a name, not a destination directory.
 [[ ! -e "$output" && ! -L "$output" ]] || exit 73
-ln -h -- "$image" "$output"
+if ! /usr/bin/perl -e 'link($ARGV[0], $ARGV[1]) or die "$!\n"' -- "$image" "$output"; then
+  printf 'Unable to publish test image at %s\n' "$output" >&2
+  exit 73
+fi
 [[ "$output" -ef "$image" ]] || { printf 'Unexpected output location: %s\n' "$output" >&2; exit 73; }
 printf 'Verified local test image (not a notarized release): %s\n' "$output"
