@@ -100,6 +100,28 @@ class PermissionDescriptionTests(unittest.TestCase):
 
 
 class ShortcutPhraseTests(unittest.TestCase):
+    def test_compiled_phrases_detect_wrong_key_value_and_missing_alias(self):
+        phrase = "Timer in ${applicationName} starten"
+        first, second = "Start in ${applicationName}", "Begin in ${applicationName}"
+        rows = {phrase: {"localizations": {"en": {"stringSet": {"values": [first, second]}}}}}
+        key = f"#!SET#!_{phrase}"
+        valid = {f"{key}[0]": first, f"{key}[1]": second}
+        self.assertEqual(2, checker.check_compiled_shortcuts(rows, valid, "en"))
+        for invalid, problem in (
+            ({f"{key}[0]": first, f"{key}[2]": second}, "unexpected"),
+            ({f"{key}[0]": first, f"{key}[1]": "Wrong locale"}, "changed"),
+            ({f"{key}[0]": first}, "missing"),
+        ):
+            with self.subTest(problem=problem):
+                with self.assertRaisesRegex(ValueError, rf"en: incorrect compiled App Shortcuts .*{problem}: \['"):
+                    checker.check_compiled_shortcuts(rows, invalid, "en")
+
+    def test_compiled_phrases_refuse_invalid_input(self):
+        for rows, compiled in (({}, {}), ({"key": {}}, [])):
+            with self.subTest(compiled=compiled):
+                with self.assertRaisesRegex(ValueError, "es: invalid or empty"):
+                    checker.check_compiled_shortcuts(rows, compiled, "es")
+
     def check_sample(self, **replacements):
         app = "${applicationName}"
         phrases = (f"Timer in {app} starten", f"Timer in {app} abbrechen")

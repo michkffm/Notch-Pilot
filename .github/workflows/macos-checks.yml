@@ -95,22 +95,25 @@ jobs:
           # The locale catalog must also be present in the packaged app.
           catalog="Sources/NotchPilot/Resources/AppShortcuts.xcstrings"
           python3 - "$catalog" "$app/Contents/Resources" <<'PY'
+          import importlib.util
           import json
           import subprocess
           import sys
           from pathlib import Path
+          spec = importlib.util.spec_from_file_location("check_localizations", "scripts/check-localizations.py")
+          checker = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(checker)
           catalog = json.loads(Path(sys.argv[1]).read_text())
-          expected = len(catalog["strings"])
-          if not expected:
-              raise SystemExit("No App Shortcut phrases in the source catalog")
           resources = Path(sys.argv[2])
           for locale in ("de", "en", "fr", "es"):
               path = resources / f"{locale}.lproj" / "AppShortcuts.strings"
               compiled = json.loads(subprocess.check_output(
                   ["/usr/bin/plutil", "-convert", "json", "-o", "-", str(path)]
               ))
-              if not isinstance(compiled, dict) or len(compiled) != expected:
-                  raise SystemExit(f"{locale}: expected {expected} compiled App Shortcut phrases")
-              print(f"{locale}: {expected} compiled App Shortcut phrases")
+              try:
+                  count = checker.check_compiled_shortcuts(catalog["strings"], compiled, locale)
+              except ValueError as exc:
+                  raise SystemExit(str(exc))
+              print(f"{locale}: {count} matching compiled App Shortcut phrases")
           PY
           python3 scripts/check-hosted-graphics.py --dashboard "$app"

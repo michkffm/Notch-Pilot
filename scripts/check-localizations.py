@@ -98,6 +98,29 @@ def valid_shortcut_phrase(text, app_name):
     return "${" not in action and any(character.isalnum() for character in action)
 
 
+def check_compiled_shortcuts(rows, compiled, language):
+    """Match Xcode's indexed string-set keys and the shipped phrase values."""
+    if not rows or not isinstance(compiled, dict):
+        raise ValueError(f"{language}: invalid or empty App Shortcuts catalog")
+    expected = {}
+    for phrase, row in rows.items():
+        values = row["localizations"][language]["stringSet"]["values"]
+        if not isinstance(values, list) or not values:
+            raise ValueError(f"{language}: no phrases for {phrase!r}")
+        for index, value in enumerate(values):
+            expected[f"#!SET#!_{phrase}[{index}]"] = value
+    missing = sorted(expected.keys() - compiled.keys())
+    unexpected = sorted(compiled.keys() - expected.keys())
+    changed = sorted(key for key in expected.keys() & compiled.keys()
+                     if compiled[key] != expected[key])
+    if missing or unexpected or changed:
+        raise ValueError(
+            f"{language}: incorrect compiled App Shortcuts "
+            f"(missing: {missing!r}; unexpected: {unexpected!r}; changed: {changed!r})"
+        )
+    return len(expected)
+
+
 def check_shortcut_phrases(path, source):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     rows = data["strings"]
