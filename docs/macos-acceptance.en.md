@@ -126,8 +126,11 @@ to use it is available. Don't change privacy settings just to pass a test.
 - **Shortcuts / Siri:** Search the Shortcuts action library for **Notch-Pilot**.
   Do not look for built-in App Shortcuts:
   [macOS does not support them](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts).
-  If app actions are missing, record that and stop the voice test. Do not
-  change Siri settings.
+  If the app action is missing, search for the built-in **Text** action in
+  the same action library. If **Text** appears, record “search works;
+  Notch-Pilot action not visible.” If **Text** is also missing, the search
+  itself has not passed the positive control. In either case, don't repeat
+  the voice command or change Siri settings.
   1. **Idle:** With permission, make a custom shortcut called **Pilot Remaining
      Time** using **Check Notch-Pilot time remaining**. Run it manually to verify it reports
      idle. Only then speak the shortcut name to Siri, if already set up. Use a

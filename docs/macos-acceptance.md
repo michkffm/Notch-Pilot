@@ -137,8 +137,11 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
 - **Kurzbefehle / Siri:** Suche im Aktionsbrowser von Kurzbefehle nach
   **Notch-Pilot**, nicht nach automatisch bereitgestellten App-Kurzbefehlen:
   [Diese werden auf macOS nicht unterstützt](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts).
-  Sind die App-Aktionen nicht auffindbar, notiere das getrennt und stoppe den
-  Sprachtest. Ändere keine Siri-Einstellungen.
+  Wenn die Aktion fehlt, suche im selben Aktionsbrowser nach der eingebauten
+  Aktion **Text**. Wird **Text** gefunden, notiere „Suche funktioniert;
+  Notch-Pilot-Aktion nicht sichtbar“. Fehlt auch **Text**, ist die Suche
+  nicht als Positivkontrolle bestätigt. In beiden Fällen keinen Sprachbefehl
+  wiederholen und keine Siri-Einstellungen ändern.
   1. **Leerlauf:** Lege mit Freigabe einen eigenen Testkurzbefehl **Pilot Restzeit**
      mit **Notch-Pilot-Restzeit abfragen** an. Beim manuellen Start soll er den Leerlauf
      melden. Erst wenn das klappt, teste den Namen per Sprache bei bereits

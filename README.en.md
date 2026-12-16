@@ -44,8 +44,10 @@ macOS does not support automatically provided App Shortcuts. In **Shortcuts**,
 create a custom shortcut and search the action library for **Notch-Pilot**.
 Add **Check Notch-Pilot time remaining**, name your shortcut **Pilot Remaining Time**,
 and run it once directly in Shortcuts. If Siri is set up on this Mac, say
-the name you assigned to your shortcut. Spoken invocation through this route
-has not yet been verified.
+the name you assigned to your shortcut. In a local test, the action did not
+appear in the action library. If it is missing, stop setup there rather than
+repeating the voice command. Manual execution and spoken invocation remain
+unverified.
 
 For a focus session, add **Start Focus 25/5** instead. An active or paused
 timer will not be replaced. The remaining-time action reports the current

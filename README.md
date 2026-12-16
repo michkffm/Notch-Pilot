@@ -245,8 +245,10 @@ Erstelle in **Kurzbefehle** einen eigenen Kurzbefehl und suche in der
 Aktionsbibliothek nach **Notch-Pilot**. Füge zum Beispiel **Notch-Pilot-Restzeit abfragen**
 hinzu, nenne den Kurzbefehl **Pilot Restzeit** und führe ihn einmal direkt in
 Kurzbefehle aus. Wenn Siri auf dem Mac eingerichtet ist, kannst du anschließend
-den von dir vergebenen Namen sprechen. Die Sprachabnahme dieses Weges steht
-noch aus.
+den von dir vergebenen Namen sprechen. In einem lokalen Test war die Aktion
+nicht in der Aktionsbibliothek sichtbar. Wenn sie fehlt, ist die Einrichtung
+an diesem Punkt blockiert: Wiederhole den Sprachbefehl nicht. Weder der
+manuelle Kurzbefehl noch der Sprachaufruf sind dadurch bestätigt.
 
 Für den Fokus-Timer füge stattdessen **Fokus 25/5 starten** hinzu. Ein laufender
 oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion meldet die Zeit
