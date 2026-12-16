@@ -189,6 +189,15 @@ class ShortcutPhraseTests(unittest.TestCase):
             es0=["¡Inicia 25/5 con ${applicationName}!"],
         ))
 
+    def test_voice_phrase_requires_separate_app_name_token(self):
+        for phrase in ("Start in${applicationName}", "${applicationName}start the timer",
+                       "Start in ${applicationName}_now", "Start in \u200b${applicationName}"):
+            with self.subTest(phrase=phrase):
+                with self.assertRaisesRegex(ValueError, "missing or invalid en shortcut"):
+                    self.check_sample(en0=[phrase])
+        self.assertEqual(2, self.check_sample(fr0=["Démarre le minuteur de l’${applicationName}"]))
+        self.assertEqual(2, self.check_sample(en0=["${applicationName}: start the timer"]))
+
     def test_phrase_uniqueness_is_scoped_to_each_language(self):
         self.assertEqual(2, self.check_sample(en0=[
             "Démarre le minuteur dans ${applicationName}",

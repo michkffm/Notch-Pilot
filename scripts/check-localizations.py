@@ -94,7 +94,16 @@ def valid_shortcut_phrase(text, app_name):
         return False
     # This provider defines one interpolation: the app name. Translators
     # must keep something speakable besides it, not another interpolation.
-    action = text.replace(app_name, "")
+    before, _, after = text.partition(app_name)
+    action = before + after
+    # In the shipped Latin-script languages, don't glue an app name to a
+    # neighboring word. Keep punctuation such as the French apostrophe valid.
+    neighbors = before[-1:] + after[:1]
+    if any(character.isalnum() or unicodedata.category(character) in ("Mn", "Mc", "Me", "Pc")
+           for character in neighbors):
+        return False
+    if any(unicodedata.category(character) == "Cf" for character in action):
+        return False
     return "${" not in action and any(character.isalnum() for character in action)
 
 
