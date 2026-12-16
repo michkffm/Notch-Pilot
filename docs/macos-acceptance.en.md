@@ -123,28 +123,24 @@ to use it is available. Don't change privacy settings just to pass a test.
   playback command, change nothing and record playback as **Not run**. For
   the optional volume test, record initial values, change only the selected
   control at a low level, and restore the original values.
-- **Shortcuts / Siri:** check for the nine preconfigured shortcuts under
-  **Notch-Pilot** in Shortcuts. Start a short timer there and confirm it is
-  visible in the app, then cancel only the test timer. Run the spoken checks
-  below separately and only if Siri is already set up. Use the separate
-  test build; don't interrupt a running personal timer.
-  1. **Idle:** say “Check the time remaining in Notch-Pilot”. Siri should
-     report there is no Notch-Pilot timer without starting one.
-  2. **Timer:** say “Start a timer with Notch-Pilot” and choose two minutes
-     if Siri asks for the duration. Check that the app counts down.
-     Say “Pause the timer in Notch-Pilot”. Ask for the remaining time twice
-     a few seconds apart: both replies should match the unchanged display.
-     Say “Resume the timer in Notch-Pilot” and check it counts down again.
-     Say “Cancel the timer in Notch-Pilot” and verify the idle state again.
-     If Siri confirms an action but the app does not change, record that
-     step as **Fail**.
-  3. **Stopwatch:** say “Start the stopwatch in Notch-Pilot”, then “Record a
-     lap in Notch-Pilot” and “Stop the stopwatch in Notch-Pilot”. Check that
-     exactly one new test lap appears and the time stops advancing.
+- **Shortcuts / Siri:** Search the Shortcuts action library for **Notch-Pilot**.
+  Do not look for built-in App Shortcuts:
+  [macOS does not support them](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts).
+  If app actions are missing, record that and stop the voice test. Do not
+  change Siri settings.
+  1. **Idle:** With permission, make a custom shortcut called **Pilot Remaining
+     Time** using **Check Notch-Pilot time remaining**. Run it manually to verify it reports
+     idle. Only then speak the shortcut name to Siri, if already set up. Use a
+     general Siri question as a control.
+  2. **Timer:** Use custom test shortcuts to start a two-minute timer, pause,
+     resume and cancel. Check the isolated test app counts down, holds steady,
+     resumes and returns to idle. Cancel only the test timer.
+  3. **Stopwatch:** Use custom test shortcuts to start, record one lap and stop.
+     Exactly one test lap should appear and the elapsed timer should stop.
 
-  Record discovery, execution in Shortcuts and spoken invocation
-  separately. Type to Siri does not pass the voice test. Test the Focus
-  shortcut separately in section 5.
+  Record action discovery, manual execution and spoken invocation separately.
+  Type to Siri does not pass the voice test. Test Focus separately in section 5.
+
 
 ## 4. Focus timer
 
@@ -160,14 +156,14 @@ to use it is available. Don't change privacy settings just to pass a test.
 
 ## 5. Focus from Shortcuts and Siri
 
-1. Select the preconfigured **Start Focus 25/5** shortcut under **Notch-Pilot**
-   in Shortcuts. Run it with the menu closed, then reopen the menu and check
+1. Create a custom **Pilot Focus** test shortcut with the Notch-Pilot
+   **Start Focus 25/5** action. Run it with the menu closed, then reopen the menu and check
    that block 1 is running.
 2. Run the shortcut again with focus running, and once more with it paused.
    Both attempts should decline to start. The running countdown must not
    restart, and the paused time must not change. Then cancel the session.
-3. Test spoken Siri separately only if Siri is already set up. Say “Start a
-   focus session in Notch-Pilot”. Record discovery, launch from Shortcuts, and
+3. Test spoken Siri separately only if Siri is already set up. Say “Pilot
+   Focus”. Record discovery, launch from Shortcuts, and
    spoken Siri separately. Then cancel only the test timer.
 
 ## 6. Compact notch preview

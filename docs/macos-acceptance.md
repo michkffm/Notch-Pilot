@@ -134,28 +134,26 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
   die Wiedergabe als **nicht getestet**. Beim optionalen Lautstärketest
   Ausgangswerte notieren, auf niedrigem Pegel nur den gewählten Regler
   testen und die ursprünglichen Werte wiederherstellen.
-- **Kurzbefehle / Siri:** Prüfe die neun vorkonfigurierten Kurzbefehle unter
-  **Notch-Pilot** in Kurzbefehle. Starte dort einen kurzen Timer und prüfe die
-  Anzeige in der App. Brich danach nur den Testtimer ab. Führe die folgenden
-  Sprachtests separat und nur mit bereits eingerichtetem Siri durch. Nutze
-  den separaten Testbuild; keinen laufenden persönlichen Timer unterbrechen.
-  1. **Leerlauf:** Sage „Restzeit in Notch-Pilot abfragen“. Siri soll melden,
-     dass kein Notch-Pilot-Timer läuft, ohne einen Timer zu starten.
-  2. **Timer:** Sage „Timer mit Notch-Pilot starten“ und wähle zwei Minuten,
-     wenn Siri nach der Dauer fragt. Prüfe, dass die App herunterzählt.
-     Sage „Timer in Notch-Pilot pausieren“. Frage die Restzeit zweimal im
-     Abstand einiger Sekunden ab: Beide Antworten sollen zur unveränderten
-     Anzeige passen. Sage „Timer in Notch-Pilot fortsetzen“ und prüfe,
-     dass die Restzeit wieder abnimmt. Sage „Timer in Notch-Pilot abbrechen“
-     und prüfe erneut den Leerlauf. Wenn Siri etwas bestätigt, die App aber
-     unverändert bleibt, gilt der Schritt als **fehlgeschlagen**.
-  3. **Stoppuhr:** Sage „Stoppuhr in Notch-Pilot starten“, dann „Runde in
-     Notch-Pilot speichern“ und „Stoppuhr in Notch-Pilot stoppen“. In der App
-     soll genau eine neue Testrunde erscheinen und die Zeit stehen bleiben.
+- **Kurzbefehle / Siri:** Suche im Aktionsbrowser von Kurzbefehle nach
+  **Notch-Pilot**, nicht nach automatisch bereitgestellten App-Kurzbefehlen:
+  [Diese werden auf macOS nicht unterstützt](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts).
+  Sind die App-Aktionen nicht auffindbar, notiere das getrennt und stoppe den
+  Sprachtest. Ändere keine Siri-Einstellungen.
+  1. **Leerlauf:** Lege mit Freigabe einen eigenen Testkurzbefehl **Pilot Restzeit**
+     mit **Notch-Pilot-Restzeit abfragen** an. Beim manuellen Start soll er den Leerlauf
+     melden. Erst wenn das klappt, teste den Namen per Sprache bei bereits
+     eingerichtetem Siri. Eine allgemeine Siri-Frage dient als Kontrolle.
+  2. **Timer:** Verwende eigene Testkurzbefehle mit den Aktionen zum Starten
+     (zwei Minuten), Pausieren, Fortsetzen und Abbrechen. Im separaten Testbuild
+     muss die Anzeige entsprechend laufen, stehen bleiben, weiterlaufen und
+     schließlich in den Leerlauf zurückkehren. Brich nur den Testtimer ab.
+  3. **Stoppuhr:** Verwende eigene Testkurzbefehle zum Starten, zum Erfassen
+     einer Runde und zum Stoppen. Genau eine Testrunde soll erscheinen und
+     die Zeit stehen bleiben.
 
-  Notiere Auffindbarkeit, Ausführung in Kurzbefehle und gesprochenen Aufruf
-  getrennt. Getipptes Siri zählt nicht als bestandener Sprachtest. Den Fokus
-  prüfst du separat in Abschnitt 5.
+  Notiere Auffindbarkeit der Aktion, manuellen Lauf und gesprochenen Aufruf
+  getrennt. Getipptes Siri zählt nicht als Sprachtest. Fokus steht in Abschnitt 5.
+
 
 ## 4. Fokus-Timer
 
@@ -172,15 +170,15 @@ freigegeben ist. Ändere keine Datenschutzeinstellungen nur für den Test.
 
 ## 5. Fokus über Kurzbefehle und Siri
 
-1. Wähle in Kurzbefehle unter **Notch-Pilot** den vorkonfigurierten Kurzbefehl
-   **Fokus 25/5 starten**. Starte ihn bei geschlossenem Notch-Pilot-Menü und
+1. Erstelle in Kurzbefehle einen Testkurzbefehl **Pilot Fokus** mit der
+   Notch-Pilot-Aktion **Fokus 25/5 starten**. Starte ihn bei geschlossenem Notch-Pilot-Menü und
    prüfe beim Öffnen, ob Block 1 läuft.
 2. Führe dieselbe Aktion erneut aus, einmal bei laufendem und einmal bei
    pausiertem Fokus-Timer. Beide Aufrufe sollen den Start ablehnen. Der
    laufende Countdown darf nicht neu beginnen; der pausierte Wert muss
    unverändert bleiben. Brich die Sitzung anschließend ab.
 3. Teste Siri getrennt und nur, wenn Siri bereits eingerichtet ist. Sage
-   „Fokus in Notch-Pilot starten“. Notiere getrennt, ob der Kurzbefehl
+   „Pilot Fokus“. Notiere getrennt, ob die App-Aktion
    sichtbar war, in Kurzbefehle lief und per Sprache ausgelöst werden konnte.
    Brich danach nur den Testtimer ab.
 

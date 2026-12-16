@@ -87,7 +87,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 Der App-Build für Apple Silicon und die automatisierten Swift-Tests laufen
 auf macOS. Die Sprachkataloge lassen sich auch ohne Mac mit
-`python3 scripts/check-localizations.py` prüfen. Das App-Paket enthält neun Zeit-Kurzbefehle
+`python3 scripts/check-localizations.py` prüfen. Das App-Paket enthält die Metadaten für neun Aktionen
 für Timer, Fokus und Stoppuhr in Deutsch, Englisch, Französisch und Spanisch.
 Der Intervalltimer durchlief Vorbereitung, Belastung, Pause/Fortsetzen,
 Erholung und Abschluss mit echter Uhr, ohne Ton. Die
@@ -240,21 +240,18 @@ pausieren, fortsetzen oder abbrechen, Restzeit abfragen, Stoppuhr starten oder s
 speichern. Menüleiste und Aktionen im App-Prozess verwenden denselben Zustand.
 Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
 
-Der aktuelle Build bringt vorkonfigurierte Kurzbefehle für Timer, Fokus und
-Stoppuhr mit. In der Kurzbefehle-App erscheinen sie unter **Notch-Pilot**.
-Beispiele für Siri: „Restzeit in Notch-Pilot abfragen“, „Stoppuhr in Notch-Pilot starten“,
-„Runde in Notch-Pilot speichern“ und „Stoppuhr in Notch-Pilot stoppen“.
-Die Erkennung gesprochener Befehle ist am Gerät noch nicht bestätigt.
-Für andere Aktionen kann ein eigener Kurzbefehl angelegt und mit seinem
-Namen aufgerufen werden.
+macOS unterstützt keine automatisch bereitgestellten App-Kurzbefehle.
+Erstelle in **Kurzbefehle** einen eigenen Kurzbefehl und suche in der
+Aktionsbibliothek nach **Notch-Pilot**. Füge zum Beispiel **Notch-Pilot-Restzeit abfragen**
+hinzu, nenne den Kurzbefehl **Pilot Restzeit** und führe ihn einmal direkt in
+Kurzbefehle aus. Wenn Siri auf dem Mac eingerichtet ist, kannst du anschließend
+den von dir vergebenen Namen sprechen. Die Sprachabnahme dieses Weges steht
+noch aus.
 
-Für den Fokus-Timer: Öffne die aus dem aktuellen Quellcode gebaute App.
-Wähle in **Kurzbefehle** unter **Notch-Pilot** direkt **Fokus 25/5 starten**.
-Wenn Siri bereits eingerichtet ist, kannst du danach „Fokus in Notch-Pilot
-starten“ ausprobieren. Ein eigener Kurzbefehl ist nicht nötig.
-Ein laufender oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion
-meldet die Zeit der aktuellen Phase, nicht die ganze Sitzung. Die Aktion ist
-nicht in der älteren Alpha-DMG enthalten.
+Für den Fokus-Timer füge stattdessen **Fokus 25/5 starten** hinzu. Ein laufender
+oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion meldet die Zeit
+der aktuellen Phase, nicht die ganze Sitzung. Die Fokus-Aktion ist nicht in
+der älteren Alpha-DMG enthalten.
 
 - [Apple: Einen Kurzbefehl erstellen](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
 - [Apple: App-Aktionen für macOS](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts)

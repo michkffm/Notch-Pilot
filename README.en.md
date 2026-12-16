@@ -40,19 +40,19 @@ summarized into temperature ranges, not observations or warnings.
 
 ## Shortcuts and Siri
 
-The current source build provides preconfigured timer, focus, and stopwatch shortcuts.
-Find them under **Notch-Pilot** in Shortcuts. Example phrases include
-“Check the time remaining in Notch-Pilot”, “Start the stopwatch in Notch-Pilot”,
-“Record a lap in Notch-Pilot”, and “Stop the stopwatch in Notch-Pilot”.
-Spoken invocation has not yet been verified on a device.
+macOS does not support automatically provided App Shortcuts. In **Shortcuts**,
+create a custom shortcut and search the action library for **Notch-Pilot**.
+Add **Check Notch-Pilot time remaining**, name your shortcut **Pilot Remaining Time**,
+and run it once directly in Shortcuts. If Siri is set up on this Mac, say
+the name you assigned to your shortcut. Spoken invocation through this route
+has not yet been verified.
 
-## Start Focus from Shortcuts
+For a focus session, add **Start Focus 25/5** instead. An active or paused
+timer will not be replaced. The remaining-time action reports the current
+phase, not the entire session. The older alpha DMG does not include this action.
 
-Open a build from current source. In **Shortcuts**, choose **Start Focus 25/5**
-under **Notch-Pilot**. If Siri is already set up, try “Start a focus session in
-Notch-Pilot”. No custom shortcut is needed. An active or paused timer
-will not be replaced. The remaining-time action reports the current phase,
-not the entire session. The older alpha DMG does not include this action.
+[Apple: App actions on Mac](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts) ·
+[Apple: Run a shortcut with Siri](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-with-siri-apd07c25bb38/mac)
 
 [Apple: Create a custom shortcut on Mac](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
 
