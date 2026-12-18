@@ -42,12 +42,22 @@ summarized into temperature ranges, not observations or warnings.
 
 macOS does not support automatically provided App Shortcuts. In **Shortcuts**,
 create a custom shortcut and search the action library for **Notch-Pilot**.
-Add **Check Notch-Pilot time remaining**, name your shortcut **Pilot Remaining Time**,
-and run it once directly in Shortcuts. If Siri is set up on this Mac, say
-the name you assigned to your shortcut. In a local test, the action did not
-appear in the action library. If it is missing, stop setup there rather than
-repeating the voice command. Manual execution and spoken invocation remain
-unverified.
+Add **Check Notch-Pilot time remaining** and name your shortcut
+**Pilot Remaining Time**. Add **Stop and Output** as the final action and
+select the result of the remaining-time action as its output. Under
+**If There's Nowhere to Output**, choose **Respond** and use the same result.
+This allows the shortcut to return the timer message instead of merely
+confirming that it finished.
+
+Run the shortcut in **Shortcuts** first. Then say “Hey Siri, Pilot Remaining
+Time” on the Mac. With no timer running, Siri should report that no
+Notch-Pilot timer is active. If macOS cannot find or run the action, check
+app registration and signing before repeating the voice command.
+
+A locally Apple Development-signed build was tested with Siri both with and
+without a running timer. The active-timer test confirms the spoken remaining
+time, not the visible countdown in the macOS menu bar itself. It does not
+verify the older alpha DMG.
 
 For a focus session, add **Start Focus 25/5** instead. An active or paused
 timer will not be replaced. The remaining-time action reports the current
@@ -56,7 +66,8 @@ phase, not the entire session. The older alpha DMG does not include this action.
 [Apple: App actions on Mac](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts) ·
 [Apple: Run a shortcut with Siri](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-with-siri-apd07c25bb38/mac)
 
-[Apple: Create a custom shortcut on Mac](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
+[Apple: Create a custom shortcut on Mac](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac) ·
+[Apple: Choose how a shortcut returns its result](https://support.apple.com/en-gb/guide/shortcuts-mac/apda9578f70f/mac)
 
 ## Build and test locally
 

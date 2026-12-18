@@ -163,7 +163,7 @@ def check_shortcut_phrases(path, source):
 # catalog alone cannot catch a deleted entry or a newly added German dialog.
 # The Summary parameter DSL is extracted separately by the App Intents tool.
 TIMER_INTENT_TEXT = re.compile(
-    r'\.result\(\s*dialog:\s*|'
+    r'\.result\(\s*dialog:\s*|\brestTimeResult\(\s*(?=")|'
     r'\bstatic let title:\s*LocalizedStringResource\s*=\s*|'
     r'@Parameter\(\s*title:\s*|\bIntentDescription\(\s*|\bshortTitle:\s*'
 )

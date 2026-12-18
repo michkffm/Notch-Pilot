@@ -18,6 +18,8 @@ final class PilotTimeModel {
     private var controls = TimeControls()
     @ObservationIgnored private var timerWake: Task<Void, Never>?
     @ObservationIgnored private var cueWake: Task<Void, Never>?
+    @ObservationIgnored private var menuBarWake: Task<Void, Never>?
+    private(set) var menuBarRemainingSeconds: Int?
     private var trainingPhases: [TrainingPlan.Phase] = []
     private var trainingIndex = 0
     private(set) var trainingFinished = false
@@ -117,6 +119,7 @@ final class PilotTimeModel {
     @discardableResult
     func pauseTimer() -> Bool {
         guard controls.pauseTimer(at: now) else { return false }
+        stopMenuBarCountdown()
         timerWake?.cancel()
         timerWake = nil
         cueWake?.cancel()
@@ -136,6 +139,7 @@ final class PilotTimeModel {
         guard let deadline = controls.countdown.deadline else { return }
         timerWake?.cancel()
         let alarm = epoch.advanced(by: deadline)
+        startMenuBarCountdown(for: deadline)
         refreshCues()
         timerWake = Task { [weak self] in
             let clock = ContinuousClock()
@@ -153,6 +157,7 @@ final class PilotTimeModel {
 
     private func finishTimer(expectedDeadline: Duration) {
         guard controls.finishTimer(expectedDeadline: expectedDeadline, at: now) else { return }
+        stopMenuBarCountdown()
         timerWake = nil
         cueWake?.cancel()
         cueWake = nil
@@ -172,6 +177,33 @@ final class PilotTimeModel {
             if !trainingIsFocus { speakPhase(nil) }
         }
         chimeIfEnabled()
+    }
+
+    // MenuBarExtra renders its label as a status-item image. Keep the clock
+    // out of that view and only publish when the visible second changes.
+    private func startMenuBarCountdown(for deadline: Duration) {
+        menuBarWake?.cancel()
+        menuBarRemainingSeconds = timerRemainingSeconds
+        menuBarWake = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                } catch {
+                    return
+                }
+                guard let self, timerDeadline == deadline else { return }
+                let remaining = timerRemainingSeconds
+                if menuBarRemainingSeconds != remaining {
+                    menuBarRemainingSeconds = remaining
+                }
+            }
+        }
+    }
+
+    private func stopMenuBarCountdown() {
+        menuBarWake?.cancel()
+        menuBarWake = nil
+        menuBarRemainingSeconds = nil
     }
 
     private func chimeIfEnabled() {
@@ -217,6 +249,7 @@ final class PilotTimeModel {
 
     @discardableResult
     func cancelTimer() -> Bool {
+        stopMenuBarCountdown()
         timerWake?.cancel()
         timerWake = nil
         cueWake?.cancel()

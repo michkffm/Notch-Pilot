@@ -78,25 +78,29 @@ struct PilotTimerRemainingIntent: AppIntent {
     static let title: LocalizedStringResource = "Notch-Pilot-Restzeit abfragen"
 
     @MainActor
-    func perform() async throws -> some IntentResult & ProvidesDialog {
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         let total = PilotTimeModel.shared.timerRemainingSeconds
-        guard total > 0 else { return .result(dialog: "Es läuft kein Notch-Pilot-Timer.") }
+        guard total > 0 else { return restTimeResult("Es läuft kein Notch-Pilot-Timer.") }
         let minutes = total / 60
         let seconds = total % 60
         if minutes == 0 {
-            if seconds == 1 { return .result(dialog: "Noch eine Sekunde.") }
-            return .result(dialog: "Noch \(seconds) Sekunden.")
+            if seconds == 1 { return restTimeResult("Noch eine Sekunde.") }
+            return restTimeResult("Noch \(seconds) Sekunden.")
         }
         if seconds == 0 {
-            if minutes == 1 { return .result(dialog: "Noch eine Minute.") }
-            return .result(dialog: "Noch \(minutes) Minuten.")
+            if minutes == 1 { return restTimeResult("Noch eine Minute.") }
+            return restTimeResult("Noch \(minutes) Minuten.")
         }
         if minutes == 1 {
-            if seconds == 1 { return .result(dialog: "Noch eine Minute und eine Sekunde.") }
-            return .result(dialog: "Noch eine Minute und \(seconds) Sekunden.")
+            if seconds == 1 { return restTimeResult("Noch eine Minute und eine Sekunde.") }
+            return restTimeResult("Noch eine Minute und \(seconds) Sekunden.")
         }
-        if seconds == 1 { return .result(dialog: "Noch \(minutes) Minuten und eine Sekunde.") }
-        return .result(dialog: "Noch \(minutes) Minuten und \(seconds) Sekunden.")
+        if seconds == 1 { return restTimeResult("Noch \(minutes) Minuten und eine Sekunde.") }
+        return restTimeResult("Noch \(minutes) Minuten und \(seconds) Sekunden.")
+    }
+
+    private func restTimeResult(_ message: LocalizedStringResource) -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        .result(value: String(localized: message), dialog: IntentDialog(message))
     }
 }
 struct PausePilotTimerIntent: AppIntent {

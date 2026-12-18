@@ -243,12 +243,22 @@ Beim vollständigen Beenden wird der Zustand in diesem Stand nicht gespeichert.
 macOS unterstützt keine automatisch bereitgestellten App-Kurzbefehle.
 Erstelle in **Kurzbefehle** einen eigenen Kurzbefehl und suche in der
 Aktionsbibliothek nach **Notch-Pilot**. Füge zum Beispiel **Notch-Pilot-Restzeit abfragen**
-hinzu, nenne den Kurzbefehl **Pilot Restzeit** und führe ihn einmal direkt in
-Kurzbefehle aus. Wenn Siri auf dem Mac eingerichtet ist, kannst du anschließend
-den von dir vergebenen Namen sprechen. In einem lokalen Test war die Aktion
-nicht in der Aktionsbibliothek sichtbar. Wenn sie fehlt, ist die Einrichtung
-an diesem Punkt blockiert: Wiederhole den Sprachbefehl nicht. Weder der
-manuelle Kurzbefehl noch der Sprachaufruf sind dadurch bestätigt.
+hinzu und nenne den Kurzbefehl **Pilot Restzeit**. Füge als letzte Aktion
+**Stoppen und ausgeben** hinzu und wähle das Ergebnis der Restzeit-Aktion
+als Ausgabe. Stelle **Wenn keine Ausgabe möglich ist** auf **Antworten**
+und verwende dort dasselbe Ergebnis. So kann der Kurzbefehl den Restzeittext
+ausgeben, statt den Abschluss nur mit „Fertig“ zu bestätigen.
+
+Führe den Kurzbefehl zuerst in **Kurzbefehle** aus. Sage anschließend auf dem
+Mac „Hey Siri, Pilot Restzeit“. Ohne laufenden Timer soll Siri melden,
+dass kein Notch-Pilot-Timer läuft. Wenn macOS die Aktion nicht anzeigt oder
+nicht ausführen kann, ist ein wiederholter Sprachbefehl kein Ersatz für
+die Prüfung der App-Registrierung und Signatur.
+
+Die lokal mit Apple Development signierte Testversion wurde mit Siri ohne
+laufenden Timer und mit laufendem Timer geprüft. Der Test mit laufendem Timer
+bestätigt die gesprochene Restzeit, nicht ihre sichtbare Anzeige unmittelbar in
+der macOS-Menüleiste. Die ältere Alpha-DMG wurde damit nicht geprüft.
 
 Für den Fokus-Timer füge stattdessen **Fokus 25/5 starten** hinzu. Ein laufender
 oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion meldet die Zeit
@@ -258,6 +268,7 @@ der älteren Alpha-DMG enthalten.
 - [Apple: Einen Kurzbefehl erstellen](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
 - [Apple: App-Aktionen für macOS](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts)
 - [Apple: Kurzbefehle mit Siri ausführen](https://support.apple.com/en-mide/guide/shortcuts-mac/apd07c25bb38/mac)
+- [Apple: Ausgabe eines Kurzbefehls festlegen](https://support.apple.com/de-de/guide/shortcuts-mac/apda9578f70f/mac)
 
 Das Projekt übernimmt keinen Code anderer Notch-Apps. Für das Entpacken
 der DWD-Wetterarchive verwendet es ZIPFoundation als fest versioniertes

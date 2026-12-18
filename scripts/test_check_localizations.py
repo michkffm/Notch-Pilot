@@ -231,6 +231,12 @@ class TimerIntentCoverageTests(unittest.TestCase):
             "Noch %lld Minuten und %lld Sekunden.",
         )))
 
+    def test_remaining_time_result_text_must_be_in_the_catalog(self):
+        source = r'return restTimeResult("Noch \(seconds) Sekunden.")'
+        self.assertEqual(1, self.check_sample(source, ("Noch %lld Sekunden.",)))
+        with self.assertRaisesRegex(ValueError, "Noch %lld Sekunden"):
+            self.check_sample(source, ())
+
     def test_absent_response_key_reports_the_missing_catalog_row(self):
         with self.assertRaisesRegex(ValueError, "Pausiert"):
             self.check_sample('return .result(dialog: "Pausiert")', ("Minuten",))

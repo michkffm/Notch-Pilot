@@ -60,13 +60,12 @@ private struct TimerMenuLabel: View {
     let time: PilotTimeModel
 
     var body: some View {
-        if time.timerDeadline != nil {
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Label(TimingDisplay.clockText(time.timerRemaining, roundUp: true), systemImage: "timer")
-                    .monospacedDigit()
-                    .accessibilityLabel("Notch-Pilot: Timer läuft")
-                    .accessibilityValue(TimingDisplay.clockText(time.timerRemaining, roundUp: true))
-            }
+        if let remaining = time.menuBarRemainingSeconds {
+            let text = TimingDisplay.clockText(.seconds(remaining))
+            Label(text, systemImage: "timer")
+                .monospacedDigit()
+                .accessibilityLabel("Notch-Pilot: Timer läuft")
+                .accessibilityValue(text)
         } else if time.timerPaused {
             Label(TimingDisplay.clockText(time.timerRemaining, roundUp: true), systemImage: "pause.circle")
                 .monospacedDigit()
