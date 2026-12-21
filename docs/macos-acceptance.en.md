@@ -53,6 +53,21 @@ test disk images remain open.
 A successful runner build, checksum, or launch from a copy without quarantine
 does not pass the browser-download check.
 
+### Check the menu bar item separately
+
+1. Launch only the reviewed test copy without launch arguments. On the main
+   display, first check whether the idle icon is visible. If it is, start a
+   short test timer and check the remaining-time display separately.
+2. If no icon is visible, check keyboard access separately. Use
+   [Control-F8 or Fn-Control-F8](https://support.apple.com/en-us/102650#accessibility)
+   to first confirm focus on a known status menu. Only if that works, look
+   for the Notch-Pilot item and check whether it opens the app's panel. If
+   the control check fails or focus cannot be observed, record the keyboard
+   check as inconclusive. Do not change system settings.
+3. Record the timer window after reopening the running test app in Finder
+   separately. A working Finder timer or a panel opened by keyboard does
+   not prove the menu bar icon was visible.
+
 ## 2. Finder and the file shelf
 
 1. Use two disposable files with identical names, for example `One/Note.txt`

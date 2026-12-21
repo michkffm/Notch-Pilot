@@ -58,6 +58,22 @@ Testfenster oder Test-Images offen geblieben sind.
 Ein erfolgreicher Cloud-Build, eine passende Prüfsumme oder der Start einer
 Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
 
+### Menüleistensymbol getrennt prüfen
+
+1. Starte nur die geprüfte Testkopie ohne Startargumente. Prüfe auf dem
+   Hauptbildschirm zuerst das Symbol im Leerlauf. Falls es sichtbar ist,
+   starte einen kurzen Testtimer und prüfe die Anzeige der Restzeit getrennt.
+2. Ist kein Symbol sichtbar, prüfe die Tastaturbedienung separat. Mit
+   [Ctrl+F8 oder Fn+Ctrl+F8](https://support.apple.com/de-de/102650#accessibility)
+   zuerst den Fokus auf einem bekannten Statusmenü nachweisen. Nur wenn das
+   klappt, nach dem Notch-Pilot-Eintrag suchen und prüfen, ob sich sein Fenster
+   öffnen lässt. Wenn die Kontrolle nicht klappt oder der Fokus nicht
+   beobachtbar ist, ist der Tastaturtest nicht auswertbar. Keine
+   Systemeinstellungen ändern.
+3. Das Timerfenster nach erneutem Öffnen der laufenden Test-App im Finder
+   separat erfassen. Ein bedienbarer Finder-Timer oder ein per Tastatur
+   geöffnetes Fenster beweist nicht, dass das Menüleistensymbol sichtbar war.
+
 ## 2. Finder und Dateiablage
 
 1. Verwende zwei eigens angelegte Dateien gleichen Namens, etwa
