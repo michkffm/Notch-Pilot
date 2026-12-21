@@ -28,6 +28,18 @@ endet die Runde ohne weitere Pause. Ein laufender oder pausierter Timer
 muss zuerst beendet werden. Pause, Fortsetzen und Abbrechen steuern die
 aktuelle Sitzung über dieselben Bedienelemente.
 
+## Timer über den Finder öffnen
+
+Wenn das Symbol in der Menüleiste nicht sichtbar ist, öffnen Sie die App im
+Finder. Läuft Notch-Pilot bereits, reicht ein Doppelklick auf dieselbe App,
+um das kleine Timer-Fenster zu öffnen. Falls der erste Doppelklick nur die
+App startet, doppelklicken Sie erneut. Das Schließen des Timer-Fensters
+setzt einen laufenden oder pausierten Timer nicht zurück. Der Timer endet
+vorzeitig nur über **Abbrechen** oder wenn Sie die App beenden.
+
+Das Timer-Fenster ist ein Ersatzweg zum Timer, kein Ersatz für die
+Menüleiste oder das vollständige Dashboard.
+
 ## Screenshots
 
 Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. Die Akkuanzeige zeigt einen simulierten Ladestand.

@@ -10,7 +10,72 @@ private enum PilotWindow {
     static let dashboard = "pilot.dashboard"
 }
 
+/// Provide the timer independently from the status item's visibility and scene environment.
+@MainActor
+private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
+    private var fallbackWindow: NSWindow?
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        guard sender.isRunning, !hasVisibleWindows else { return true }
+        let window: NSWindow
+        if let existing = fallbackWindow {
+            window = existing
+        } else {
+            let view = PilotFallbackTimer(time: .shared)
+            window = NSWindow(contentViewController: NSHostingController(rootView: view))
+            window.title = "Notch-Pilot Timer"
+            window.isReleasedWhenClosed = false
+            window.isRestorable = false
+            window.center()
+            fallbackWindow = window
+        }
+        sender.activate()
+        window.makeKeyAndOrderFront(nil)
+        return false
+    }
+}
+
+private struct PilotFallbackTimer: View {
+    let time: PilotTimeModel
+    @AppStorage("pilotLanguage") private var language = "de"
+    @AppStorage("appearance") private var appearance = "system"
+
+    private var scheme: ColorScheme? {
+        appearance == "dark" ? .dark : appearance == "light" ? .light : nil
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("Timer").font(.headline)
+            let remaining = time.menuBarRemainingSeconds.map { Duration.seconds($0) } ?? time.timerRemaining
+            Text(TimingDisplay.clockText(remaining, roundUp: true))
+                .font(.system(size: 44, weight: .semibold, design: .monospaced))
+                .accessibilityLabel("Restzeit")
+                .accessibilityValue(TimingDisplay.clockText(remaining, roundUp: true))
+            HStack {
+                if time.canStartNewTimer {
+                    ForEach([1, 5, 15, 25], id: \.self) { preset in
+                        Button("\(preset) min") { _ = time.startTimer(minutes: preset) }
+                    }
+                } else {
+                    if time.timerPaused {
+                        Button("Fortsetzen") { _ = time.resumeTimer() }
+                    } else {
+                        Button("Pause") { _ = time.pauseTimer() }
+                    }
+                    Button("Abbrechen") { _ = time.cancelTimer() }
+                }
+            }
+        }
+        .padding(24)
+        .frame(minWidth: 330)
+        .environment(\.locale, Locale(identifier: language))
+        .preferredColorScheme(scheme)
+    }
+}
+
 @main struct NotchPilotApp: App {
+    @NSApplicationDelegateAdaptor(PilotReopenDelegate.self) private var reopenDelegate
     @AppStorage("pilotLanguage") private var language = "de"
     private let launchDestination = LaunchDestination(arguments: ProcessInfo.processInfo.arguments.dropFirst())
 
