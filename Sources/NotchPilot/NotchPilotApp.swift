@@ -14,6 +14,23 @@ private enum PilotWindow {
 @MainActor
 private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
     private var fallbackWindow: NSWindow?
+    private var fallbackShelfWindow: NSWindow?
+
+    private func showFallbackShelf() {
+        let window: NSWindow
+        if let existing = fallbackShelfWindow {
+            window = existing
+        } else {
+            window = NSWindow(contentViewController: NSHostingController(rootView: PilotFallbackShelf()))
+            window.title = String(localized: "Dateiablage")
+            window.isReleasedWhenClosed = false
+            window.isRestorable = false
+            window.center()
+            fallbackShelfWindow = window
+        }
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         guard sender.isRunning, !hasVisibleWindows else { return true }
@@ -21,7 +38,9 @@ private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
         if let existing = fallbackWindow {
             window = existing
         } else {
-            let view = PilotFallbackTimer(time: .shared)
+            let view = PilotFallbackTimer(time: .shared) { [weak self] in
+                self?.showFallbackShelf()
+            }
             window = NSWindow(contentViewController: NSHostingController(rootView: view))
             window.title = "Notch-Pilot Timer"
             window.isReleasedWhenClosed = false
@@ -37,6 +56,7 @@ private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
 
 private struct PilotFallbackTimer: View {
     let time: PilotTimeModel
+    let openShelf: () -> Void
     @AppStorage("pilotLanguage") private var language = "de"
     @AppStorage("appearance") private var appearance = "system"
 
@@ -66,11 +86,25 @@ private struct PilotFallbackTimer: View {
                     Button("Abbrechen") { _ = time.cancelTimer() }
                 }
             }
+            Button("Dateiablage", systemImage: "tray", action: openShelf)
         }
         .padding(24)
         .frame(minWidth: 330)
         .environment(\.locale, Locale(identifier: language))
         .preferredColorScheme(scheme)
+    }
+}
+
+private struct PilotFallbackShelf: View {
+    @AppStorage("pilotLanguage") private var language = "de"
+    @AppStorage("appearance") private var appearance = "system"
+
+    var body: some View {
+        FileShelfPanel(standalone: true, close: {})
+            .padding(14)
+            .frame(minWidth: 330)
+            .environment(\.locale, Locale(identifier: language))
+            .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
     }
 }
 
