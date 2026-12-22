@@ -73,8 +73,11 @@ does not pass the browser-download check.
 1. Use two disposable files with identical names, for example `One/Note.txt`
    and `Two/Note.txt`, and one empty folder. Give the files different synthetic
    contents. Open **File Shelf**; on macOS 15 and later, open its separate window
-   before switching to Finder. Without the menu bar icon: quit only a running
-   test instance, then launch the test build with
+   before switching to Finder. Without the menu bar icon, reopen the same
+   running test app in Finder while none of its windows are visible. In
+   **Notch-Pilot Timer**, click **File Shelf** and check that a separate shelf
+   window opens. For the separate `--file-shelf` launch check, quit only the
+   test instance and launch the test build with
    `open -a "/path/to/Notch-Pilot.app" --args --file-shelf`. On macOS 15
    or later, the shelf window should open directly. Without the argument,
    the app should still start in the menu bar only. If another instance is

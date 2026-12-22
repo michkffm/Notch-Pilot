@@ -11,8 +11,9 @@ in einem festen Intervall abzufragen.
 Der Timer bietet 1-, 5-, 15- und 25-Minuten-Direktstarts, eigene Minuten und
 Sekunden, Pause/Fortsetzen und orangefarbene Striche für die bereits
 verstrichene Zeit. Die Stoppuhr kombiniert große Ziffern mit einer
-Sekundenmarke, einer farbigen Rundenliste und einem Vergleichsbalken. Bei aktivem Timer zeigt die Menüleiste die
-Restzeit separat an; im Leerlauf bleibt sie bei einem einzelnen Symbol.
+Sekundenmarke, einer farbigen Rundenliste und einem Vergleichsbalken. Bei sichtbarem
+Menüleistensymbol ist eine separate Restzeitanzeige für aktive Timer vorgesehen.
+Die Sichtbarkeit des Symbols und der Restzeit ist im aktuellen Praxistest noch offen.
 
 Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
 solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
@@ -28,17 +29,24 @@ endet die Runde ohne weitere Pause. Ein laufender oder pausierter Timer
 muss zuerst beendet werden. Pause, Fortsetzen und Abbrechen steuern die
 aktuelle Sitzung über dieselben Bedienelemente.
 
-## Timer über den Finder öffnen
+## Timer, Dateiablage und Dashboard über den Finder öffnen
 
-Wenn das Symbol in der Menüleiste nicht sichtbar ist, öffnen Sie die App im
-Finder. Läuft Notch-Pilot bereits, reicht ein Doppelklick auf dieselbe App,
-um das kleine Timer-Fenster zu öffnen. Falls der erste Doppelklick nur die
-App startet, doppelklicken Sie erneut. Das Schließen des Timer-Fensters
-setzt einen laufenden oder pausierten Timer nicht zurück. Der Timer endet
-vorzeitig nur über **Abbrechen** oder wenn Sie die App beenden.
+Wenn das Menüleistensymbol nicht sichtbar ist, öffnen Sie die App im Finder.
+Der normale erste Start öffnet weder das Timer- noch das Ablagefenster.
+Läuft Notch-Pilot bereits und sind keine seiner Fenster sichtbar, öffnen Sie
+dieselbe App im Finder erneut. Das kleine Timer-Fenster erscheint; über
+**Dateiablage** öffnen Sie darin ein separates Ablagefenster. Ab macOS 15
+öffnet der Eintrag **Fenster → Notch-Pilot** das vollständige Dashboard.
+Das Schließen des Timer-Fensters setzt einen laufenden oder pausierten Timer
+nicht zurück. Der Timer endet vorzeitig nur über **Abbrechen** oder wenn Sie
+die App beenden.
 
-Das Timer-Fenster ist ein Ersatzweg zum Timer, kein Ersatz für die
-Menüleiste oder das vollständige Dashboard.
+Der Finder-Zugang ersetzt das Menüleistensymbol nicht. Im macOS-Praxistest
+vom 22. Dezember 2026 war das Symbol trotz laufendem Timer nicht sichtbar.
+Eine Testdatei konnte aus dem Finder in die Ablage gezogen und unverändert
+zurückkopiert werden. Spotify ließ sich starten, pausieren und fortsetzen;
+die Rückmeldung zum Wiedergabestatus in Notch-Pilot blieb unbestätigt.
+Diese Ergebnisse betreffen den Quellstand `915f7a3`, nicht die ältere Alpha-DMG.
 
 ## Screenshots
 

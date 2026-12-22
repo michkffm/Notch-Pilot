@@ -4,16 +4,22 @@
 
 Notch-Pilot is a native Swift and SwiftUI utility for the macOS menu bar. It brings together a countdown timer, a stopwatch with lap times, and battery status. It opens in the menu bar by default. On a primary display with a detected camera housing, **Settings → Show notch preview** briefly shows a compact preview directly below it. The preview does not intercept clicks and closes after six seconds or when the display configuration or Space changes. Hover activation is not implemented.
 
-## Open the timer from Finder
+## Open the timer, file shelf and dashboard from Finder
 
-If the menu bar icon is not visible, open the app in Finder. When
-Notch-Pilot is already running, double-click the same app to show the
-compact timer window. If the first double-click only launches the app,
-double-click again. Closing the timer window does not reset a running
+If the menu bar icon is not visible, open the app in Finder. A normal cold
+launch opens neither the timer nor the shelf window. When Notch-Pilot is
+already running and none of its windows are visible, reopen the same app
+in Finder to show the compact timer window. Click **File Shelf** in that
+window to open the separate shelf. On macOS 15 or later, **Window → Notch-Pilot**
+opens the full dashboard. Closing the timer window does not reset a running
 or paused timer. Use **Cancel** or quit the app to stop it early.
 
-This gives you access to the timer without replacing the menu bar item
-or the full dashboard.
+This Finder route does not replace the menu bar item. During the macOS test
+on 22 December 2026, the icon was not visible despite a running timer.
+A test file could be dragged from Finder to the shelf and copied back with
+its original contents intact. Spotify start, pause and resume worked, but
+Notch-Pilot could not confirm the reported playback state. These results
+refer to source revision `915f7a3`, not the older Alpha DMG.
 
 ## Screenshots
 

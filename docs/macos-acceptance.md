@@ -80,7 +80,11 @@ Kopie ohne Quarantäne ersetzen den Test des Browserdownloads nicht.
    `Eins/Notiz.txt` und `Zwei/Notiz.txt`, mit unterschiedlichen Beispielinhalten
    sowie einen leeren Testordner. Öffne die **Dateiablage**. Ab macOS 15 öffne
    vor dem Wechsel zum Finder das separate Ablagefenster. Ohne Menüleistensymbol:
-   Beende nur eine laufende Testinstanz und starte den Testbuild mit
+   Öffne dieselbe laufende Test-App im Finder erneut, während keine ihrer
+   Fenster sichtbar sind. Klicke im Fenster **Notch-Pilot Timer** auf
+   **Dateiablage**. Prüfe, dass ein separates Ablagefenster sichtbar wird.
+   Für den separaten Starttest mit `--file-shelf` beende nur die Testinstanz
+   und starte den Testbuild mit
    `open -a "/Pfad/zu/Notch-Pilot.app" --args --file-shelf`. Ab macOS 15
    soll das Ablagefenster direkt erscheinen. Ohne den Parameter soll der
    Start unverändert nur das Menüleistensymbol anzeigen. Läuft eine andere
