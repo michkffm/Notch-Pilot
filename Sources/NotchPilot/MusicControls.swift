@@ -138,7 +138,7 @@ private enum DesktopMusic {
         func playbackState(timeout: TimeInterval) -> UInt32? {
             guard isRunning(processID, source: source),
                   let state = try? property(0x70506C53, target: target, timeout: timeout), // 'pPlS'
-                  state.descriptorType == 0x6E756D else { return nil } // 'enum'
+                  state.descriptorType == MusicPlayerState.enumerationDescriptorType else { return nil } // 'enum'
             return state.enumCodeValue
         }
         let before = command == .playPause ? playbackState(timeout: 0.4) : nil

@@ -2,6 +2,37 @@ import XCTest
 @testable import PilotCore
 
 final class MusicPlaybackTests: XCTestCase {
+    func testPlayerStateAcceptsNativeEnumeratedDescriptorType() {
+        let descriptor = NSAppleEventDescriptor(enumCode: MusicPlayerState.playing.rawValue)
+        XCTAssertEqual(MusicPlayerState.enumerationDescriptorType, descriptor.descriptorType)
+        XCTAssertEqual(descriptor.enumCodeValue, MusicPlayerState.playing.rawValue)
+        XCTAssertNotEqual(MusicPlayerState.enumerationDescriptorType, NSAppleEventDescriptor(int32: 1).descriptorType)
+    }
+
+    func testToggleRetriesMissingAndUnrecognizedPostCommandStates() {
+        let playing = MusicPlayerState.playing.rawValue
+        let paused = MusicPlayerState.paused.rawValue
+        var replies: [UInt32?] = [nil, 0, playing, paused]
+        var waits = 0
+        let code = MusicPlayerState.confirmedToggleState(before: playing,
+            read: { replies.removeFirst() }, wait: { waits += 1 })
+        XCTAssertEqual(code, paused)
+        XCTAssertTrue(replies.isEmpty)
+        XCTAssertEqual(waits, 3)
+    }
+
+    func testToggleBoundsRetriesWhenAllPostCommandStatesAreMissing() {
+        let playing = MusicPlayerState.playing.rawValue
+        var reads = 0
+        var waits = 0
+        let code = MusicPlayerState.confirmedToggleState(before: playing,
+            read: { reads += 1; return nil }, wait: { waits += 1 })
+        XCTAssertNil(code)
+        XCTAssertEqual(reads, 4)
+        XCTAssertEqual(waits, 3)
+        XCTAssertEqual(MusicPlayerState.outcomeWithoutTrack(for: .playPause, stateCode: code), .sent)
+    }
+
     func testToggleConfirmsDelayedPauseWithoutReportingTheOldPlayingState() {
         let playing = MusicPlayerState.playing.rawValue
         let paused = MusicPlayerState.paused.rawValue

@@ -59,6 +59,8 @@ public enum MusicOutcome: Equatable, Sendable {
 
 /// States declared by the supported players' Apple Event scripting dictionaries.
 public enum MusicPlayerState: UInt32, Sendable {
+    public static let enumerationDescriptorType: UInt32 = 0x656E756D // 'enum'
+
     case playing = 0x6B505350 // 'kPSP'
     case paused = 0x6B505370 // 'kPSp'
     case stopped = 0x6B505353 // 'kPSS'
@@ -71,7 +73,7 @@ public enum MusicPlayerState: UInt32, Sendable {
         guard let before, Self(rawValue: before) != nil else { return nil }
         for attempt in 0..<4 {
             if attempt != 0 { wait() }
-            guard let state = read(), Self(rawValue: state) != nil else { return nil }
+            guard let state = read(), Self(rawValue: state) != nil else { continue }
             if state != before { return state }
         }
         return nil
