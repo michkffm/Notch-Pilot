@@ -202,6 +202,23 @@ display settings do not need to change.
 Placement and timed dismissal can be tested separately. The gear-menu route
 is verified only once step 2 passes in the complete app.
 
+### Check the live countdown separately
+
+1. Start a short test timer and select **Show timer at the notch** in the
+   Finder timer window or the dashboard settings menu. The display should
+   appear below the notch and show the actual time remaining.
+2. Close only the timer window and observe for at least ten seconds: the
+   display should stay visible and continue counting down.
+3. Reopen the same app in Finder while only the display is visible. Check
+   pause and resume, including the displayed state.
+4. Choose **Hide notch display** and confirm it disappears. Show it again,
+   then cancel the timer; it should disappear again. Separately check the
+   expiry of a short timer. If another Space or primary display is already
+   available, check that change separately without changing system settings.
+
+A visible live countdown does not verify the native menu bar item. Record
+individual visual and interaction checks separately.
+
 On macOS 15 or later, you can also start the same dashboard in a regular
 window with `open -a "/path/to/Notch-Pilot.app" --args --dashboard`. First quit
 only a running test instance. If another instance is running, skip this launch

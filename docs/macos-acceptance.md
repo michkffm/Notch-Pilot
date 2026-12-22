@@ -221,6 +221,24 @@ Die Platzierung und das automatische Schließen lassen sich separat prüfen.
 Erst wenn Schritt 2 in der vollständigen App gelingt, ist auch der Weg über
 das Zahnradmenü abgenommen.
 
+### Live-Countdown getrennt prüfen
+
+1. Einen kurzen Testtimer starten und im Finder-Timerfenster oder im Zahnradmenü
+   des Dashboards **Timer an der Notch anzeigen** wählen. Die Anzeige soll unter
+   der Notch erscheinen und die aktuelle Restzeit zeigen.
+2. Nur das Timerfenster schließen und mindestens zehn Sekunden beobachten:
+   die Anzeige soll sichtbar bleiben und mit der tatsächlichen Restzeit weiterlaufen.
+3. Dieselbe App im Finder erneut öffnen, während nur die Anzeige sichtbar ist.
+   Pause und Fortsetzen prüfen; die Anzeige soll den passenden Zustand zeigen.
+4. **Notch-Anzeige ausblenden** wählen und das Verschwinden prüfen. Wieder
+   einblenden, dann den Timer abbrechen; die Anzeige soll erneut verschwinden.
+   Separat den Ablauf eines kurzen Timers prüfen. Falls bereits ein zweiter
+   Schreibtisch oder ein anderer Hauptbildschirm verfügbar ist, den Wechsel
+   getrennt prüfen, ohne die Systemeinstellungen zu ändern.
+
+Ein sichtbarer Live-Countdown bestätigt nicht das native Menüleistensymbol.
+Die einzelnen Sicht- und Bedienprüfungen getrennt protokollieren.
+
 Alternativ kannst du ab macOS 15 das unveränderte Dashboard per
 `open -a "/Pfad/zu/Notch-Pilot.app" --args --dashboard` als normales Fenster
 starten. Beende vorher nur eine laufende Testinstanz. Läuft eine andere

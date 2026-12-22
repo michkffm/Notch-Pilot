@@ -4,6 +4,13 @@
 
 Notch-Pilot is a native Swift and SwiftUI utility for the macOS menu bar. It brings together a countdown timer, a stopwatch with lap times, and battery status. It opens in the menu bar by default. On a primary display with a detected camera housing, **Settings → Show notch preview** briefly shows a compact preview directly below it. The preview does not intercept clicks and closes after six seconds or when the display configuration or Space changes. Hover activation is not implemented.
 
+For a running or paused timer, choose **Show timer at the notch** in the
+Finder timer window or the dashboard settings menu. This optional live
+display remains visible when the timer window is closed. **Hide notch display**
+closes it; the app also dismisses it when the timer is cancelled or finishes,
+or the display configuration or Space changes. It is not a native menu bar
+item and does not appear automatically at launch.
+
 ## Open the timer, file shelf and dashboard from Finder
 
 If the menu bar icon is not visible, open the app in Finder. A normal cold
@@ -17,9 +24,17 @@ or paused timer. Use **Cancel** or quit the app to stop it early.
 This Finder route does not replace the menu bar item. During the macOS test
 on 22 December 2026, the icon was not visible despite a running timer.
 A test file could be dragged from Finder to the shelf and copied back with
-its original contents intact. Spotify start, pause and resume worked, but
-Notch-Pilot could not confirm the reported playback state. These results
-refer to source revision `915f7a3`, not the older Alpha DMG.
+its original contents intact (`915f7a3`). Spotify start, pause, resume and
+the corresponding playback status were verified on a Mac with `f3d4021`.
+With source revision `b34bef4`, the live countdown visibly continued below
+the notch after the timer window closed. Pause, resume, hide and cancel
+were exercised; disappearance of the display was not separately visually
+confirmed afterwards.
+
+[macOS checks for `b34bef4`](https://github.com/michkffm/Notch-Pilot/actions/runs/51124457545):
+128 automated tests passed; the Release build and local test DMG were built,
+with the image mounted, verified and ejected. This was not notarization or
+a new download release. These results do not apply to the older Alpha DMG.
 
 ## Screenshots
 

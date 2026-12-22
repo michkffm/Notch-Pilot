@@ -23,6 +23,14 @@ eine kompakte Vorschau direkt darunter. Sie fängt keine Mausklicks ab und
 schließt sich nach sechs Sekunden oder bei einem Bildschirm- oder
 Schreibtischwechsel. Es gibt noch keine Aktivierung per Mauszeiger.
 
+Für einen laufenden oder pausierten Timer steht außerdem **Timer an der Notch
+anzeigen** im Finder-Timerfenster oder im Zahnradmenü des Dashboards zur
+Verfügung. Diese optionale Live-Anzeige bleibt beim Schließen des Timerfensters
+sichtbar. Über **Notch-Anzeige ausblenden** lässt sie sich schließen; die
+App schließt sie außerdem beim Abbruch oder Ablauf des Timers sowie bei einem
+Bildschirm- oder Schreibtischwechsel. Sie ist kein natives Menüleistensymbol
+und erscheint nicht automatisch beim App-Start.
+
 Im **Timer**-Tab startet **Fokus 25/5 starten** vier Fokusphasen von je
 25 Minuten mit drei Pausen von je 5 Minuten. Nach der vierten Fokusphase
 endet die Runde ohne weitere Pause. Ein laufender oder pausierter Timer
@@ -44,9 +52,17 @@ die App beenden.
 Der Finder-Zugang ersetzt das Menüleistensymbol nicht. Im macOS-Praxistest
 vom 22. Dezember 2026 war das Symbol trotz laufendem Timer nicht sichtbar.
 Eine Testdatei konnte aus dem Finder in die Ablage gezogen und unverändert
-zurückkopiert werden. Spotify ließ sich starten, pausieren und fortsetzen;
-die Rückmeldung zum Wiedergabestatus in Notch-Pilot blieb unbestätigt.
-Diese Ergebnisse betreffen den Quellstand `915f7a3`, nicht die ältere Alpha-DMG.
+zurückkopiert werden (`915f7a3`). Spotify-Start, Pause, Fortsetzen und die
+zugehörige Statusanzeige wurden mit `f3d4021` praktisch bestätigt. Mit dem
+Quellstand `b34bef4` lief der Live-Countdown sichtbar unter der Notch weiter,
+auch nachdem das Timerfenster geschlossen wurde. Pause, Fortsetzen,
+Ausblenden und Abbrechen wurden bedient; das anschließende Verschwinden der
+Anzeige wurde nicht gesondert visuell bestätigt.
+
+[macOS-Prüflauf für `b34bef4`](https://github.com/michkffm/Notch-Pilot/actions/runs/51124457545):
+128 automatisierte Tests bestanden, Release-Build und lokale Test-DMG
+erstellt, eingebunden, geprüft und ausgeworfen. Der Test-DMG-Lauf ist keine Notarisierung und veröffentlicht
+keinen neuen Download. Diese Ergebnisse gelten nicht für die ältere Alpha-DMG.
 
 ## Screenshots
 
