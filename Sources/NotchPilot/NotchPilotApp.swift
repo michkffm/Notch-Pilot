@@ -33,7 +33,11 @@ private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        guard sender.isRunning, !hasVisibleWindows else { return true }
+        guard sender.isRunning else { return true }
+        // The passive overlay alone must not prevent reopening the control window.
+        if hasVisibleWindows && sender.windows.contains(where: {
+            $0.isVisible && !CompactNotchPreview.shared.owns($0)
+        }) { return true }
         let window: NSWindow
         if let existing = fallbackWindow {
             window = existing
@@ -59,6 +63,7 @@ private struct PilotFallbackTimer: View {
     let openShelf: () -> Void
     @AppStorage("pilotLanguage") private var language = "de"
     @AppStorage("appearance") private var appearance = "system"
+    @State private var notchPreviewUnavailable = false
 
     private var scheme: ColorScheme? {
         appearance == "dark" ? .dark : appearance == "light" ? .light : nil
@@ -85,6 +90,20 @@ private struct PilotFallbackTimer: View {
                     }
                     Button("Abbrechen") { _ = time.cancelTimer() }
                 }
+            }
+            if NotchGeometry.supportsLiveCountdown(time.timerStatus) {
+                Button("Timer an der Notch anzeigen") {
+                    notchPreviewUnavailable = !CompactNotchPreview.shared.show(
+                        time: time, locale: Locale(identifier: language), live: true)
+                }
+                Button("Notch-Anzeige ausblenden") {
+                    CompactNotchPreview.shared.hide()
+                    notchPreviewUnavailable = false
+                }
+            }
+            if notchPreviewUnavailable {
+                Text("Auf dem Hauptbildschirm steht keine Notch-Vorschau zur Verfügung.")
+                    .font(.caption)
             }
             Button("Dateiablage", systemImage: "tray", action: openShelf)
         }
@@ -180,14 +199,17 @@ private struct TimerMenuLabel: View {
     }
 }
 
-/// A short, passive preview. Only created from an explicit menu action.
+/// A passive preview or optional live countdown. Only shown by explicit user action.
 @MainActor
 private final class CompactNotchPreview: NSObject {
     static let shared = CompactNotchPreview()
     private var panel: NSPanel?
     private var dismissal: Task<Void, Never>?
 
-    func show(time: PilotTimeModel, locale: Locale) -> Bool {
+    func owns(_ window: NSWindow) -> Bool { panel === window }
+
+    func show(time: PilotTimeModel, locale: Locale, live: Bool = false) -> Bool {
+        guard !live || NotchGeometry.supportsLiveCountdown(time.timerStatus) else { return false }
         hide()
         // Do not reach onto another screen when the primary display has no housing.
         guard let screen = NSScreen.screens.first,
@@ -203,6 +225,7 @@ private final class CompactNotchPreview: NSObject {
         preview.backgroundColor = .clear
         preview.hasShadow = true
         preview.ignoresMouseEvents = true
+        if live { preview.hidesOnDeactivate = false }
         preview.level = .floating
         preview.collectionBehavior = [.transient, .ignoresCycle]
         preview.animationBehavior = .none
@@ -214,6 +237,11 @@ private final class CompactNotchPreview: NSObject {
                 .padding(.horizontal, 10)
                 .frame(width: frame.width, height: frame.height)
                 .background(.black, in: RoundedRectangle(cornerRadius: 13))
+                .onChange(of: time.timerStatus) { [weak self, weak preview] _, status in
+                    guard live, let self, let preview, self.owns(preview),
+                          !NotchGeometry.supportsLiveCountdown(status) else { return }
+                    self.hide()
+                }
         )
         preview.setFrame(frame, display: false)
         panel = preview
@@ -226,9 +254,11 @@ private final class CompactNotchPreview: NSObject {
             name: NSWorkspace.activeSpaceDidChangeNotification, object: nil
         )
         preview.orderFrontRegardless()
-        dismissal = Task { @MainActor [weak self] in
-            do { try await Task.sleep(for: .seconds(6)) } catch { return }
-            self?.hide()
+        if !live {
+            dismissal = Task { @MainActor [weak self] in
+                do { try await Task.sleep(for: .seconds(6)) } catch { return }
+                self?.hide()
+            }
         }
         return true
     }
@@ -237,7 +267,7 @@ private final class CompactNotchPreview: NSObject {
         hide()
     }
 
-    private func hide() {
+    func hide() {
         dismissal?.cancel()
         dismissal = nil
         guard let panel else { return }
@@ -270,8 +300,11 @@ private struct CompactNotchTimerStatus: View {
                 Text("Timer")
                 switch time.timerStatus {
                 case .idle: EmptyView()
-                case .running: Text("Läuft")
-                case .paused: Text("Pausiert")
+                case .running:
+                    let remaining = time.menuBarRemainingSeconds.map { Duration.seconds($0) } ?? time.timerRemaining
+                    Text(TimingDisplay.clockText(remaining, roundUp: true)).monospacedDigit()
+                case .paused:
+                    Text(TimingDisplay.clockText(time.timerRemaining, roundUp: true)).monospacedDigit()
                 case .finished: Text("Fertig")
                 }
             }
@@ -572,6 +605,16 @@ struct PilotPanel: View {
                     notchPreviewUnavailable = !CompactNotchPreview.shared.show(time: time, locale: locale)
                 } label: {
                     Label("Notch-Vorschau anzeigen", systemImage: "macbook")
+                }
+                Button {
+                    notchPreviewUnavailable = !CompactNotchPreview.shared.show(time: time, locale: locale, live: true)
+                } label: {
+                    Label("Timer an der Notch anzeigen", systemImage: "timer")
+                }
+                .disabled(!NotchGeometry.supportsLiveCountdown(time.timerStatus))
+                Button("Notch-Anzeige ausblenden") {
+                    CompactNotchPreview.shared.hide()
+                    notchPreviewUnavailable = false
                 }
                 Button("Farben & Hinweise") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAudio = false; editingAppearance = true }
                 Button("Töne & Ansagen") { showingSystemVolume = false; showingAgenda = false; showingFileShelf = false; editingAppearance = false; editingAudio = true }

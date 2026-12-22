@@ -5,6 +5,13 @@ import CoreGraphics
 @testable import PilotCore
 
 final class NotchGeometryTests: XCTestCase {
+    func testLiveCountdownOnlySupportsRunningAndPausedTimers() {
+        XCTAssertFalse(NotchGeometry.supportsLiveCountdown(.idle))
+        XCTAssertTrue(NotchGeometry.supportsLiveCountdown(.running))
+        XCTAssertTrue(NotchGeometry.supportsLiveCountdown(.paused))
+        XCTAssertFalse(NotchGeometry.supportsLiveCountdown(.finished))
+    }
+
     func testHousingUsesMeasuredGapInGlobalScreenCoordinates() {
         let screen = CGRect(x: -1512, y: 120, width: 1512, height: 982)
         let left = CGRect(x: -1512, y: 1064, width: 650, height: 38)

@@ -5,6 +5,11 @@ import CoreGraphics
 
 /// Geometry in global AppKit screen coordinates (points, y increasing upward).
 public enum NotchGeometry {
+    /// The optional live overlay stays up during running or paused timers only.
+    public static func supportsLiveCountdown(_ status: TimeControls.TimerStatus) -> Bool {
+        status == .running || status == .paused
+    }
+
     /// The gap between the unobscured top-left and top-right screen areas.
     /// Returns nil rather than estimating a housing on unsupported or inconsistent displays.
     public static func housing(
