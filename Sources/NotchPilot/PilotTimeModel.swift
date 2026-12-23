@@ -19,6 +19,8 @@ final class PilotTimeModel {
     @ObservationIgnored private var timerWake: Task<Void, Never>?
     @ObservationIgnored private var cueWake: Task<Void, Never>?
     @ObservationIgnored private var menuBarWake: Task<Void, Never>?
+    // Notch overlay lifetime must not depend on a visible SwiftUI scene.
+    @ObservationIgnored var onTimerSessionEnded: (() -> Void)?
     private(set) var menuBarRemainingSeconds: Int?
     private var trainingPhases: [TrainingPlan.Phase] = []
     private var trainingIndex = 0
@@ -176,6 +178,7 @@ final class PilotTimeModel {
             trainingFinished = true
             if !trainingIsFocus { speakPhase(nil) }
         }
+        onTimerSessionEnded?()
         chimeIfEnabled()
     }
 
@@ -258,7 +261,9 @@ final class PilotTimeModel {
         intervalMode = nil
         trainingFinished = false
         PilotAudio.shared.silence()
-        return controls.cancelTimer(at: now)
+        let wasRunning = controls.cancelTimer(at: now)
+        onTimerSessionEnded?()
+        return wasRunning
     }
 
     @discardableResult

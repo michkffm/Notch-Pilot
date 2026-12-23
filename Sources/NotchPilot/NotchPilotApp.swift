@@ -205,6 +205,7 @@ private final class CompactNotchPreview: NSObject {
     static let shared = CompactNotchPreview()
     private var panel: NSPanel?
     private var dismissal: Task<Void, Never>?
+    private weak var liveTimeModel: PilotTimeModel?
 
     func owns(_ window: NSWindow) -> Bool { panel === window }
 
@@ -237,14 +238,16 @@ private final class CompactNotchPreview: NSObject {
                 .padding(.horizontal, 10)
                 .frame(width: frame.width, height: frame.height)
                 .background(.black, in: RoundedRectangle(cornerRadius: 13))
-                .onChange(of: time.timerStatus) { [weak self, weak preview] _, status in
-                    guard live, let self, let preview, self.owns(preview),
-                          !NotchGeometry.supportsLiveCountdown(status) else { return }
-                    self.hide()
-                }
         )
         preview.setFrame(frame, display: false)
         panel = preview
+        if live {
+            liveTimeModel = time
+            time.onTimerSessionEnded = { [weak self, weak preview] in
+                guard let self, let preview, self.owns(preview) else { return }
+                self.hide()
+            }
+        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(displayContextChanged(_:)),
             name: NSApplication.didChangeScreenParametersNotification, object: nil
@@ -270,6 +273,8 @@ private final class CompactNotchPreview: NSObject {
     func hide() {
         dismissal?.cancel()
         dismissal = nil
+        liveTimeModel?.onTimerSessionEnded = nil
+        liveTimeModel = nil
         guard let panel else { return }
         self.panel = nil
         NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
