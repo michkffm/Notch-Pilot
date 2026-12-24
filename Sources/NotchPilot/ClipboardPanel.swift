@@ -157,6 +157,7 @@ private final class ClipboardModel {
 
     func remove(_ ids: Set<UUID>) {
         history.remove(ids)
+        notice = nil
         persist()
     }
 

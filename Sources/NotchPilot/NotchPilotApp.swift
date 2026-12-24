@@ -169,6 +169,7 @@ private struct PilotFallbackTimer: View {
     let openDashboard: () -> Void
     @AppStorage("pilotLanguage") private var language = "de"
     @AppStorage("appearance") private var appearance = "system"
+    @AppStorage("lastTimerSeconds") private var lastTimerSeconds = 300
     @State private var notchPreviewUnavailable = false
 
     private var scheme: ColorScheme? {
@@ -178,15 +179,18 @@ private struct PilotFallbackTimer: View {
     var body: some View {
         VStack(spacing: 16) {
             Text("Timer").font(.headline)
-            let remaining = time.menuBarRemainingSeconds.map { Duration.seconds($0) } ?? time.timerRemaining
+            let remaining = time.timerStatus == .idle ? Duration.seconds(lastTimerSeconds)
+                : (time.menuBarRemainingSeconds.map { Duration.seconds($0) } ?? time.timerRemaining)
             Text(TimingDisplay.clockText(remaining, roundUp: true))
                 .font(.system(size: 44, weight: .semibold, design: .monospaced))
-                .accessibilityLabel("Restzeit")
+                .accessibilityLabel(time.timerStatus == .idle ? Text("Bereit") : Text("Restzeit"))
                 .accessibilityValue(TimingDisplay.clockText(remaining, roundUp: true))
             HStack {
                 if time.canStartNewTimer {
                     ForEach([1, 5, 15, 25], id: \.self) { preset in
-                        Button("\(preset) min") { _ = time.startTimer(minutes: preset) }
+                        Button("\(preset) min") {
+                            if time.startTimer(minutes: preset) { lastTimerSeconds = preset * 60 }
+                        }
                     }
                 } else {
                     if time.timerPaused {
