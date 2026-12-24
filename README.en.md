@@ -39,6 +39,8 @@ and in [GitHub Actions run 51590085566](https://github.com/michkffm/Notch-Pilot/
 The test DMG was mounted, verified and ejected in both environments. These
 checks do not establish notarization or first launch of a browser-downloaded DMG.
 
+Additional Mac checks on 24 December covered custom timer durations, stopwatch/CSV, a complete short HIIT session, Tabata controls, light/dark/system appearance, four languages and launching the screenshot toolbar. Calendar rendering and clipboard export used synthetic data. The readable privacy notices (`f00e072`) and synchronized Finder/dashboard duration and clipboard status correction (`1b29a0c`) passed practical checks. On `1b29a0c`, all 128 local tests, Release build and DMG checks passed. A 30-second idle measurement showed no measurable increase in CPU time and about 101 MiB resident memory. This does not establish real calendar or clipboard permissions or long-term performance.
+
 ## Screenshots
 
 The real macOS app with a paused five-minute timer and demo data. The battery status is simulated; the screenshots show the German interface.
@@ -92,7 +94,7 @@ app registration and signing before repeating the voice command.
 A locally Apple Development-signed build was tested with Siri both with and
 without a running timer. The active-timer test confirms the spoken remaining
 time, not the visible countdown in the macOS menu bar itself. It does not
-verify the downloaded Alpha 2 DMG.
+verify downloaded test-release DMGs.
 
 For a focus session, add **Start Focus 25/5** instead. An active or paused
 timer will not be replaced. The remaining-time action reports the current
@@ -163,17 +165,19 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ## Alpha download
 
-[Notch-Pilot 0.1.0 Alpha 2](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.2)
-is the public test release from verified source revision `456d8e2` for Apple Silicon.
-[Download the DMG](https://github.com/michkffm/Notch-Pilot/releases/download/v0.1.0-alpha.2/Notch-Pilot-test.dmg).
-The DMG is ad hoc signed, **not notarized by Apple**. Gatekeeper may block first
-launch after download; this launch has not been verified. Leave security settings
-unchanged. For regular use, wait for a notarized build or test from source in Xcode.
+[Notch-Pilot 0.1.0 Alpha 3](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.3)
+is the public test release from verified source revision `1b29a0c` for Apple Silicon.
+[Download the DMG](https://github.com/michkffm/Notch-Pilot/releases/download/v0.1.0-alpha.3/Notch-Pilot-test.dmg).
+The DMG is ad hoc signed, **not notarized by Apple**. Gatekeeper blocked the
+normal first launch of the downloaded Alpha 2. Alpha 3 downloaded first launch
+has not been separately verified. Leave security settings unchanged. For regular
+use, wait for a notarized build or test from source in Xcode.
 
-SHA-256: `fd36536cfdcfb48833ab4419372bf4bc4693b13d802dd9231d1a8436f0f5cac3`.
+SHA-256: `e99eefc0006ee4e4d81db0e0db818dac62b3640e5a91717541b1b922eccd6df3`.
 The downloaded asset was compared byte for byte with the checked DMG.
-[Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
-remains available as an earlier preview.
+[Alpha 2](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.2)
+and [Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
+remain available as earlier previews.
 
 ## Third-party notice
 
