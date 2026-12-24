@@ -4,6 +4,7 @@ import PilotCore
 #endif
 #if os(macOS)
 import AppKit
+import Observation
 import SwiftUI
 
 private enum PilotWindow {
@@ -14,6 +15,64 @@ private enum PilotWindow {
 @MainActor
 private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
     private var fallbackWindow: NSWindow?
+    private var nativeStatusItem: NSStatusItem?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // On current macOS, use the direct AppKit item verified on a notched Mac.
+        // Keep the original MenuBarExtra on macOS 14.
+        if #available(macOS 15, *) {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            item.button?.target = self
+            item.button?.action = #selector(openNativeDashboard(_:))
+            nativeStatusItem = item
+            refreshNativeStatusItem()
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        if let item = nativeStatusItem {
+            nativeStatusItem = nil
+            NSStatusBar.system.removeStatusItem(item)
+        }
+    }
+
+    @objc private func openNativeDashboard(_ sender: Any?) {
+        showFallbackDashboard()
+    }
+
+    private func refreshNativeStatusItem() {
+        guard let button = nativeStatusItem?.button else { return }
+        let time = PilotTimeModel.shared
+        // Reobserve on model changes; its existing clock updates once per second
+        // only while running, so the status item needs no separate polling loop.
+        withObservationTracking {
+            let label: String
+            let detail: String
+            if let remaining = time.menuBarRemainingSeconds {
+                let text = TimingDisplay.clockText(.seconds(remaining))
+                label = "NP " + text
+                detail = String(localized: "Notch-Pilot: Timer läuft") + " " + text
+            } else if time.timerPaused {
+                let text = TimingDisplay.clockText(time.timerRemaining, roundUp: true)
+                label = "NP " + text
+                detail = String(localized: "Notch-Pilot: Timer pausiert") + " " + text
+            } else if time.timerFinished {
+                label = "NP ✓"
+                detail = String(localized: "Notch-Pilot: Timer abgelaufen")
+            } else {
+                label = "NP"
+                detail = "Notch-Pilot"
+            }
+            button.title = label
+            button.toolTip = detail
+            button.setAccessibilityLabel(detail)
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.refreshNativeStatusItem()
+            }
+        }
+    }
+
     private var fallbackShelfWindow: NSWindow?
     private var fallbackDashboardWindow: NSWindow?
     #if canImport(Translation)
@@ -205,9 +264,14 @@ private struct PilotFallbackShelf: View {
     @AppStorage("pilotLanguage") private var language = "de"
     private let launchDestination = LaunchDestination(arguments: ProcessInfo.processInfo.arguments.dropFirst())
 
+    private var usesSwiftUIStatusItem: Bool {
+        if #available(macOS 15, *) { return false }
+        return true
+    }
+
     var body: some Scene {
         let time = PilotTimeModel.shared
-        MenuBarExtra {
+        MenuBarExtra(isInserted: .constant(usesSwiftUIStatusItem)) {
             PilotPanel(time: time)
                 .environment(\.locale, Locale(identifier: language))
         } label: {
