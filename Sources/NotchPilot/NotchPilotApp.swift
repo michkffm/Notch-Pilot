@@ -15,6 +15,50 @@ private enum PilotWindow {
 private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
     private var fallbackWindow: NSWindow?
     private var fallbackShelfWindow: NSWindow?
+    private var fallbackDashboardWindow: NSWindow?
+    #if canImport(Translation)
+    private var fallbackTranslationWindow: NSWindow?
+    #endif
+
+    private func showFallbackDashboard() {
+        let window: NSWindow
+        if let existing = fallbackDashboardWindow {
+            window = existing
+        } else {
+            let view = PilotFallbackDashboard(time: .shared) { [weak self] in
+                self?.showFallbackTranslation()
+            }
+            window = NSWindow(contentViewController: NSHostingController(rootView: view))
+            window.title = "Notch-Pilot"
+            window.isReleasedWhenClosed = false
+            window.isRestorable = false
+            window.center()
+            fallbackDashboardWindow = window
+        }
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func showFallbackTranslation() {
+        #if canImport(Translation)
+        if #available(macOS 15, *) {
+            let window: NSWindow
+            if let existing = fallbackTranslationWindow {
+                window = existing
+            } else {
+                let view = PilotFallbackTranslation()
+                window = NSWindow(contentViewController: NSHostingController(rootView: view))
+                window.title = String(localized: "Schnellübersetzung")
+                window.isReleasedWhenClosed = false
+                window.isRestorable = false
+                window.center()
+                fallbackTranslationWindow = window
+            }
+            NSApp.activate()
+            window.makeKeyAndOrderFront(nil)
+        }
+        #endif
+    }
 
     private func showFallbackShelf() {
         let window: NSWindow
@@ -42,9 +86,11 @@ private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
         if let existing = fallbackWindow {
             window = existing
         } else {
-            let view = PilotFallbackTimer(time: .shared) { [weak self] in
+            let view = PilotFallbackTimer(time: .shared, openShelf: { [weak self] in
                 self?.showFallbackShelf()
-            }
+            }, openDashboard: { [weak self] in
+                self?.showFallbackDashboard()
+            })
             window = NSWindow(contentViewController: NSHostingController(rootView: view))
             window.title = "Notch-Pilot Timer"
             window.isReleasedWhenClosed = false
@@ -61,6 +107,7 @@ private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
 private struct PilotFallbackTimer: View {
     let time: PilotTimeModel
     let openShelf: () -> Void
+    let openDashboard: () -> Void
     @AppStorage("pilotLanguage") private var language = "de"
     @AppStorage("appearance") private var appearance = "system"
     @State private var notchPreviewUnavailable = false
@@ -106,6 +153,7 @@ private struct PilotFallbackTimer: View {
                     .font(.caption)
             }
             Button("Dateiablage", systemImage: "tray", action: openShelf)
+            Button("Dashboard als Fenster öffnen", systemImage: "macwindow", action: openDashboard)
         }
         .padding(24)
         .frame(minWidth: 330)
@@ -113,6 +161,31 @@ private struct PilotFallbackTimer: View {
         .preferredColorScheme(scheme)
     }
 }
+
+/// The same complete dashboard, with an explicit translation opener because
+/// an AppKit-hosted view does not own the SwiftUI Window scene environment.
+private struct PilotFallbackDashboard: View {
+    let time: PilotTimeModel
+    let openTranslation: () -> Void
+    @AppStorage("pilotLanguage") private var language = "de"
+
+    var body: some View {
+        PilotPanel(time: time, inDashboardWindow: true, fallbackOpenTranslation: openTranslation)
+            .environment(\.locale, Locale(identifier: language))
+    }
+}
+
+#if canImport(Translation)
+@available(macOS 15, *)
+private struct PilotFallbackTranslation: View {
+    @AppStorage("pilotLanguage") private var language = "de"
+
+    var body: some View {
+        QuickTranslationPanel()
+            .environment(\.locale, Locale(identifier: language))
+    }
+}
+#endif
 
 private struct PilotFallbackShelf: View {
     @AppStorage("pilotLanguage") private var language = "de"
@@ -387,10 +460,13 @@ struct PilotPanel: View {
     let time: PilotTimeModel
 
     private let inDashboardWindow: Bool
+    private let fallbackOpenTranslation: (() -> Void)?
 
-    init(time: PilotTimeModel, inDashboardWindow: Bool = false) {
+    init(time: PilotTimeModel, inDashboardWindow: Bool = false,
+         fallbackOpenTranslation: (() -> Void)? = nil) {
         self.time = time
         self.inDashboardWindow = inDashboardWindow
+        self.fallbackOpenTranslation = fallbackOpenTranslation
     }
 
     private var scheme: ColorScheme? {
@@ -642,8 +718,12 @@ struct PilotPanel: View {
                 #if canImport(Translation)
                 if #available(macOS 15, *) {
                     Button {
-                        openWindow(id: "pilot.quick-translation")
-                        NSApp.activate()
+                        if let fallbackOpenTranslation {
+                            fallbackOpenTranslation()
+                        } else {
+                            openWindow(id: "pilot.quick-translation")
+                            NSApp.activate()
+                        }
                     } label: {
                         Label("Schnellübersetzung", systemImage: "character.bubble")
                     }
