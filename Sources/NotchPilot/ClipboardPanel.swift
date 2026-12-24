@@ -283,6 +283,7 @@ struct ClipboardPanel: View {
             if !model.active {
                 Text("Die Aufzeichnung ist aus. Inaktive Kopien werden nicht nachträglich erfasst.")
                     .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             TextField("Verlauf durchsuchen", text: $query)
                 .textFieldStyle(.roundedBorder)
@@ -350,7 +351,10 @@ struct ClipboardPanel: View {
                         .controlSize(.small)
                 }
             }
-            if let notice = model.notice { Text(notice).font(.caption).foregroundStyle(.secondary) }
+            if let notice = model.notice {
+                Text(notice).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text("\(model.history.clips.count) von 1.000 · lokal · 24 Std.")
                 .font(.caption2).foregroundStyle(.secondary)
         }
