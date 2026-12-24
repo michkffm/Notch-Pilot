@@ -11,9 +11,9 @@ in einem festen Intervall abzufragen.
 Der Timer bietet 1-, 5-, 15- und 25-Minuten-Direktstarts, eigene Minuten und
 Sekunden, Pause/Fortsetzen und orangefarbene Striche für die bereits
 verstrichene Zeit. Die Stoppuhr kombiniert große Ziffern mit einer
-Sekundenmarke, einer farbigen Rundenliste und einem Vergleichsbalken. Bei sichtbarem
-Menüleistensymbol ist eine separate Restzeitanzeige für aktive Timer vorgesehen.
-Die Sichtbarkeit des Symbols und der Restzeit ist im aktuellen Praxistest noch offen.
+Sekundenmarke, einer farbigen Rundenliste und einem Vergleichsbalken. Ab macOS 15 zeigt das native Menüleistensymbol **NP** die laufende Restzeit
+an. Ein Klick öffnet das vollständige Dashboard. Unter macOS 14 bleibt der
+bisherige SwiftUI-Menüleistenzugang erhalten.
 
 Der Timer zeigt den Ablauf an und kann einmal den macOS-Systemton abspielen,
 solange Notch-Pilot läuft. Im Leerlauf laufen keine sekündlichen Timer- oder
@@ -44,25 +44,29 @@ Der normale erste Start öffnet weder das Timer- noch das Ablagefenster.
 Läuft Notch-Pilot bereits und sind keine seiner Fenster sichtbar, öffnen Sie
 dieselbe App im Finder erneut. Das kleine Timer-Fenster erscheint; über
 **Dateiablage** öffnen Sie darin ein separates Ablagefenster. Ab macOS 15
-öffnet der Eintrag **Fenster → Notch-Pilot** das vollständige Dashboard.
+öffnet **Dashboard als Fenster öffnen** oder der Eintrag **Fenster → Notch-Pilot**
+das vollständige Dashboard.
 Das Schließen des Timer-Fensters setzt einen laufenden oder pausierten Timer
 nicht zurück. Der Timer endet vorzeitig nur über **Abbrechen** oder wenn Sie
 die App beenden.
 
-Der Finder-Zugang ersetzt das Menüleistensymbol nicht. Im macOS-Praxistest
-vom 22. Dezember 2026 war das Symbol trotz laufendem Timer nicht sichtbar.
+Der Finder-Zugang bleibt eine Alternative. Im macOS-Praxistest vom
+24. Dezember 2026 waren **NP**, die laufende Restzeit und das per Klick
+geöffnete Dashboard mit [`456d8e2`](https://github.com/michkffm/Notch-Pilot/commit/456d8e2bc378ac407e71bd31feb3b6c6e1960ea6) sichtbar. Pause, Fortsetzen und Abbrechen wurden im Dashboard geprüft.
+Für macOS 14 steht ein eigener Praxistest noch aus.
 Eine Testdatei konnte aus dem Finder in die Ablage gezogen und unverändert
 zurückkopiert werden (`915f7a3`). Spotify-Start, Pause, Fortsetzen und die
 zugehörige Statusanzeige wurden mit `f3d4021` praktisch bestätigt. Mit dem
 Quellstand `b34bef4` lief der Live-Countdown sichtbar unter der Notch weiter,
 auch nachdem das Timerfenster geschlossen wurde. Pause, Fortsetzen,
 Ausblenden und Abbrechen wurden bedient; das anschließende Verschwinden der
-Anzeige wurde nicht gesondert visuell bestätigt.
+Anzeige wurde zunächst nicht gesondert visuell bestätigt. Am 23. Dezember
+wurden Ablauf, Ausblenden und Abbrechen mit der Korrektur `bf7c1b4` geprüft.
 
-[macOS-Prüflauf für `b34bef4`](https://github.com/michkffm/Notch-Pilot/actions/runs/51124457545):
-128 automatisierte Tests bestanden, Release-Build und lokale Test-DMG
-erstellt, eingebunden, geprüft und ausgeworfen. Der Test-DMG-Lauf ist keine Notarisierung und veröffentlicht
-keinen neuen Download. Diese Ergebnisse gelten nicht für die ältere Alpha-DMG.
+Mit `456d8e2` bestanden lokal und im [GitHub-Prüflauf 51590085566](https://github.com/michkffm/Notch-Pilot/actions/runs/51590085566)
+128 automatisierte Tests und der Release-Build. Die Test-DMG wurde in beiden
+Umgebungen eingebunden, geprüft und ausgeworfen. Das ist keine Notarisierung
+und keine Bestätigung des Erststarts aus einer Browser-heruntergeladenen DMG.
 
 ## Screenshots
 
@@ -74,17 +78,19 @@ Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. 
 
 ## Testversion herunterladen
 
-[Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
-enthält die auf Apple Silicon geprüfte Test-DMG und Hinweise auf Deutsch
-und Englisch. Die DMG ist **nicht von Apple notarisiert**. Gatekeeper kann
-den Erststart der App blockieren, auch direkt aus dem geöffneten Image.
-Teste die aktuelle Version mit dem lokalen Xcode-Build unten. Wenn macOS
-den Download blockiert, lass die Sicherheitseinstellungen unverändert.
+[Notch-Pilot 0.1.0 Alpha 2](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.2)
+basiert auf dem geprüften Quellstand `456d8e2` und enthält die Test-DMG für
+Apple Silicon. [DMG herunterladen](https://github.com/michkffm/Notch-Pilot/releases/download/v0.1.0-alpha.2/Notch-Pilot-test.dmg).
+Die DMG ist ad hoc signiert und **nicht von Apple notarisiert**. Gatekeeper
+kann den Erststart nach dem Download blockieren; dieser Start wurde nicht
+bestätigt. Wenn macOS den Download blockiert, lass die Sicherheitseinstellungen
+unverändert. Für reguläre Nutzung auf einen notarisierten Build warten oder
+den Quellcode lokal mit Xcode testen.
 
-Der Quellcode auf `main` ist neuer als der Alpha-Download. Schnellübersetzung,
-Dateiablage, Kalender und der Aufruf der macOS-Bildschirmfoto-Leiste sind noch
-nicht Teil dieser DMG. Für lokale Tests lässt sich der aktuelle Stand
-wie unten beschrieben mit Xcode bauen.
+SHA-256: `fd36536cfdcfb48833ab4419372bf4bc4693b13d802dd9231d1a8436f0f5cac3`.
+Die heruntergeladene Datei wurde bytegenau mit der geprüften DMG verglichen.
+[Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
+bleibt als ältere Testversion verfügbar.
 
 ## Lokaler Build ohne Developer ID (Apple Silicon)
 
@@ -130,17 +136,17 @@ Erholung und Abschluss mit echter Uhr, ohne Ton. Die
 verschlüsselte Ablage wurde mit Beispieldaten und einem Testschlüssel geprüft.
 
 Die Vorschau diente zum Test von Timer, Stoppuhr, Rundenansicht und der
-zentrierten Akkuanzeige. Nicht als Gerätetest bestätigt sind reale
-Spotify-Wiedergabe, gesprochene Siri-Befehle, die Hörprobe für neue Ansagen,
-das Speichern in einem synchronisierten OneDrive-Ordner und die Freigabe
-des Zwischenablagezugriffs. Es handelt sich um einen Entwicklungsstand,
+zentrierten Akkuanzeige. Spotify-Start, Pause und Fortsetzen wurden mit `f3d4021` praktisch geprüft.
+Die gesprochene Siri-Restzeit wurde mit einem lokalen Entwicklungssignatur-Build
+bestätigt. Offen bleiben die Hörprobe für neue Ansagen, das Speichern in einem
+synchronisierten OneDrive-Ordner und die Freigabe des Zwischenablagezugriffs. Es handelt sich um einen Entwicklungsstand,
 nicht um eine signierte Distribution.
 
 [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) prüft den
 Stand auf `main`: automatisierte Tests, macOS-Build und Integrität der lokal
 erzeugten DMG. Bei verfügbarer Grafiksitzung öffnet der Test zudem das
 Dashboard mit `--dashboard` und schließt die Test-App wieder. Der Lauf lädt
-keine DMG hoch und prüft nicht den älteren Alpha-Download.
+keine DMG hoch und prüft nicht den Erststart aus dem Alpha-Download.
 
 Der Dashboard-Start bestätigt weder die Bedienung über die Menüleiste noch
 echte Apple-Music- oder Spotify-Wiedergabe, gesprochene Siri-Befehle oder
@@ -294,12 +300,12 @@ die Prüfung der App-Registrierung und Signatur.
 Die lokal mit Apple Development signierte Testversion wurde mit Siri ohne
 laufenden Timer und mit laufendem Timer geprüft. Der Test mit laufendem Timer
 bestätigt die gesprochene Restzeit, nicht ihre sichtbare Anzeige unmittelbar in
-der macOS-Menüleiste. Die ältere Alpha-DMG wurde damit nicht geprüft.
+der macOS-Menüleiste. Der Siri-Test gilt für den separat signierten Entwicklungsbuild, nicht für den heruntergeladenen Alpha-2-Build.
 
 Für den Fokus-Timer füge stattdessen **Fokus 25/5 starten** hinzu. Ein laufender
 oder pausierter Timer wird nicht ersetzt. Die Restzeit-Aktion meldet die Zeit
 der aktuellen Phase, nicht die ganze Sitzung. Die Fokus-Aktion ist nicht in
-der älteren Alpha-DMG enthalten.
+der Alpha-1-DMG enthalten.
 
 - [Apple: Einen Kurzbefehl erstellen](https://support.apple.com/en-ie/guide/shortcuts-mac/apd84c576f8c/mac)
 - [Apple: App-Aktionen für macOS](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts)

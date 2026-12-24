@@ -2,7 +2,7 @@
 
 [Deutsch](README.md) · **English**
 
-Notch-Pilot is a native Swift and SwiftUI utility for the macOS menu bar. It brings together a countdown timer, a stopwatch with lap times, and battery status. It opens in the menu bar by default. On a primary display with a detected camera housing, **Settings → Show notch preview** briefly shows a compact preview directly below it. The preview does not intercept clicks and closes after six seconds or when the display configuration or Space changes. Hover activation is not implemented.
+Notch-Pilot is a native Swift and SwiftUI utility for the macOS menu bar. It brings together a countdown timer, a stopwatch with lap times, and battery status. On macOS 15 and later, the native **NP** menu bar item shows the active countdown; clicking it opens the full dashboard. macOS 14 retains the original SwiftUI menu bar item. On a primary display with a detected camera housing, **Settings → Show notch preview** briefly shows a compact preview directly below it. The preview does not intercept clicks and closes after six seconds or when the display configuration or Space changes. Hover activation is not implemented.
 
 For a running or paused timer, choose **Show timer at the notch** in the
 Finder timer window or the dashboard settings menu. This optional live
@@ -17,24 +17,27 @@ If the menu bar icon is not visible, open the app in Finder. A normal cold
 launch opens neither the timer nor the shelf window. When Notch-Pilot is
 already running and none of its windows are visible, reopen the same app
 in Finder to show the compact timer window. Click **File Shelf** in that
-window to open the separate shelf. On macOS 15 or later, **Window → Notch-Pilot**
-opens the full dashboard. Closing the timer window does not reset a running
+window to open the separate shelf. On macOS 15 or later, **Open dashboard in a window**
+or **Window → Notch-Pilot** opens the full dashboard. Closing the timer window does not reset a running
 or paused timer. Use **Cancel** or quit the app to stop it early.
 
-This Finder route does not replace the menu bar item. During the macOS test
-on 22 December 2026, the icon was not visible despite a running timer.
+The Finder route remains an alternative. On 24 December 2026, the tested
+source [`456d8e2`](https://github.com/michkffm/Notch-Pilot/commit/456d8e2bc378ac407e71bd31feb3b6c6e1960ea6) displayed **NP**, the live countdown and the dashboard opened by clicking the
+item. Dashboard pause, resume and cancel passed. Hands-on testing on macOS 14
+remains open.
 A test file could be dragged from Finder to the shelf and copied back with
 its original contents intact (`915f7a3`). Spotify start, pause, resume and
 the corresponding playback status were verified on a Mac with `f3d4021`.
 With source revision `b34bef4`, the live countdown visibly continued below
 the notch after the timer window closed. Pause, resume, hide and cancel
 were exercised; disappearance of the display was not separately visually
-confirmed afterwards.
+confirmed afterwards. On 23 December, expiry, manual hide and cancellation
+were checked with the correction `bf7c1b4`.
 
-[macOS checks for `b34bef4`](https://github.com/michkffm/Notch-Pilot/actions/runs/51124457545):
-128 automated tests passed; the Release build and local test DMG were built,
-with the image mounted, verified and ejected. This was not notarization or
-a new download release. These results do not apply to the older Alpha DMG.
+For `456d8e2`, 128 automated tests and the Release build passed both locally
+and in [GitHub Actions run 51590085566](https://github.com/michkffm/Notch-Pilot/actions/runs/51590085566).
+The test DMG was mounted, verified and ejected in both environments. These
+checks do not establish notarization or first launch of a browser-downloaded DMG.
 
 ## Screenshots
 
@@ -89,11 +92,11 @@ app registration and signing before repeating the voice command.
 A locally Apple Development-signed build was tested with Siri both with and
 without a running timer. The active-timer test confirms the spoken remaining
 time, not the visible countdown in the macOS menu bar itself. It does not
-verify the older alpha DMG.
+verify the downloaded Alpha 2 DMG.
 
 For a focus session, add **Start Focus 25/5** instead. An active or paused
 timer will not be replaced. The remaining-time action reports the current
-phase, not the entire session. The older alpha DMG does not include this action.
+phase, not the entire session. Alpha 1 does not include this action.
 
 [Apple: App actions on Mac](https://developer.apple.com/design/human-interface-guidelines/app-shortcuts) ·
 [Apple: Run a shortcut with Siri](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-with-siri-apd07c25bb38/mac)
@@ -121,7 +124,7 @@ You can also open `NotchPilot.xcodeproj` and build the **Notch-Pilot** scheme.
 tests, builds the app on macOS, and checks the integrity of the DMG it builds
 from `main`. When a graphical session is available, the test also opens the
 dashboard with `--dashboard` and quits the test app. It does not upload a DMG
-or test the older alpha download.
+or test first launch of the downloaded alpha.
 
 Opening the dashboard does not verify normal menu-bar interaction, actual
 Apple Music or Spotify playback, spoken Siri commands, or Quick Translation.
@@ -160,7 +163,17 @@ shasum -a 256 -c SHA256SUMS.txt
 
 ## Alpha download
 
-[Notch-Pilot 0.1.0 Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1) is an earlier test release, not the current source build. The DMG is not notarized by Apple and Gatekeeper may block the app. To test the current version, use the local Xcode build above. If macOS blocks the download, leave your security settings unchanged.
+[Notch-Pilot 0.1.0 Alpha 2](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.2)
+is the public test release from verified source revision `456d8e2` for Apple Silicon.
+[Download the DMG](https://github.com/michkffm/Notch-Pilot/releases/download/v0.1.0-alpha.2/Notch-Pilot-test.dmg).
+The DMG is ad hoc signed, **not notarized by Apple**. Gatekeeper may block first
+launch after download; this launch has not been verified. Leave security settings
+unchanged. For regular use, wait for a notarized build or test from source in Xcode.
+
+SHA-256: `fd36536cfdcfb48833ab4419372bf4bc4693b13d802dd9231d1a8436f0f5cac3`.
+The downloaded asset was compared byte for byte with the checked DMG.
+[Alpha 1](https://github.com/michkffm/Notch-Pilot/releases/tag/v0.1.0-alpha.1)
+remains available as an earlier preview.
 
 ## Third-party notice
 
