@@ -59,9 +59,18 @@ public enum TimingDisplay {
         return min(1, seconds(remaining) / divisor)
     }
 
+    private static func fractionalTenth(_ elapsed: Duration) -> Int64 {
+        max(.zero, elapsed).components.attoseconds / 100_000_000_000_000_000
+    }
+
     public static func stopwatchText(_ elapsed: Duration) -> String {
-        let tenth = max(.zero, elapsed).components.attoseconds / 100_000_000_000_000_000
-        return "\(clockText(elapsed)).\(tenth)"
+        "\(clockText(elapsed)).\(fractionalTenth(elapsed))"
+    }
+
+    /// The same truncated precision as the visible stopwatch, expressed in total seconds.
+    public static func lapSecondsText(_ elapsed: Duration, locale: Locale) -> String {
+        let parts = max(.zero, elapsed).components
+        return "\(parts.seconds)\(locale.decimalSeparator ?? ".")\(fractionalTenth(elapsed))"
     }
 
     public static func lapIntervals(_ splits: [Duration]) -> [Duration] {

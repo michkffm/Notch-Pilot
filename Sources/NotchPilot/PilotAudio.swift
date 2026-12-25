@@ -54,7 +54,7 @@ final class PilotAudio {
     }
 
     func lap(_ interval: Duration) {
-        let value = String(format: "%.1f", locale: Locale(identifier: language), TimingDisplay.seconds(interval))
+        let value = TimingDisplay.lapSecondsText(interval, locale: Locale(identifier: language))
         speak(words(de: "Runde: \(value) Sekunden.", en: "Lap: \(value) seconds.",
                     fr: "Tour : \(value) secondes.", es: "Vuelta: \(value) segundos."))
     }
