@@ -68,10 +68,16 @@ struct PilotPalette: Sendable {
     }
 
     @MainActor
-    mutating func set(_ color: Color, key: String) {
-        guard let ns = NSColor(color).usingColorSpace(.sRGB) else { return }
+    static func rgb(_ color: Color) -> Int? {
+        guard let ns = NSColor(color).usingColorSpace(.sRGB) else { return nil }
         func component(_ n: CGFloat) -> Int { Int((min(1, max(0, n)) * 255).rounded()) }
-        values[key] = component(ns.redComponent) << 16 | component(ns.greenComponent) << 8 | component(ns.blueComponent)
+        return component(ns.redComponent) << 16 | component(ns.greenComponent) << 8 | component(ns.blueComponent)
+    }
+
+    @MainActor
+    mutating func set(_ color: Color, key: String) {
+        guard let value = Self.rgb(color) else { return }
+        values[key] = value
     }
 }
 
@@ -92,6 +98,7 @@ struct AppearancePanel: View {
     @AppStorage("blinkTimer") private var blinkTimer = false
     @AppStorage("blinkBattery") private var blinkBattery = false
     @State private var lapNumber = 1
+    @State private var expandedColor: String?
     let close: () -> Void
 
     private var palette: PilotPalette { PilotPalette(data: data) }
@@ -108,23 +115,25 @@ struct AppearancePanel: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(PilotColorRole.allCases) { role in
-                        ColorPicker(role.title, selection: binding(role.rawValue, fallback: palette.color(role)),
-                                    supportsOpacity: false)
+                        colorEditor(role.title, key: role.rawValue, fallback: palette.color(role))
                     }
                     Divider()
                     HStack {
                         TextField("Rundennummer", value: $lapNumber, format: .number)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 75)
-                        ColorPicker("Rundenfarbe", selection: binding("lap.\(lapNumber)", fallback: palette.lap(lapNumber)),
-                                    supportsOpacity: false)
-                            .disabled(!validLap)
+                        Spacer()
+                        Text("Rundennummer")
+                            .font(.caption).foregroundStyle(.secondary)
                         Button("Standard") {
                             var changed = palette
                             changed.values.removeValue(forKey: "lap.\(lapNumber)")
                             data = changed.encoded
                         }
                         .disabled(!validLap)
+                    }
+                    if validLap {
+                        colorEditor("Rundenfarbe", key: "lap.\(lapNumber)", fallback: palette.lap(lapNumber))
                     }
                     Divider()
                     Toggle("Aktuellen Zeitstrich blinken lassen", isOn: $blinkDialSecond)
@@ -142,15 +151,103 @@ struct AppearancePanel: View {
         .pilotCard()
     }
 
-    private func binding(_ key: String, fallback: Color) -> Binding<Color> {
-        Binding(
-            get: { palette.values[key].map { PilotPalette.color(rgb: $0) } ?? fallback },
-            set: { color in
-                var changed = palette
-                changed.set(color, key: key)
-                data = changed.encoded
-            }
+    private func colorEditor(_ title: LocalizedStringKey, key: String, fallback: Color) -> some View {
+        InlinePilotColorEditor(
+            title: title,
+            rgb: Binding(
+                get: { min(0xFFFFFF, max(0, palette.values[key] ?? PilotPalette.rgb(fallback) ?? 0)) },
+                set: { value in
+                    var changed = palette
+                    changed.values[key] = min(0xFFFFFF, max(0, value))
+                    data = changed.encoded
+                }
+            ),
+            expanded: Binding(
+                get: { expandedColor == key },
+                set: { expandedColor = $0 ? key : nil }
+            )
         )
+        .id(key)
+    }
+}
+
+/// Keep the editor inside the dashboard; the system color panel may not
+/// become visible for the menu-bar application's accessory windows.
+private struct InlinePilotColorEditor: View {
+    let title: LocalizedStringKey
+    @Binding var rgb: Int
+    @Binding var expanded: Bool
+    private let presets = [0xF24652, 0xF58B26, 0xF8D344, 0x29BA62, 0x16B3BB, 0x6966EA, 0xB34BEF, 0xFFFFFF]
+
+    private func hex(_ value: Int) -> String { String(format: "#%06X", value) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Button {
+                expanded.toggle()
+            } label: {
+                HStack(spacing: 8) {
+                    Text(title)
+                    Spacer(minLength: 4)
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(PilotPalette.color(rgb: rgb))
+                        .frame(width: 42, height: 17)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.primary.opacity(0.35)))
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(title))
+            .accessibilityValue(Text(verbatim: hex(rgb)))
+            if expanded {
+                HStack(spacing: 7) {
+                    ForEach(presets, id: \.self) { preset in
+                        Button {
+                            rgb = preset
+                        } label: {
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(PilotPalette.color(rgb: preset))
+                                .frame(width: 23, height: 23)
+                                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(
+                                    rgb == preset ? Color.primary : Color.primary.opacity(0.3),
+                                    lineWidth: rgb == preset ? 2 : 1))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: hex(preset)))
+                    }
+                }
+                channel("Rot", shift: 16)
+                channel("Grün", shift: 8)
+                channel("Blau", shift: 0)
+                Text(verbatim: hex(rgb))
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func channel(_ label: LocalizedStringKey, shift: Int) -> some View {
+        HStack(spacing: 6) {
+            Text(label).font(.caption).frame(width: 40, alignment: .leading)
+            Slider(value: Binding(
+                get: { Double((rgb >> shift) & 0xFF) },
+                set: { value in
+                    let part = min(255, max(0, Int(value.rounded())))
+                    rgb = (rgb & ~(0xFF << shift)) | (part << shift)
+                }
+            ), in: 0...255, step: 1) {
+                Text(label)
+            }
+            .labelsHidden()
+            .accessibilityLabel(Text(label))
+            Text(verbatim: String((rgb >> shift) & 0xFF))
+                .font(.caption.monospacedDigit())
+                .frame(width: 28, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
     }
 }
 #endif
