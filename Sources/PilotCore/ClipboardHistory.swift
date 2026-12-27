@@ -33,10 +33,12 @@ public struct ClipboardHistory: Equatable, Sendable {
         var seen: Set<String> = []
         let cutoff = now.addingTimeInterval(-Self.retention)
         self.clips = []
+        // Future timestamps are invalid after a wall-clock rollback;
+        // never let them extend retention or revive a stale selection.
         // Deduplicate in one pass; a lazy filtered collection can evaluate a
         // stateful predicate more than once for the same element.
         for clip in clips.sorted(by: { $0.copiedAt > $1.copiedAt }) {
-            guard clip.copiedAt > cutoff, Self.isStorable(clip.text),
+            guard clip.copiedAt > cutoff, clip.copiedAt <= now, Self.isStorable(clip.text),
                   seen.insert(clip.text).inserted else { continue }
             self.clips.append(clip)
             if self.clips.count == Self.capacity { break }
@@ -53,8 +55,8 @@ public struct ClipboardHistory: Equatable, Sendable {
         let cutoff = now.addingTimeInterval(-Self.retention)
         // A newly copied value must not inherit a stale selection or save dialog
         // just because scheduled cleanup has not removed the old row yet.
-        let id = clips.first { $0.copiedAt > cutoff && $0.text == text }?.id ?? UUID()
-        clips.removeAll { $0.text == text || $0.copiedAt <= cutoff }
+        let id = clips.first { $0.copiedAt > cutoff && $0.copiedAt <= now && $0.text == text }?.id ?? UUID()
+        clips.removeAll { $0.text == text || $0.copiedAt <= cutoff || $0.copiedAt > now }
         clips.insert(ClipboardClip(id: id, text: text, copiedAt: now), at: 0)
         if clips.count > Self.capacity { clips.removeLast(clips.count - Self.capacity) }
         return true
@@ -68,7 +70,7 @@ public struct ClipboardHistory: Equatable, Sendable {
     public mutating func prune(at now: Date) -> Bool {
         let before = clips.count
         let cutoff = now.addingTimeInterval(-Self.retention)
-        clips.removeAll { $0.copiedAt <= cutoff }
+        clips.removeAll { $0.copiedAt <= cutoff || $0.copiedAt > now }
         return clips.count != before
     }
 
@@ -92,14 +94,14 @@ public struct ClipboardHistory: Equatable, Sendable {
     /// An open panel may still show an expired row before cleanup runs.
     public func availableClip(_ id: UUID, at now: Date) -> ClipboardClip? {
         let cutoff = now.addingTimeInterval(-Self.retention)
-        return clips.first { $0.id == id && $0.copiedAt > cutoff }
+        return clips.first { $0.id == id && $0.copiedAt > cutoff && $0.copiedAt <= now }
     }
 
     /// Revalidate the whole selection at confirmation, independent of cleanup timing.
     public func exportSelection(_ ids: Set<UUID>, at now: Date) -> [ClipboardClip]? {
         guard !ids.isEmpty else { return nil }
         let cutoff = now.addingTimeInterval(-Self.retention)
-        let fresh = selected(ids).filter { $0.copiedAt > cutoff }
+        let fresh = selected(ids).filter { $0.copiedAt > cutoff && $0.copiedAt <= now }
         guard fresh.count == ids.count, Set(fresh.map(\.id)) == ids else { return nil }
         return fresh
     }

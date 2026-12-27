@@ -85,6 +85,29 @@ final class ClipboardHistoryTests: XCTestCase {
         XCTAssertEqual(history.exportSelection([replacement.id], at: expiry), [replacement])
     }
 
+    func testFutureDatedEntriesAreRejectedAfterClockRollback() throws {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let future = ClipboardClip(text: "Future sample", copiedAt: now.addingTimeInterval(60))
+        let recent = ClipboardClip(text: "Current sample", copiedAt: now)
+        XCTAssertEqual(ClipboardHistory(clips: [future, recent], now: now).clips, [recent])
+
+        var history = ClipboardHistory(clips: [future, recent], now: future.copiedAt)
+        XCTAssertNil(history.availableClip(future.id, at: now))
+        XCTAssertNil(history.exportSelection([future.id, recent.id], at: now))
+        XCTAssertEqual(history.availableClip(recent.id, at: now), recent)
+        XCTAssertEqual(history.exportSelection([recent.id], at: now), [recent])
+        XCTAssertTrue(history.prune(at: now))
+        XCTAssertEqual(history.clips, [recent])
+
+        var recopy = ClipboardHistory(clips: [future, recent], now: future.copiedAt)
+        XCTAssertTrue(recopy.record(future.text, at: now))
+        let replacement = try XCTUnwrap(recopy.clips.first)
+        XCTAssertNotEqual(replacement.id, future.id)
+        XCTAssertEqual(replacement.copiedAt, now)
+        XCTAssertNil(recopy.exportSelection([future.id], at: now))
+        XCTAssertEqual(recopy.exportSelection([replacement.id], at: now), [replacement])
+    }
+
     func testTogglingSearchMatchesLeavesHiddenSelectionUntouched() {
         let time = Date(timeIntervalSince1970: 1_700_000_000)
         var history = ClipboardHistory(now: time)
