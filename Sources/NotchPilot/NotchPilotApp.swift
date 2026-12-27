@@ -13,7 +13,7 @@ private enum PilotWindow {
 
 /// Provide the timer independently from the status item's visibility and scene environment.
 @MainActor
-private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
+private final class PilotReopenDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var fallbackWindow: NSWindow?
     private var nativeStatusItem: NSStatusItem?
 
@@ -109,12 +109,27 @@ private final class PilotReopenDelegate: NSObject, NSApplicationDelegate {
                 window = NSWindow(contentViewController: NSHostingController(rootView: view))
                 window.title = String(localized: "Schnellübersetzung")
                 window.isReleasedWhenClosed = false
+                window.delegate = self
                 window.isRestorable = false
                 window.center()
                 fallbackTranslationWindow = window
             }
             NSApp.activate()
             window.makeKeyAndOrderFront(nil)
+        }
+        #endif
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        #if canImport(Translation)
+        // AppKit keeps a non-released window's hosting controller alive after
+        // close, so SwiftUI onDisappear alone cannot discard private text.
+        // Destroy only the closed translation view. The language pair lives
+        // in AppStorage and is restored in a fresh panel on the next open.
+        if let window = notification.object as? NSWindow,
+           window === fallbackTranslationWindow {
+            fallbackTranslationWindow = nil
+            window.contentViewController = nil
         }
         #endif
     }
