@@ -51,6 +51,8 @@ struct SystemVolumePanel: View {
     @State private var reading: OutputVolumeReading?
     @State private var draft: Double = 0
     @State private var changed = false
+    @State private var previous: OutputVolumeReading?
+    @State private var restoreIncomplete = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -69,20 +71,52 @@ struct SystemVolumePanel: View {
                         .font(.caption.monospacedDigit()).frame(minWidth: 35)
                     Button("Anwenden") {
                         switch MacOutputVolume.access.apply(draft, from: reading) {
-                        case let .applied(value):
+                        case let .applied(value, previous: original):
+                            previous = original
+                            restoreIncomplete = false
                             self.reading = value
                             draft = value.level
                             changed = false
                         case let .changed(value):
+                            previous = nil
+                            restoreIncomplete = false
                             self.reading = value
                             draft = value.level
                             changed = true
                         case .unavailable:
+                            previous = nil
+                            restoreIncomplete = false
                             self.reading = nil
                             changed = false
                         }
                     }
                     .disabled(abs(reading.level - draft) < 0.005)
+                }
+                if let previous {
+                    Button("Vorherige Lautstärke wiederherstellen") {
+                        self.previous = nil
+                        switch MacOutputVolume.access.restore(previous, from: reading) {
+                        case let .applied(value, previous: _):
+                            self.reading = value
+                            draft = value.level
+                            changed = false
+                            restoreIncomplete = value != previous
+                        case let .changed(value):
+                            self.reading = value
+                            draft = value.level
+                            changed = true
+                            restoreIncomplete = false
+                        case .unavailable:
+                            self.reading = nil
+                            changed = false
+                            restoreIncomplete = false
+                        }
+                    }
+                    .controlSize(.small)
+                }
+                if restoreIncomplete {
+                    Text("Die vorherige Lautstärke konnte nicht exakt wiederhergestellt werden.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 if changed {
                     Text("Ausgabe oder Lautstärke geändert. Bitte wählen Sie den Pegel erneut.")
@@ -100,7 +134,10 @@ struct SystemVolumePanel: View {
 
     private func refresh() {
         changed = false
-        reading = MacOutputVolume.access.read()
+        restoreIncomplete = false
+        let latest = MacOutputVolume.access.read()
+        if latest != reading { previous = nil }
+        reading = latest
         if let reading { draft = reading.level }
     }
 }

@@ -12,7 +12,7 @@ public struct OutputVolumeReading: Equatable, Sendable {
 }
 
 public enum OutputVolumeUpdate: Equatable, Sendable {
-    case applied(OutputVolumeReading)
+    case applied(OutputVolumeReading, previous: OutputVolumeReading)
     case changed(OutputVolumeReading)
     case unavailable
 }
@@ -39,6 +39,14 @@ public struct OutputVolumeAccess {
             return .changed(current)
         }
         guard writeLevel(reading.device, level), let new = readCurrent() else { return .unavailable }
-        return new.device == reading.device ? .applied(new) : .changed(new)
+        return new.device == reading.device ? .applied(new, previous: current) : .changed(new)
+    }
+
+    /// Restore the exact prior value only if the device and last applied level still match.
+    public func restore(_ previous: OutputVolumeReading, from reading: OutputVolumeReading) -> OutputVolumeUpdate {
+        guard let current = readCurrent() else { return .unavailable }
+        guard previous.device == reading.device, current == reading else { return .changed(current) }
+        guard writeLevel(previous.device, previous.level), let new = readCurrent() else { return .unavailable }
+        return new.device == previous.device ? .applied(new, previous: current) : .changed(new)
     }
 }

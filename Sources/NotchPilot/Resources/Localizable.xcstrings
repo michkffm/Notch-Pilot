@@ -5280,6 +5280,50 @@
         }
       }
     },
+    "Vorherige Lautstärke wiederherstellen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore previous volume"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar el volumen anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir le volume précédent"
+          }
+        }
+      }
+    },
+    "Die vorherige Lautstärke konnte nicht exakt wiederhergestellt werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The previous volume could not be restored exactly."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo restaurar exactamente el volumen anterior."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le volume précédent n’a pas pu être rétabli exactement."
+          }
+        }
+      }
+    },
     "Erneut prüfen": {
       "localizations": {
         "en": {
