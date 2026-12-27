@@ -72,6 +72,8 @@ Zusätzliche Mac-Praxisprüfungen vom 24. Dezember: eigene Timer-Dauern, Stoppuh
 
 Zusätzliche Mac-Praxisprüfungen vom 25. Dezember: Gesprochene Timer-, Runden- und HIIT-Ansagen wurden gehört. Stoppuhr- und Timer-Striche blinkten sichtbar; der neue Farbwähler im Dashboard mit Farbvorlagen und RGB-Reglern sowie individueller Rundenfarbe und Rücksetzen wurde praktisch geprüft (`2266db9`). Die Rundenansage verwendet jetzt dieselbe Zehntelsekunden-Präzision wie die Anzeige; die Korrektur (`7451c19`) wurde automatisiert in vier Sprachen geprüft, aber nicht erneut separat gehört. Alle 129 Tests, Release-Build und DMG-Prüfung bestanden lokal und im [GitHub-Prüflauf 51809278976](https://github.com/michkffm/Notch-Pilot/actions/runs/51809278976).
 
+Zusätzliche Mac-Praxisprüfungen vom 27. Dezember: Das native Menüleistensymbol zeigte beim Pausieren die Restzeit und nach Ablauf ein Abschlusszeichen (`828823f`). Der Zwischenablage-Verlauf verwirft nach einer zurückgestellten Systemuhr Einträge mit zukünftigem Zeitstempel; der Schutz beim Laden, Kopieren und Exportieren wurde mit Testdaten geprüft. Die Schnellübersetzung Deutsch–Englisch und Englisch–Deutsch funktionierte im nativen Fenster; nach dem Schließen und erneuten Öffnen bleiben die Sprachen erhalten, Eingabe und Ergebnis werden verworfen (`37f1fdf`). Für diesen Stand bestanden lokal 130 Tests und der Release-Build; im [GitHub-Prüflauf 52138140832](https://github.com/michkffm/Notch-Pilot/actions/runs/52138140832) bestanden ebenfalls 130 Tests, Build und DMG-Prüfung. Das ist der neuere Quellstand, nicht die herunterladbare Alpha 4.
+
 ## Screenshots
 
 Die echte macOS-App mit einem pausierten Fünf-Minuten-Timer und Beispieldaten. Die Akkuanzeige zeigt einen simulierten Ladestand.
@@ -144,9 +146,7 @@ verschlüsselte Ablage wurde mit Beispieldaten und einem Testschlüssel geprüft
 Die Vorschau diente zum Test von Timer, Stoppuhr, Rundenansicht und der
 zentrierten Akkuanzeige. Spotify-Start, Pause und Fortsetzen wurden mit `f3d4021` praktisch geprüft.
 Die gesprochene Siri-Restzeit wurde mit einem lokalen Entwicklungssignatur-Build
-bestätigt. Offen bleiben die Hörprobe für neue Ansagen, das Speichern in einem
-synchronisierten OneDrive-Ordner und die Freigabe des Zwischenablagezugriffs. Es handelt sich um einen Entwicklungsstand,
-nicht um eine signierte Distribution.
+bestätigt. Die deutschen Timer-, Runden- und HIIT-Ansagen wurden praktisch gehört; die korrigierte Rundenpräzision wurde automatisiert geprüft. Offen bleiben unter anderem das Speichern in einem synchronisierten OneDrive-Ordner, die echte Zwischenablage- und Kalenderfreigabe sowie der Praxistest unter macOS 14. Es handelt sich um einen Entwicklungsstand, nicht um eine notarisiert veröffentlichte Distribution.
 
 [GitHub Actions](https://github.com/michkffm/Notch-Pilot/actions) prüft den
 Stand auf `main`: automatisierte Tests, macOS-Build und Integrität der lokal

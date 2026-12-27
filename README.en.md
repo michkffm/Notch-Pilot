@@ -43,6 +43,8 @@ Additional Mac checks on 24 December covered custom timer durations, stopwatch/C
 
 Additional Mac checks on 25 December: spoken timer, lap and HIIT announcements were heard. Blinking stopwatch and timer ticks were visible; the new in-dashboard color editor with presets and RGB sliders, per-lap colors and reset passed hands-on checks (`2266db9`). Spoken lap times now use the same tenth-second precision as the display; the correction (`7451c19`) passed automated checks for four languages but was not separately heard again. All 129 tests, the Release build and DMG checks passed locally and in [GitHub Actions run 51809278976](https://github.com/michkffm/Notch-Pilot/actions/runs/51809278976).
 
+Additional Mac checks on 27 December: The native menu bar item showed the paused countdown and a completion checkmark when the timer ended (`828823f`). Clipboard history rejects future-dated entries after a system clock rollback; loading, copying and exporting were verified with synthetic data. German–English and English–German Quick Translation worked in the native window; after closing and reopening it, the language choices were retained and the input and result were cleared (`37f1fdf`). At that revision, 130 local tests and the Release build passed; [GitHub Actions run 52138140832](https://github.com/michkffm/Notch-Pilot/actions/runs/52138140832) also passed all 130 tests, the build and DMG checks. This is the newer source revision, not the downloadable Alpha 4.
+
 ## Screenshots
 
 The real macOS app with a paused five-minute timer and demo data. The battery status is simulated; the screenshots show the German interface.
