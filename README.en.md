@@ -45,6 +45,8 @@ Additional Mac checks on 25 December: spoken timer, lap and HIIT announcements w
 
 Additional Mac checks on 27 December: The native menu bar item showed the paused countdown and a completion checkmark when the timer ended (`828823f`). Clipboard history rejects future-dated entries after a system clock rollback; loading, copying and exporting were verified with synthetic data. German–English and English–German Quick Translation worked in the native window; after closing and reopening it, the language choices were retained and the input and result were cleared (`37f1fdf`). At that revision, 130 local tests and the Release build passed; [GitHub Actions run 52138140832](https://github.com/michkffm/Notch-Pilot/actions/runs/52138140832) also passed all 130 tests, the build and DMG checks. This is the newer source revision, not the downloadable Alpha 4.
 
+On 27 December, restoring the system output volume after a manual adjustment was corrected (`0e14bb1`). A practical Mac test restored the original raw value exactly; an intervening volume adjustment or output-device change prevents restoration. All 132 local tests and the Release build passed. On 28 December, a DMG was built from [the same source revision](https://github.com/michkffm/Notch-Pilot/commit/0e14bb158898060936ee888c010148b6e94407a5), and its checksum, the app’s ad-hoc signature and the read-only mounted contents were verified before ejection. The two hosted GitHub runner attempts for this commit were cancelled before testing; this does not establish a code failure. The published Alpha 4 is unchanged and is not notarized by Apple.
+
 ## Screenshots
 
 The real macOS app with a paused five-minute timer and demo data. The battery status is simulated; the screenshots show the German interface.
